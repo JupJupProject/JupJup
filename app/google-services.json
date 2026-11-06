@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "838353723935",
+    "project_id": "jupjup-b0073",
+    "storage_bucket": "jupjup-b0073.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:838353723935:android:523933f678fb9043fcab2a",
+        "android_client_info": {
+          "package_name": "com.jupjup.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAzzdL4H1q4dH-iwJKB9OLOf4utidG6528"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

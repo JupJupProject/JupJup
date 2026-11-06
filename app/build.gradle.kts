@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -40,4 +41,12 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
+    // Firebase 라이브러리 버전 관리
+    implementation(platform("com.google.firebase:firebase-bom:34.7.0"))
+
+// 로그인 및 사용자 인증
+    implementation("com.google.firebase:firebase-auth")
+
+// 데이터 저장 및 조회
+    implementation("com.google.firebase:firebase-firestore")
 }
