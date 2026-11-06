@@ -1,8 +1,14 @@
+import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     id("com.google.gms.google-services")
 }
-
+val localConfig = Properties().apply {
+    val configFile = rootProject.file("local.properties")
+    if (configFile.exists()) {
+        configFile.inputStream().use { load(it) }
+    }
+}
 android {
     namespace = "com.jupjup.app"
     compileSdk {
@@ -17,6 +23,8 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        manifestPlaceholders["NAVER_MAP_KEY_ID"] =
+            localConfig.getProperty("NAVER_MAP_KEY_ID", "")
     }
 
     buildTypes {
@@ -49,4 +57,6 @@ dependencies {
 
 // 데이터 저장 및 조회
     implementation("com.google.firebase:firebase-firestore")
+    // 네이버 지도
+    implementation("com.naver.maps:map-sdk:3.24.0")
 }

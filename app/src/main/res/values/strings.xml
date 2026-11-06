@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">줍줍</string>
+    <string name="firebase_test_button">Firebase 연결 테스트</string>
+    <string name="firebase_test_guide">버튼을 눌러 Firebase 연결을 확인하세요.</string>
 </resources>
