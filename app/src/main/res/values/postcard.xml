@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 엽서 전송·수신(B) 전용 리소스. strings.xml 병합 충돌을 피하려고 파일을 분리함. -->
+<resources>
+    <!-- 메시지 최대 글자 수 (기획서 3-1) -->
+    <integer name="postcard_message_max_length">50</integer>
+
+    <!-- 공통 -->
+    <string name="postcard_image_description">엽서 이미지</string>
+    <string name="postcard_item_sub">%1$s · %2$s</string>
+    <string name="postcard_label_group">그룹</string>
+    <string name="postcard_label_message">메시지</string>
+    <string name="postcard_message_empty">(메시지 없음)</string>
+    <string name="postcard_count_format">%1$d장</string>
+    <string name="postcard_not_found">엽서 정보를 찾을 수 없습니다.</string>
+
+    <!-- 받은 엽서 -->
+    <string name="postcard_received_title">받은 엽서</string>
+    <string name="postcard_received_empty">받은 엽서가 없습니다.</string>
+    <string name="postcard_label_sender">보낸 사람</string>
+    <string name="postcard_label_received_at">받은 일시</string>
+    <string name="postcard_received_notice">받은 엽서는 다른 사용자에게 다시 보낼 수 없습니다.</string>
+
+    <!-- 보낸 엽서 -->
+    <string name="postcard_sent_title">보낸 엽서</string>
+    <string name="postcard_sent_empty">보낸 엽서가 없습니다.</string>
+    <string name="postcard_sent_item_date">%1$d장 · %2$s</string>
+    <string name="postcard_label_target">전송 대상</string>
+    <string name="postcard_label_count">전송 수량</string>
+    <string name="postcard_label_sent_at">전송 일시</string>
+    <string name="postcard_target_group_wide">그룹 전체 (%1$d명)</string>
+    <string name="postcard_target_group_wide_detail">그룹 전체 %1$d명 (%2$s)</string>
+
+    <!-- 엽서 보내기 -->
+    <string name="postcard_send_title">엽서 보내기</string>
+    <string name="postcard_owned_count">보유 수량 %1$d장</string>
+    <string name="postcard_target_individual">개인</string>
+    <string name="postcard_target_group">그룹 전체</string>
+    <string name="postcard_message_hint">메시지 (최대 50자)</string>
+    <string name="postcard_required_count">필요 수량 %1$d장 / 보유 %2$d장</string>
+    <string name="postcard_shortage">엽서가 %1$d장 부족합니다.</string>
+    <string name="postcard_no_group">참여 중인 그룹이 없습니다.</string>
+    <string name="postcard_no_receiver">이 그룹에는 엽서를 받을 구성원이 없습니다.</string>
+    <string name="postcard_message_too_long">메시지는 최대 %1$d자까지 쓸 수 있습니다.</string>
+    <string name="postcard_send_button">보내기</string>
+    <string name="postcard_send_done">엽서를 보냈습니다.</string>
+    <string name="postcard_send_failed">엽서를 보내지 못했습니다.</string>
+
+    <!-- 개발용 진입 화면 (기능 통합 시 삭제) -->
+    <string name="postcard_dev_menu_title">줍줍 엽서(개발용)</string>
+    <string name="postcard_dev_send_button">엽서 보내기: %1$s (보유 %2$d장)</string>
+</resources>
