@@ -12,11 +12,30 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Source
+import com.naver.maps.map.LocationTrackingMode
+import com.naver.maps.map.MapFragment
+import com.naver.maps.map.NaverMap
+import com.naver.maps.map.util.FusedLocationSource
+import android.widget.Toast
+import com.naver.maps.geometry.LatLng
+import com.naver.maps.map.overlay.Marker
 
+data class PostcardPlace(
+    val id: String,
+    val name: String,
+    val position: LatLng
+)
 class MainActivity : AppCompatActivity() {
 
     private lateinit var testButton: Button
     private lateinit var statusText: TextView
+
+    private lateinit var locationSource: FusedLocationSource
+    private var naverMap: NaverMap? = null
+
+    private companion object {
+        const val LOCATION_PERMISSION_REQUEST_CODE = 1000
+    }
 
     private val auth by lazy { FirebaseAuth.getInstance() }
     private val db by lazy { FirebaseFirestore.getInstance() }
@@ -25,6 +44,36 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
+
+        locationSource = FusedLocationSource(this, LOCATION_PERMISSION_REQUEST_CODE)
+
+        val mapFragment = supportFragmentManager
+            .findFragmentById(R.id.map_fragment) as MapFragment
+
+        mapFragment.getMapAsync { map ->
+            // 현재 위치 표시
+            naverMap = map
+            map.locationSource = locationSource
+            map.uiSettings.isLocationButtonEnabled = true
+            map.locationTrackingMode = LocationTrackingMode.Follow
+
+            // 엽서를 받을 수 있는 장소 목록
+            val places = listOf(
+                PostcardPlace("mjc", "명지전문대학", LatLng(37.5846, 126.9252))
+            )
+
+            // 장소마다 마커를 만들고, 누르면 해당 장소명을 표시
+            for (place in places) {
+                val marker = Marker()
+                marker.position = place.position
+                marker.map = map
+
+                marker.setOnClickListener {
+                    Toast.makeText(this@MainActivity, place.name, Toast.LENGTH_SHORT).show()
+                    true
+                }
+            }
+        }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -45,6 +94,19 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+
+        if (locationSource.onRequestPermissionsResult(requestCode, permissions, grantResults)) {
+            if (!locationSource.isActivated) {
+                naverMap?.locationTrackingMode = LocationTrackingMode.None
+            }
+        }
+    }
     private fun testFirebaseConnection() {
         testButton.isEnabled = false
         statusText.text = "1. 로그인 확인 중..."
