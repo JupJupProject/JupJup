@@ -15,6 +15,9 @@ android {
         version = release(37)
     }
 
+    buildFeatures{
+        viewBinding = true
+    }
     defaultConfig {
         applicationId = "com.jupjup.app"
         minSdk = 24
@@ -59,4 +62,6 @@ dependencies {
     implementation("com.google.firebase:firebase-firestore")
     // 네이버 지도
     implementation("com.naver.maps:map-sdk:3.24.0")
+    // 현재 위치 가져오기
+    implementation("com.google.android.gms:play-services-location:21.0.1")
 }
