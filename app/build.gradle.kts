@@ -15,6 +15,9 @@ android {
         version = release(37)
     }
 
+    buildFeatures{
+        viewBinding = true
+    }
     defaultConfig {
         applicationId = "com.jupjup.app"
         minSdk = 24
