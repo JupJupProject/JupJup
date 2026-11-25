@@ -25,17 +25,10 @@
             android:padding="16dp">
 
             <Button
-                android:id="@+id/devReceivedButton"
+                android:id="@+id/devAlbumButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/postcard_received_title" />
-
-            <Button
-                android:id="@+id/devSentButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/postcard_sent_title" />
+                android:text="@string/postcard_dev_album_button" />
 
             <!-- 보유 엽서별 '엽서 보내기' 버튼이 코드에서 추가됨 -->
             <LinearLayout

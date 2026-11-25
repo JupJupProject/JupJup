@@ -8,6 +8,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.tabs.TabLayout
 import com.jupjup.app.databinding.ActivityAlbumBinding
+import com.jupjup.app.postcard.PostcardAlbumTabs
 
 class AlbumActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -15,6 +16,7 @@ class AlbumActivity : AppCompatActivity() {
         enableEdgeToEdge()
         val binding = ActivityAlbumBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        PostcardAlbumTabs.attach(this) // 받은·보낸 엽서 탭 (B)
         binding.navMapButton.setOnClickListener{ finish()}
         binding.navGroupButton.setOnClickListener {
             startActivity(Intent(this, GroupActivity::class.java))

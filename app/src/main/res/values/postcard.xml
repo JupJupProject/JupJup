@@ -15,14 +15,14 @@
 
     <!-- 받은 엽서 -->
     <string name="postcard_received_title">받은 엽서</string>
-    <string name="postcard_received_empty">받은 엽서가 없습니다.</string>
+    <string name="postcard_received_empty">아직 받은 엽서가 없습니다.</string>
     <string name="postcard_label_sender">보낸 사람</string>
     <string name="postcard_label_received_at">받은 일시</string>
     <string name="postcard_received_notice">받은 엽서는 다른 사용자에게 다시 보낼 수 없습니다.</string>
 
     <!-- 보낸 엽서 -->
     <string name="postcard_sent_title">보낸 엽서</string>
-    <string name="postcard_sent_empty">보낸 엽서가 없습니다.</string>
+    <string name="postcard_sent_empty">아직 보낸 엽서가 없습니다.</string>
     <string name="postcard_sent_item_date">%1$d장 · %2$s</string>
     <string name="postcard_label_target">전송 대상</string>
     <string name="postcard_label_count">전송 수량</string>
@@ -47,5 +47,6 @@
 
     <!-- 개발용 진입 화면 (기능 통합 시 삭제) -->
     <string name="postcard_dev_menu_title">줍줍 엽서(개발용)</string>
+    <string name="postcard_dev_album_button">앨범 열기 (받은·보낸 엽서 탭)</string>
     <string name="postcard_dev_send_button">엽서 보내기: %1$s (보유 %2$d장)</string>
 </resources>

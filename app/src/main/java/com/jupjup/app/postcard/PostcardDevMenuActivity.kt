@@ -1,11 +1,13 @@
 package com.jupjup.app.postcard
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.LinearLayout
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
+import com.jupjup.app.AlbumActivity
 import com.jupjup.app.R
 
 /**
@@ -23,11 +25,8 @@ class PostcardDevMenuActivity : AppCompatActivity() {
         setContentView(R.layout.activity_postcard_dev_menu)
         setupPostcardScreen()
 
-        findViewById<Button>(R.id.devReceivedButton).setOnClickListener {
-            startActivity(PostcardListActivity.intent(this, PostcardListMode.RECEIVED))
-        }
-        findViewById<Button>(R.id.devSentButton).setOnClickListener {
-            startActivity(PostcardListActivity.intent(this, PostcardListMode.SENT))
+        findViewById<Button>(R.id.devAlbumButton).setOnClickListener {
+            startActivity(Intent(this, AlbumActivity::class.java))
         }
         sendButtonContainer = findViewById(R.id.devSendButtonContainer)
     }
