@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Patterns
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
@@ -12,25 +13,42 @@ import com.google.firebase.auth.FirebaseAuth
 
 class LoginActivity : AppCompatActivity() {
     private lateinit var auth: FirebaseAuth
+    private val authPreferences by lazy {
+        getSharedPreferences(AUTH_PREFERENCES, MODE_PRIVATE)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         auth = FirebaseAuth.getInstance()
-
-        val currentUser = auth.currentUser
-        if (currentUser != null) {
-            if (currentUser.isEmailVerified) {
-                openMain()
-                return
-            }
-            auth.signOut()
-        }
-
         setContentView(R.layout.activity_login)
 
         val emailInput = findViewById<EditText>(R.id.loginEmailEditText)
         val passwordInput = findViewById<EditText>(R.id.loginPasswordEditText)
         val loginButton = findViewById<Button>(R.id.loginButton)
+        val autoLoginCheckBox = findViewById<CheckBox>(R.id.autoLoginCheckBox)
+        autoLoginCheckBox.isChecked = authPreferences.getBoolean(AUTO_LOGIN_KEY, false)
+
+        val cachedUser = auth.currentUser
+        if (cachedUser != null) {
+            if (!autoLoginCheckBox.isChecked) {
+                auth.signOut()
+            } else {
+                loginButton.isEnabled = false
+                cachedUser.reload().addOnCompleteListener { task ->
+                    if (task.isSuccessful && cachedUser.isEmailVerified) {
+                        openMain()
+                    } else {
+                        auth.signOut()
+                        loginButton.isEnabled = true
+                        if (!task.isSuccessful) {
+                            autoLoginCheckBox.isChecked = false
+                            authPreferences.edit().putBoolean(AUTO_LOGIN_KEY, false).apply()
+                            showMessage("저장된 로그인 정보가 만료되었습니다. 다시 로그인해 주세요.")
+                        }
+                    }
+                }
+            }
+        }
 
         loginButton.setOnClickListener {
             val email = emailInput.text.toString().trim()
@@ -65,6 +83,9 @@ class LoginActivity : AppCompatActivity() {
                         }
 
                         if (user.isEmailVerified) {
+                            authPreferences.edit()
+                                .putBoolean(AUTO_LOGIN_KEY, autoLoginCheckBox.isChecked)
+                                .apply()
                             openMain()
                         } else {
                             user.sendEmailVerification()
@@ -100,5 +121,10 @@ class LoginActivity : AppCompatActivity() {
     private fun openMain() {
         startActivity(Intent(this, MainActivity::class.java))
         finish()
+    }
+
+    companion object {
+        const val AUTH_PREFERENCES = "auth_preferences"
+        const val AUTO_LOGIN_KEY = "auto_login"
     }
 }

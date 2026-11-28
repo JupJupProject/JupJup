@@ -14,6 +14,8 @@ import com.naver.maps.map.util.FusedLocationSource
 import com.jupjup.app.databinding.ActivityMainBinding
 import com.naver.maps.geometry.LatLng
 import com.naver.maps.map.overlay.Marker
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 
 data class PostcardPlace(
     val id: String,
@@ -51,6 +53,10 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, GroupActivity::class.java))
         }
 
+        binding.profileButton.setOnClickListener {
+            startActivity(Intent(this, ProfileActivity::class.java))
+        }
+
         //현재 위치를 지도에 연결
         locationSource = FusedLocationSource(this, LOCATION_PERMISSION_REQUEST_CODE)
 
@@ -58,10 +64,12 @@ class MainActivity : AppCompatActivity() {
         mapFragment.getMapAsync{ map->
              naverMap = map
             map.locationSource = locationSource
-            map.uiSettings.isLocationButtonEnabled = true
-            map.locationTrackingMode = LocationTrackingMode.Follow
+            map.uiSettings.isLocationButtonEnabled = false
+            map.locationTrackingMode = LocationTrackingMode.None
 
             val places = listOf(PostcardPlace("mjc","명지전문대학",LatLng(37.5846,126.9252)))
+
+            loadLocationConsent(map)
 
             for(place in places){
                 val marker = Marker()
@@ -75,6 +83,29 @@ class MainActivity : AppCompatActivity() {
             }
 
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        naverMap?.let { loadLocationConsent(it) }
+    }
+
+    private fun loadLocationConsent(map: NaverMap) {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        FirebaseFirestore.getInstance().collection("users").document(uid).get()
+            .addOnSuccessListener { profile ->
+                val consented = profile.getBoolean("locationConsent") == true
+                map.uiSettings.isLocationButtonEnabled = consented
+                map.locationTrackingMode = if (consented) {
+                    LocationTrackingMode.Follow
+                } else {
+                    LocationTrackingMode.None
+                }
+            }
+            .addOnFailureListener {
+                map.uiSettings.isLocationButtonEnabled = false
+                map.locationTrackingMode = LocationTrackingMode.None
+            }
     }
 
     override fun onRequestPermissionsResult(

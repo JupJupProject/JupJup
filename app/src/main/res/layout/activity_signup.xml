@@ -2,78 +2,257 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/paper_background"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:paddingHorizontal="24dp"
+        android:paddingBottom="32dp">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="48dp"
-            android:layout_marginBottom="28dp"
-            android:gravity="center"
-            android:text="회원가입"
-            android:textSize="28sp"
+            android:layout_marginTop="36dp"
+            android:text="새로운 추억을 시작해요"
+            android:textColor="@color/ink_primary"
+            android:textSize="26sp"
             android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="20dp"
+            android:text="가입 후 이메일 인증 링크를 보내드려요."
+            android:textColor="@color/ink_secondary"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/signupNicknameEditText"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_text_input"
+                android:hint="닉네임"
+                android:inputType="textPersonName"
+                android:autofillHints="nickname"
+                android:paddingHorizontal="16dp"
+                android:singleLine="true"
+                android:textColor="@color/ink_primary"
+                android:textColorHint="@color/ink_secondary" />
+
+            <Button
+                android:id="@+id/checkNicknameButton"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="52dp"
+                android:layout_marginStart="8dp"
+                android:enabled="false"
+                android:text="중복 확인"
+                android:textColor="@color/brand_primary" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/nicknameStatusTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="24dp"
+            android:paddingStart="4dp"
+            android:paddingTop="4dp"
+            android:textSize="14sp" />
 
         <EditText
             android:id="@+id/signupEmailEditText"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="아이디 (이메일)"
+            android:layout_height="56dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_text_input"
+            android:hint="이메일"
             android:inputType="textEmailAddress"
             android:autofillHints="emailAddress"
-            android:singleLine="true" />
+            android:paddingHorizontal="16dp"
+            android:singleLine="true"
+            android:textColor="@color/ink_primary"
+            android:textColorHint="@color/ink_secondary" />
 
         <EditText
             android:id="@+id/signupPasswordEditText"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="56dp"
             android:layout_marginTop="12dp"
+            android:background="@drawable/bg_text_input"
             android:hint="비밀번호"
             android:inputType="textPassword"
             android:autofillHints="newPassword"
-            android:singleLine="true" />
+            android:paddingHorizontal="16dp"
+            android:singleLine="true"
+            android:textColor="@color/ink_primary"
+            android:textColorHint="@color/ink_secondary" />
 
-        <EditText
-            android:id="@+id/signupNicknameEditText"
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="닉네임"
-            android:inputType="textPersonName"
-            android:autofillHints="nickname"
-            android:singleLine="true" />
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="4dp"
+            android:text="8자 이상, 특수문자 1개 이상 포함"
+            android:textColor="@color/ink_secondary"
+            android:textSize="13sp" />
 
         <EditText
             android:id="@+id/signupConfirmPasswordEditText"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="56dp"
             android:layout_marginTop="12dp"
+            android:background="@drawable/bg_text_input"
             android:hint="비밀번호 확인"
             android:inputType="textPassword"
             android:autofillHints="newPassword"
-            android:singleLine="true" />
+            android:paddingHorizontal="16dp"
+            android:singleLine="true"
+            android:textColor="@color/ink_primary"
+            android:textColorHint="@color/ink_secondary" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="가입에 필요한 동의"
+            android:textColor="@color/ink_primary"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <CheckBox
+            android:id="@+id/privacyConsentCheckBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:buttonTint="@color/brand_primary"
+            android:text="개인정보 수집·이용 동의 (필수)"
+            android:textColor="@color/ink_primary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="48dp"
+            android:layout_marginTop="-4dp"
+            android:text="이메일, 닉네임, 인증정보와 가입·동의 이력을 처리합니다."
+            android:textColor="@color/ink_secondary"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/privacyDetailsButton"
+            style="?attr/borderlessButtonStyle"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:gravity="start|center_vertical"
+            android:text="수집 항목과 처리방침 자세히 보기"
+            android:textColor="@color/brand_primary_dark"
+            android:textSize="13sp" />
+
+        <CheckBox
+            android:id="@+id/locationConsentCheckBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:buttonTint="@color/brand_primary"
+            android:text="위치정보 이용 동의 (선택)"
+            android:textColor="@color/ink_primary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="48dp"
+            android:text="동의하지 않으면 지도에서 현재 위치와 주변 엽서 기능을 사용할 수 없습니다."
+            android:textColor="@color/ink_secondary"
+            android:textSize="13sp" />
+
+        <CheckBox
+            android:id="@+id/termsConsentCheckBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:buttonTint="@color/brand_primary"
+            android:text="이용약관에 동의합니다 (필수)"
+            android:textColor="@color/ink_primary"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/termsDetailsButton"
+            style="?attr/borderlessButtonStyle"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:gravity="start|center_vertical"
+            android:text="이용약관 보기"
+            android:textColor="@color/brand_primary_dark"
+            android:textSize="13sp" />
+
+        <CheckBox
+            android:id="@+id/age14CheckBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:buttonTint="@color/brand_primary"
+            android:text="만 14세 이상입니다 (필수)"
+            android:textColor="@color/ink_primary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/emailVerificationStatusTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center"
+            android:text="인증 메일의 링크를 누른 뒤 앱으로 돌아와 주세요."
+            android:textColor="@color/ink_primary"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/checkEmailVerificationButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="@color/brand_primary"
+            android:text="인증 완료 확인"
+            android:textColor="@color/white"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/resendVerificationEmailButton"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="인증 메일 다시 보내기"
+            android:textColor="@color/brand_primary"
+            android:visibility="gone" />
 
         <Button
             android:id="@+id/signupButton"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="56dp"
             android:layout_marginTop="24dp"
-            android:text="회원가입" />
+            android:backgroundTint="@color/brand_primary"
+            android:text="회원가입"
+            android:textColor="@color/white" />
 
         <TextView
             android:id="@+id/goToLoginTextView"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center"
             android:text="이미 계정이 있으신가요? 로그인"
+            android:textColor="@color/brand_primary_dark"
             android:textSize="14sp" />
-
     </LinearLayout>
 </ScrollView>

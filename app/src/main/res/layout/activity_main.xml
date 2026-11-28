@@ -21,6 +21,19 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
+
+    <Button
+        android:id="@+id/profileButton"
+        style="?attr/borderlessButtonStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_marginEnd="8dp"
+        android:contentDescription="개인정보 화면 열기"
+        android:text="내 정보"
+        android:textColor="@color/brand_primary"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/map_fragment"
         android:name="com.naver.maps.map.MapFragment"
@@ -78,7 +91,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="엽서 보기"
-            android:textColor="#8963C7"
+            android:textColor="@color/brand_primary"
             android:visibility="gone" />
     </LinearLayout>
     <LinearLayout
@@ -98,7 +111,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:text="지도"
-            android:textColor="#8963C7"
+            android:textColor="@color/brand_primary"
             android:textStyle="bold" />
 
         <Button

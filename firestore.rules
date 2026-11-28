@@ -1,0 +1,209 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{userId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function validNickname() {
+        return request.resource.data.nickname is string
+            && request.resource.data.nickname.size() > 0;
+      }
+
+      function validSignupConsent() {
+        return request.resource.data.personalDataConsent == true
+            && request.resource.data.privacyPolicyVersion is string
+            && request.resource.data.privacyConsentAt == request.time
+            && request.resource.data.termsConsent == true
+            && request.resource.data.termsVersion is string
+            && request.resource.data.termsConsentAt == request.time
+            && request.resource.data.ageOver14Confirmed == true
+            && request.resource.data.locationConsent is bool
+            && request.resource.data.locationConsentVersion is string
+            && request.resource.data.locationConsentUpdatedAt == request.time;
+      }
+
+      allow get: if isOwner();
+      allow list: if false;
+
+      allow create: if isOwner()
+                    && request.resource.data.keys().hasOnly([
+                         'uid', 'email', 'nickname', 'nicknameClaimKey', 'createdAt',
+                         'personalDataConsent', 'privacyPolicyVersion', 'privacyConsentAt',
+                         'termsConsent', 'termsVersion', 'termsConsentAt',
+                         'ageOver14Confirmed', 'locationConsent',
+                         'locationConsentVersion', 'locationConsentUpdatedAt'
+                       ])
+                    && request.resource.data.keys().hasAll([
+                         'uid', 'email', 'nickname', 'nicknameClaimKey', 'createdAt',
+                         'personalDataConsent', 'privacyPolicyVersion', 'privacyConsentAt',
+                         'termsConsent', 'termsVersion', 'termsConsentAt',
+                         'ageOver14Confirmed', 'locationConsent',
+                         'locationConsentVersion', 'locationConsentUpdatedAt'
+                       ])
+                    && request.resource.data.uid == userId
+                    && request.resource.data.nicknameClaimKey is string
+                    && existsAfter(
+                         /databases/$(database)/documents/nicknameClaims/$(request.resource.data.nicknameClaimKey)
+                       )
+                    && request.auth.token.email is string
+                    && request.resource.data.email == request.auth.token.email
+                    && validNickname()
+                    && request.resource.data.createdAt == request.time
+                    && validSignupConsent();
+
+      allow update: if isOwner()
+                    && request.resource.data.diff(resource.data)
+                         .affectedKeys().hasOnly([
+                           'nickname', 'nicknameClaimKey', 'locationConsent',
+                           'locationConsentVersion', 'locationConsentUpdatedAt',
+                           'personalDataConsent', 'privacyPolicyVersion', 'privacyConsentAt',
+                           'termsConsent', 'termsVersion', 'termsConsentAt', 'ageOver14Confirmed'
+                         ])
+                    && validNickname()
+                    && request.resource.data.locationConsent is bool
+                    && request.resource.data.locationConsentVersion is string
+                    && request.resource.data.locationConsentUpdatedAt == request.time
+                    && (
+                      !request.resource.data.diff(resource.data).affectedKeys()
+                        .hasAny(['nicknameClaimKey'])
+                      || (request.resource.data.nicknameClaimKey is string
+                        && (!resource.data.keys().hasAny(['nicknameClaimKey'])
+                          || request.resource.data.nicknameClaimKey == resource.data.nicknameClaimKey)
+                        && existsAfter(
+                          /databases/$(database)/documents/nicknameClaims/$(request.resource.data.nicknameClaimKey)
+                        ))
+                    )
+                    && (
+                      !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+                        'personalDataConsent', 'privacyPolicyVersion', 'privacyConsentAt',
+                        'termsConsent', 'termsVersion', 'termsConsentAt', 'ageOver14Confirmed'
+                      ])
+                      || validSignupConsent()
+                    );
+
+      allow delete: if isOwner();
+
+      // 사용자가 장소별로 획득한 엽서 보유함
+      match /inventory/{placeId} {
+        function koreanDate(t) {
+          return (t + duration.value(9, 'h')).date();
+        }
+
+        function validCollection() {
+          let data = request.resource.data;
+          return placeId in ['mjc', 'hongje_falls']
+              && data.keys().hasOnly(['quantity', 'lastCollectedAt'])
+              && data.quantity is int
+              && data.lastCollectedAt == request.time;
+        }
+
+        // 장소 상세에서 한 건 조회, 획득 앨범에서 목록 조회
+        allow get, list: if isOwner();
+
+        // 해당 장소에서 처음 획득하면 1장으로 시작
+        allow create: if isOwner()
+                      && validCollection()
+                      && request.resource.data.quantity == 1;
+
+        // 한국 날짜가 바뀐 경우에만 보유 수량을 1장 증가
+        allow update: if isOwner()
+                      && validCollection()
+                      && koreanDate(request.time) > koreanDate(resource.data.lastCollectedAt)
+                      && request.resource.data.quantity == resource.data.quantity + 1;
+      }
+    }
+
+    match /nicknameClaims/{nicknameKey} {
+      // Public exact-key lookup reveals availability only; claim documents contain no UID.
+      allow get: if true;
+      allow list: if false;
+
+      allow create: if request.auth != null
+                    && request.resource.data.keys().hasOnly([])
+                    && getAfter(
+                         /databases/$(database)/documents/users/$(request.auth.uid)
+                       ).data.uid == request.auth.uid
+                    && getAfter(
+                         /databases/$(database)/documents/users/$(request.auth.uid)
+                       ).data.nicknameClaimKey == nicknameKey;
+
+      allow update: if request.auth != null
+                    && request.resource.data.keys().hasOnly([])
+                    && (
+                      resource.data.uid == request.auth.uid
+                      || getAfter(
+                           /databases/$(database)/documents/users/$(request.auth.uid)
+                         ).data.nicknameClaimKey == nicknameKey
+                    );
+
+      allow delete: if request.auth != null
+                    && (
+                      resource.data.uid == request.auth.uid
+                      || get(
+                           /databases/$(database)/documents/users/$(request.auth.uid)
+                         ).data.nicknameClaimKey == nicknameKey
+                    );
+    }
+
+    match /groups/{inviteCode} {
+      allow get: if request.auth != null;
+
+      allow list: if request.auth != null
+                  && request.auth.uid in resource.data.memberUids;
+
+      allow create: if request.auth != null
+                    && request.resource.data.keys().hasOnly(
+                         ['name', 'ownerUid', 'memberUids', 'createdAt']
+                       )
+                    && request.resource.data.keys().hasAll(
+                         ['name', 'ownerUid', 'memberUids', 'createdAt']
+                       )
+                    && request.resource.data.ownerUid == request.auth.uid
+                    && request.resource.data.memberUids.size() == 1
+                    && request.resource.data.memberUids[0] == request.auth.uid
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() > 0
+                    && request.resource.data.createdAt == request.time;
+
+      function canJoinGroup() {
+        return request.auth != null
+            && !(request.auth.uid in resource.data.memberUids)
+            && request.auth.uid in request.resource.data.memberUids
+            && request.resource.data.memberUids.hasAll(resource.data.memberUids)
+            && request.resource.data.memberUids.size()
+               == resource.data.memberUids.size() + 1
+            && request.resource.data.memberUids.size() <= 4
+            && request.resource.data.diff(resource.data)
+                 .affectedKeys().hasOnly(['memberUids']);
+      }
+
+      function canLeaveGroup() {
+        return request.auth != null
+            && request.auth.uid in resource.data.memberUids
+            && !(request.auth.uid in request.resource.data.memberUids)
+            && request.resource.data.memberUids.size() + 1
+               == resource.data.memberUids.size()
+            && resource.data.memberUids.hasAll(request.resource.data.memberUids)
+            && request.resource.data.diff(resource.data)
+                 .affectedKeys().hasOnly(['memberUids', 'ownerUid'])
+            && (
+              (request.auth.uid == resource.data.ownerUid
+                && request.resource.data.ownerUid in request.resource.data.memberUids)
+              ||
+              (request.auth.uid != resource.data.ownerUid
+                && request.resource.data.ownerUid == resource.data.ownerUid)
+            );
+      }
+
+      allow update: if canJoinGroup() || canLeaveGroup();
+
+      allow delete: if request.auth != null
+                    && request.auth.uid == resource.data.ownerUid
+                    && resource.data.memberUids.size() == 1;
+    }
+  }
+}
