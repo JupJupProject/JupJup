@@ -2,58 +2,103 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/paper_background"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:paddingHorizontal="24dp"
+        android:paddingBottom="32dp">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="72dp"
-            android:layout_marginBottom="32dp"
             android:gravity="center"
-            android:text="로그인"
-            android:textSize="28sp"
+            android:text="줍줍"
+            android:textColor="@color/ink_primary"
+            android:textSize="36sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="36dp"
+            android:gravity="center"
+            android:text="장소를 모으고, 마음을 나누다"
+            android:textColor="@color/ink_secondary"
+            android:textSize="16sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:text="다시 만나는 추억"
+            android:textColor="@color/ink_primary"
+            android:textSize="22sp"
             android:textStyle="bold" />
 
         <EditText
             android:id="@+id/loginEmailEditText"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="아이디 (이메일)"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_text_input"
+            android:hint="이메일"
             android:inputType="textEmailAddress"
             android:autofillHints="emailAddress"
-            android:singleLine="true" />
+            android:paddingHorizontal="16dp"
+            android:singleLine="true"
+            android:textColor="@color/ink_primary"
+            android:textColorHint="@color/ink_secondary" />
 
         <EditText
             android:id="@+id/loginPasswordEditText"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="56dp"
             android:layout_marginTop="12dp"
+            android:background="@drawable/bg_text_input"
             android:hint="비밀번호"
             android:inputType="textPassword"
             android:autofillHints="password"
-            android:singleLine="true" />
+            android:paddingHorizontal="16dp"
+            android:singleLine="true"
+            android:textColor="@color/ink_primary"
+            android:textColorHint="@color/ink_secondary" />
+
+        <CheckBox
+            android:id="@+id/autoLoginCheckBox"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:buttonTint="@color/brand_primary"
+            android:text="자동 로그인"
+            android:textColor="@color/ink_secondary"
+            android:textSize="14sp" />
 
         <Button
             android:id="@+id/loginButton"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="로그인" />
+            android:layout_height="56dp"
+            android:layout_marginTop="16dp"
+            android:backgroundTint="@color/brand_primary"
+            android:text="로그인"
+            android:textColor="@color/white"
+            android:textSize="16sp" />
 
         <TextView
             android:id="@+id/goToSignupTextView"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_height="52dp"
+            android:layout_marginTop="16dp"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center"
-            android:text="계정이 없으신가요? 회원가입"
-            android:textSize="14sp" />
-
+            android:text="처음이신가요? 회원가입"
+            android:textColor="@color/brand_primary_dark"
+            android:textSize="15sp" />
     </LinearLayout>
 </ScrollView>

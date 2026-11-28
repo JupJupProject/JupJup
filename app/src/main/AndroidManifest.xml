@@ -20,8 +20,9 @@
             android:value="${NAVER_MAP_KEY_ID}" />
 
         <activity
-            android:name=".LoginActivity"
+            android:name=".CreditsActivity"
             android:exported="true"
+            android:theme="@style/Theme.JupJup"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -29,6 +30,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ProfileActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".LegalDocumentActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".SignupActivity"
             android:exported="false"
