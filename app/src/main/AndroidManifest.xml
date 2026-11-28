@@ -65,6 +65,9 @@
             android:windowSoftInputMode="adjustResize" />
 
 
+        <activity
+            android:name=".postcard.OwnedPostcardDetailActivity"
+            android:exported="false" />
         <!-- 엽서 전송·수신(B) -->
         <activity android:name=".postcard.ReceivedPostcardDetailActivity" />
         <activity android:name=".postcard.SentPostcardDetailActivity" />
