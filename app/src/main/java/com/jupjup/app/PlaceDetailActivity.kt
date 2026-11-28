@@ -25,11 +25,14 @@ import com.google.firebase.firestore.SetOptions
 import java.util.Calendar
 import java.util.Date
 import java.util.TimeZone
+import com.google.firebase.firestore.Source
 class PlaceDetailActivity : AppCompatActivity() {
     private lateinit var binding: ActivityPlaceDetailBinding
     private var collecting = false
     private var collectedToday = false
+    private var collectionStatusLoaded = false
     private var latestDistance: Double? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -56,7 +59,7 @@ class PlaceDetailActivity : AppCompatActivity() {
     private fun updateDistanceUi(meters: Double?){//거리, 획득 진행 여부, 당일 획득 여부에 따라 버튼과 안내 문구 갱신
         latestDistance = meters
         val isNearby = meters != null && meters in 0.0..100.0
-        val buttonEnabled = isNearby && !collecting && !collectedToday
+        val buttonEnabled = collectionStatusLoaded && isNearby && !collecting && !collectedToday
 
         binding.detailDistance.text = if(meters == null){
             "현재 거리 확인 중"
@@ -72,6 +75,7 @@ class PlaceDetailActivity : AppCompatActivity() {
         }
 
         binding.collectButton.text = when{
+            !collectionStatusLoaded -> "획득 기록 확인 중"
             collectedToday -> "오늘 획득 완료"
             collecting -> "획득 중..."
             else -> "엽서 줍기"
@@ -108,7 +112,10 @@ class PlaceDetailActivity : AppCompatActivity() {
 
     override fun onStart() {//상세 화면이 보이면 위치 권한을 확인하고 위치 갱신 시작
         super.onStart()
+        collectionStatusLoaded = false
+        collectedToday = false
         updateDistanceUi(null)
+        loadCollectionStatus()
 
         val permission = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
         if(permission != PackageManager.PERMISSION_GRANTED){
@@ -180,6 +187,35 @@ class PlaceDetailActivity : AppCompatActivity() {
         Toast.makeText(this,message,Toast.LENGTH_SHORT).show()
     }
 
+    private fun koreanDay(date: Date): Pair<Int, Int>{
+        val calendar = Calendar.getInstance(TimeZone.getTimeZone("Asia/Seoul"))
+        calendar.time = date
+        return calendar.get(Calendar.YEAR) to calendar.get(Calendar.DAY_OF_YEAR)
+    }
+
+    private fun loadCollectionStatus(){//상세 화면을 열면 이장소에서 마지막으로 엽서를 주운 날짜 확인
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+        val placeId = intent.getStringExtra("placeId").orEmpty()
+
+        if(uid==null || placeId.isBlank()){
+            Toast.makeText(this,"로그인 또는 장소 정보를 확인해 주세요.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        FirebaseFirestore.getInstance()
+            .collection("users").document(uid)
+            .collection("inventory").document(placeId)
+            .get(Source.SERVER)
+            .addOnSuccessListener(this) { document ->
+                val lastDate = document.getTimestamp("lastCollectedAt")?.toDate()
+                collectedToday = lastDate != null && koreanDay(lastDate) == koreanDay(Date())
+                collectionStatusLoaded = true
+                updateDistanceUi(latestDistance)
+            }
+            .addOnFailureListener(this){
+                Toast.makeText(this,"획득 기록을 확인하지 못했어요. 상세 화면을 다시 열어 주세요.",Toast.LENGTH_SHORT).show()
+            }
+    }
     private fun savePostcard(uid: String, placeId: String){//같은 장소에서 오늘 첫 획득이면 보유 수량 1장 증가 및 획득 시간 저장
         val db = FirebaseFirestore.getInstance()
         val document = db.collection("users").document(uid)
@@ -187,12 +223,6 @@ class PlaceDetailActivity : AppCompatActivity() {
         db.runTransaction { transaction ->
             val snapshot = transaction.get(document)
             val lastDate = snapshot.getTimestamp("lastCollectedAt")?.toDate()
-
-            fun koreanDay(date: Date): Pair<Int, Int>{
-                val calendar = Calendar.getInstance(TimeZone.getTimeZone("Asia/Seoul"))
-                calendar.time = date
-                return calendar.get(Calendar.YEAR) to calendar.get(Calendar.DAY_OF_YEAR)
-            }
 
             if(lastDate != null && koreanDay(lastDate) == koreanDay(Date())){
                 false
