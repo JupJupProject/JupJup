@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".GroupActivity"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    tools:context=".GroupActivity">
 
     <TextView
         android:layout_width="match_parent"
@@ -21,38 +20,58 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="16dp"
-        android:text="함께 엽서를 주고받을 그룹을 선택하세요." />
+        android:text="함께 엽서를 주고받을 그룹을 만들거나 초대 코드로 참여하세요." />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="12dp"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp">
 
         <Button
             android:id="@+id/createGroupButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="그룹 만들기"
-            android:enabled="false" />
+            android:text="그룹 만들기" />
 
         <Button
             android:id="@+id/joinGroupButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="그룹 참여하기"
-            android:enabled="false" />
+            android:text="그룹 참여하기" />
     </LinearLayout>
 
-    <TextView
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:gravity="center"
-        android:text="아직 참여한 그룹이 없어요."
-        android:textColor="#737373" />
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="12dp"
+            android:paddingBottom="12dp">
+
+            <TextView
+                android:id="@+id/emptyGroupText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:padding="32dp"
+                android:text="아직 참여한 그룹이 없어요."
+                android:textColor="#737373" />
+
+            <LinearLayout
+                android:id="@+id/groupListContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -85,7 +104,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:text="그룹"
-            android:textColor="#8963C7"
+            android:textColor="@color/brand_primary"
             android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

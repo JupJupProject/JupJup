@@ -20,8 +20,9 @@
             android:value="${NAVER_MAP_KEY_ID}" />
 
         <activity
-            android:name=".LoginActivity"
+            android:name=".CreditsActivity"
             android:exported="true"
+            android:theme="@style/Theme.JupJup"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -29,6 +30,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ProfileActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".LegalDocumentActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".SignupActivity"
             android:exported="false"
@@ -45,10 +58,32 @@
             android:name=".GroupActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".PlaceDetailActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+
+        <!-- 엽서 전송·수신(B) -->
+        <activity android:name=".postcard.ReceivedPostcardDetailActivity" />
+        <activity android:name=".postcard.SentPostcardDetailActivity" />
+        <activity
+            android:name=".postcard.SendPostcardActivity"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- 개발용 진입 화면: 앱 아이콘이 하나 더 생김. 기능 통합 시 삭제 -->
+        <activity
+            android:name=".postcard.PostcardDevMenuActivity"
+            android:exported="true"
+            android:label="@string/postcard_dev_menu_title">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
     </application>
 
 </manifest>

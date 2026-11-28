@@ -1,12 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 앨범 '보낸 엽서' 탭. 내용은 postcard/PostcardAlbumTabs.kt에서 채움 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/albumSentList"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
     <TextView
+        android:id="@+id/albumSentEmpty"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:text="아직 보낸 엽서가 없습니다."
-        android:textSize="16sp" />
+        android:text="@string/postcard_sent_empty"
+        android:textSize="16sp"
+        android:visibility="gone" />
 </FrameLayout>

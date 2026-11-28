@@ -14,6 +14,8 @@ import com.naver.maps.map.util.FusedLocationSource
 import com.jupjup.app.databinding.ActivityMainBinding
 import com.naver.maps.geometry.LatLng
 import com.naver.maps.map.overlay.Marker
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 
 data class PostcardPlace(//지도 마커와 엽서 상세 화면에서 공통으로 사용할 장소 정보
     val id: String,
@@ -50,6 +52,10 @@ class MainActivity : AppCompatActivity() {
 
         binding.navGroupButton.setOnClickListener {
             startActivity(Intent(this, GroupActivity::class.java))
+        }
+
+        binding.profileButton.setOnClickListener {
+            startActivity(Intent(this, ProfileActivity::class.java))
         }
 
         //현재 위치를 지도에 연결
@@ -93,12 +99,15 @@ class MainActivity : AppCompatActivity() {
             }
             naverMap = map
             map.locationSource = locationSource
-            map.uiSettings.isLocationButtonEnabled = true
-            map.locationTrackingMode = LocationTrackingMode.Follow
+            map.uiSettings.isLocationButtonEnabled = false
+            map.locationTrackingMode = LocationTrackingMode.None
 
-            val places = listOf(PostcardPlace("mjc","명지전문대학",LatLng(37.5846,126.9252),"학교"),
-                PostcardPlace("hongje_falls","홍제폭포", LatLng(37.5805,126.9365),"관광 명소" ))
-            //장소별 마커를 추가, 마커를 누르면 엽서 보기 버튼 표시
+            val places = listOf(
+            PostcardPlace("mjc", "명지전문대학", LatLng(37.5846, 126.9252), "학교"),
+            PostcardPlace("hongje_falls", "홍제폭포", LatLng(37.5805, 126.9365), "관광 명소")
+            )
+
+            loadLocationConsent(map)
             for(place in places){
                 val marker = Marker()
                 marker.position = place.position
@@ -114,6 +123,29 @@ class MainActivity : AppCompatActivity() {
             }
 
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        naverMap?.let { loadLocationConsent(it) }
+    }
+
+    private fun loadLocationConsent(map: NaverMap) {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        FirebaseFirestore.getInstance().collection("users").document(uid).get()
+            .addOnSuccessListener { profile ->
+                val consented = profile.getBoolean("locationConsent") == true
+                map.uiSettings.isLocationButtonEnabled = consented
+                map.locationTrackingMode = if (consented) {
+                    LocationTrackingMode.Follow
+                } else {
+                    LocationTrackingMode.None
+                }
+            }
+            .addOnFailureListener {
+                map.uiSettings.isLocationButtonEnabled = false
+                map.locationTrackingMode = LocationTrackingMode.None
+            }
     }
 
     override fun onRequestPermissionsResult(
