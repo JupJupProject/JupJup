@@ -1,0 +1,201 @@
+package com.jupjup.app
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.view.Gravity
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
+import com.jupjup.app.databinding.ActivityGroupRoomBinding
+
+class GroupRoomActivity : AppCompatActivity() {
+    private lateinit var binding: ActivityGroupRoomBinding
+    private val auth by lazy { FirebaseAuth.getInstance() }
+    private val db by lazy { FirebaseFirestore.getInstance() }
+    private var groupName = "그룹"
+    private var inviteCode = ""
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        binding = ActivityGroupRoomBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+
+        inviteCode = intent.getStringExtra(EXTRA_GROUP_CODE).orEmpty()
+        if (inviteCode.isBlank()) {
+            showMessage("그룹 정보를 찾을 수 없습니다.")
+            finish()
+            return
+        }
+        if (auth.currentUser == null) {
+            showMessage("로그인한 계정이 있어야 그룹 방을 볼 수 있습니다.")
+            finish()
+            return
+        }
+
+        binding.groupRoomBackButton.setOnClickListener { finish() }
+        binding.groupRoomCopyInviteCodeButton.setOnClickListener { copyInviteCode() }
+        binding.groupRoomInviteButton.setOnClickListener { shareInviteCode() }
+        binding.groupRoomMenuButton.setOnClickListener { showGroupInfo() }
+        binding.groupRoomSendPostcardButton.setOnClickListener {
+            showMessage("엽서 전송 기능은 연결 후 이용할 수 있습니다.")
+        }
+        binding.roomNavMapButton.setOnClickListener {
+            startActivity(Intent(this, MainActivity::class.java))
+            finish()
+        }
+        binding.roomNavAlbumButton.setOnClickListener {
+            startActivity(Intent(this, AlbumActivity::class.java))
+            finish()
+        }
+        binding.roomNavGroupButton.setOnClickListener { finish() }
+
+        loadGroup()
+    }
+
+    private fun loadGroup() {
+        val user = auth.currentUser ?: return
+        db.collection(GROUPS_COLLECTION).document(inviteCode).get()
+            .addOnSuccessListener { group ->
+                if (!group.exists()) {
+                    showMessage("그룹을 찾을 수 없습니다.")
+                    finish()
+                    return@addOnSuccessListener
+                }
+                val memberUids = group.get("memberUids") as? List<*> ?: emptyList<Any>()
+                if (user.uid !in memberUids) {
+                    showMessage("이 그룹의 구성원만 방을 볼 수 있습니다.")
+                    finish()
+                    return@addOnSuccessListener
+                }
+
+                groupName = group.getString("name") ?: "그룹"
+                binding.groupRoomToolbarTitle.text = groupName
+                binding.groupRoomNameTextView.text = groupName
+                binding.groupRoomMemberCountTextView.text =
+                    "멤버 ${memberUids.size}/${MAX_GROUP_MEMBERS}명"
+                binding.groupRoomInviteCodeTextView.text = inviteCode
+                renderMemberSummary(user.uid, memberUids.size)
+            }
+            .addOnFailureListener { error -> showFirestoreError(error) }
+    }
+
+    private fun renderMemberSummary(uid: String, memberCount: Int) {
+        db.collection(USERS_COLLECTION).document(uid).get()
+            .addOnSuccessListener { profile ->
+                val nickname = profile.getString("nickname")
+                    ?: auth.currentUser?.email?.substringBefore('@')
+                    ?: "나"
+                renderMemberChips(nickname, memberCount)
+            }
+            .addOnFailureListener {
+                renderMemberChips("나", memberCount)
+            }
+    }
+
+    private fun renderMemberChips(nickname: String, memberCount: Int) {
+        binding.groupRoomMemberList.removeAllViews()
+        addMemberChip(nickname.take(1), nickname)
+        if (memberCount > 1) {
+            addMemberChip("+${memberCount - 1}", "다른 멤버")
+        }
+    }
+
+    private fun addMemberChip(avatarLabel: String, name: String) {
+        val chip = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(6), dp(6), dp(6), dp(6))
+        }
+        val avatar = TextView(this).apply {
+            text = avatarLabel
+            gravity = Gravity.CENTER
+            setTextColor(Color.rgb(103, 75, 159))
+            textSize = 15f
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.rgb(238, 232, 247))
+            }
+        }
+        chip.addView(avatar, LinearLayout.LayoutParams(dp(48), dp(48)))
+        val label = TextView(this).apply {
+            text = name
+            gravity = Gravity.CENTER
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            setTextColor(Color.rgb(64, 59, 70))
+            textSize = 12f
+        }
+        chip.addView(label, LinearLayout.LayoutParams(dp(76), LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(6)
+        })
+        binding.groupRoomMemberList.addView(
+            chip,
+            LinearLayout.LayoutParams(dp(88), LinearLayout.LayoutParams.WRAP_CONTENT)
+        )
+    }
+
+    private fun copyInviteCode() {
+        val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("초대 코드", inviteCode))
+        showMessage("초대 코드를 복사했습니다.")
+    }
+
+    private fun shareInviteCode() {
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, "줍줍 그룹 ‘$groupName’에 초대할게요. 초대 코드: $inviteCode")
+        }
+        startActivity(Intent.createChooser(shareIntent, "초대 코드 공유"))
+    }
+
+    private fun showGroupInfo() {
+        AlertDialog.Builder(this)
+            .setTitle(groupName)
+            .setMessage("초대 코드: $inviteCode")
+            .setPositiveButton("코드 복사") { _, _ -> copyInviteCode() }
+            .setNegativeButton("닫기", null)
+            .show()
+    }
+
+    private fun showFirestoreError(error: Exception) {
+        val message = if (error is FirebaseFirestoreException &&
+            error.code == FirebaseFirestoreException.Code.PERMISSION_DENIED
+        ) {
+            "Firestore 규칙이 그룹 정보 조회를 거부했습니다. 그룹 규칙을 확인해 주세요."
+        } else {
+            error.message ?: "그룹 정보를 불러오지 못했습니다. 네트워크를 확인해 주세요."
+        }
+        showMessage(message)
+    }
+
+    private fun showMessage(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    companion object {
+        const val EXTRA_GROUP_CODE = "group_code"
+        private const val GROUPS_COLLECTION = "groups"
+        private const val USERS_COLLECTION = "users"
+        private const val MAX_GROUP_MEMBERS = 4
+    }
+}
