@@ -26,7 +26,8 @@ import com.jupjup.app.R
 class SendPostcardActivity : AppCompatActivity() {
 
     private val repository = PostcardRepository.instance
-
+    private val fromAlbum: Boolean
+        get() = intent.getBooleanExtra(EXTRA_FROM_ALBUM, false)
     private lateinit var placeNameText: TextView
     private lateinit var ownedCountText: TextView
     private lateinit var groupSpinner: Spinner
@@ -77,6 +78,29 @@ class SendPostcardActivity : AppCompatActivity() {
     }
 
     private fun loadOwned(placeId: String, onLoaded: () -> Unit = {}) {
+        if (fromAlbum) {
+            OwnedPostcardRepository.loadOwnedPostcards()
+                .addOnSuccessListener { postcards ->
+                    if (isFinishing || isDestroyed) return@addOnSuccessListener
+
+                    val postcard = postcards.firstOrNull { it.placeId == placeId }
+                    if (postcard == null) {
+                        closeWithNotFound()
+                        return@addOnSuccessListener
+                    }
+
+                    owned = postcard
+                    placeNameText.text = postcard.placeName
+                    updateState()
+                    onLoaded()
+                }
+                .addOnFailureListener {
+                    if (isFinishing || isDestroyed) return@addOnFailureListener
+                    Toast.makeText(this, "보유 엽서를 불러오지 못했어요.", Toast.LENGTH_SHORT).show()
+                    finish()
+                }
+            return
+        }
         repository.loadOwnedPostcard(placeId) { result ->
             if (isDestroyed) return@loadOwnedPostcard
             result
@@ -208,7 +232,7 @@ class SendPostcardActivity : AppCompatActivity() {
     companion object {
         /** A 화면에서 넘겨줄 장소(엽서) ID */
         const val EXTRA_PLACE_ID = "placeId"
-
+        const val EXTRA_FROM_ALBUM = "fromAlbum"
         fun intent(context: Context, placeId: String): Intent =
             Intent(context, SendPostcardActivity::class.java).putExtra(EXTRA_PLACE_ID, placeId)
     }
