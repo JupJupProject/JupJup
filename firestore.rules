@@ -150,6 +150,31 @@ service cloud.firestore {
     }
 
     match /groups/{inviteCode} {
+      // 구성원 닉네임은 users 문서(본인만 읽기)가 아니라 그룹 문서의 memberNicknames(uid → 닉네임)로 공유한다.
+      function myNickname() {
+        return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.nickname;
+      }
+
+      // create 요청에는 기존 문서가 없으므로(resource == null) 빈 맵으로 비교
+      function oldNicknames() {
+        return resource == null ? {} : resource.data.get('memberNicknames', {});
+      }
+
+      function newNicknames() {
+        return request.resource.data.get('memberNicknames', {});
+      }
+
+      // 내 닉네임 항목 외에는 바꾸지 않았는지
+      function onlyMyNicknameChanged() {
+        return newNicknames().diff(oldNicknames()).affectedKeys()
+                 .hasOnly([request.auth.uid]);
+      }
+
+      function setsMyNickname() {
+        return onlyMyNicknameChanged()
+            && newNicknames()[request.auth.uid] == myNickname();
+      }
+
       allow get: if request.auth != null;
 
       allow list: if request.auth != null
@@ -157,14 +182,17 @@ service cloud.firestore {
 
       allow create: if request.auth != null
                     && request.resource.data.keys().hasOnly(
-                         ['name', 'ownerUid', 'memberUids', 'createdAt']
+                         ['name', 'ownerUid', 'memberUids', 'memberNicknames', 'createdAt']
                        )
                     && request.resource.data.keys().hasAll(
-                         ['name', 'ownerUid', 'memberUids', 'createdAt']
+                         ['name', 'ownerUid', 'memberUids', 'memberNicknames', 'createdAt']
                        )
                     && request.resource.data.ownerUid == request.auth.uid
                     && request.resource.data.memberUids.size() == 1
                     && request.resource.data.memberUids[0] == request.auth.uid
+                    && request.resource.data.memberNicknames is map
+                    && request.resource.data.memberNicknames.size() == 1
+                    && setsMyNickname()
                     && request.resource.data.name is string
                     && request.resource.data.name.size() > 0
                     && request.resource.data.createdAt == request.time;
@@ -178,7 +206,17 @@ service cloud.firestore {
                == resource.data.memberUids.size() + 1
             && request.resource.data.memberUids.size() <= 4
             && request.resource.data.diff(resource.data)
-                 .affectedKeys().hasOnly(['memberUids']);
+                 .affectedKeys().hasOnly(['memberUids', 'memberNicknames'])
+            && setsMyNickname();
+      }
+
+      // memberNicknames 도입 전에 만든 그룹: 구성원이 자기 닉네임만 채워 넣을 수 있음
+      function canSetOwnNickname() {
+        return request.auth != null
+            && request.auth.uid in resource.data.memberUids
+            && request.resource.data.diff(resource.data)
+                 .affectedKeys().hasOnly(['memberNicknames'])
+            && setsMyNickname();
       }
 
       function canLeaveGroup() {
@@ -189,7 +227,9 @@ service cloud.firestore {
                == resource.data.memberUids.size()
             && resource.data.memberUids.hasAll(request.resource.data.memberUids)
             && request.resource.data.diff(resource.data)
-                 .affectedKeys().hasOnly(['memberUids', 'ownerUid'])
+                 .affectedKeys().hasOnly(['memberUids', 'ownerUid', 'memberNicknames'])
+            && onlyMyNicknameChanged()
+            && !(request.auth.uid in newNicknames())
             && (
               (request.auth.uid == resource.data.ownerUid
                 && request.resource.data.ownerUid in request.resource.data.memberUids)
@@ -199,7 +239,7 @@ service cloud.firestore {
             );
       }
 
-      allow update: if canJoinGroup() || canLeaveGroup();
+      allow update: if canJoinGroup() || canLeaveGroup() || canSetOwnNickname();
 
       allow delete: if request.auth != null
                     && request.auth.uid == resource.data.ownerUid
