@@ -58,6 +58,9 @@
             android:name=".GroupActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".GroupDetailActivity"
+            android:exported="false" />
 
         <activity
             android:name=".PlaceDetailActivity"
