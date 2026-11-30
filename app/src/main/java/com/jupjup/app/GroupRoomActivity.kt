@@ -26,6 +26,7 @@ class GroupRoomActivity : AppCompatActivity() {
     private val db by lazy { FirebaseFirestore.getInstance() }
     private var groupName = "그룹"
     private var inviteCode = ""
+    private var nicknameBackfillTried = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -79,7 +80,8 @@ class GroupRoomActivity : AppCompatActivity() {
                     finish()
                     return@addOnSuccessListener
                 }
-                val memberUids = group.get("memberUids") as? List<*> ?: emptyList<Any>()
+                val memberUids = (group.get("memberUids") as? List<*>)
+                    ?.filterIsInstance<String>().orEmpty()
                 if (user.uid !in memberUids) {
                     showMessage("이 그룹의 구성원만 방을 볼 수 있습니다.")
                     finish()
@@ -92,29 +94,47 @@ class GroupRoomActivity : AppCompatActivity() {
                 binding.groupRoomMemberCountTextView.text =
                     "멤버 ${memberUids.size}/${MAX_GROUP_MEMBERS}명"
                 binding.groupRoomInviteCodeTextView.text = inviteCode
-                renderMemberSummary(user.uid, memberUids.size)
+                val memberNicknames = (group.get("memberNicknames") as? Map<*, *>).orEmpty()
+                renderMemberChips(user.uid, memberUids, memberNicknames)
+
+                if (memberNicknames[user.uid].let { it !is String || it.isBlank() } &&
+                    !nicknameBackfillTried
+                ) {
+                    nicknameBackfillTried = true
+                    backfillMyNickname(user.uid)
+                }
             }
             .addOnFailureListener { error -> showFirestoreError(error) }
     }
 
-    private fun renderMemberSummary(uid: String, memberCount: Int) {
+    private fun backfillMyNickname(uid: String) {
         db.collection(USERS_COLLECTION).document(uid).get()
             .addOnSuccessListener { profile ->
-                val nickname = profile.getString("nickname")
-                    ?: auth.currentUser?.email?.substringBefore('@')
-                    ?: "나"
-                renderMemberChips(nickname, memberCount)
+                val nickname = profile.getString("nickname")?.takeIf { it.isNotBlank() }
+                    ?: return@addOnSuccessListener
+                db.collection(GROUPS_COLLECTION).document(inviteCode)
+                    .update("memberNicknames.$uid", nickname)
+                    .addOnSuccessListener { if (!isDestroyed) loadGroup() }
             }
-            .addOnFailureListener {
-                renderMemberChips("나", memberCount)
-            }
+            .addOnFailureListener { }
     }
 
-    private fun renderMemberChips(nickname: String, memberCount: Int) {
+    private fun renderMemberChips(
+        myUid: String,
+        memberUids: List<String>,
+        nicknames: Map<*, *>
+    ) {
         binding.groupRoomMemberList.removeAllViews()
-        addMemberChip(nickname.take(1), nickname)
-        if (memberCount > 1) {
-            addMemberChip("+${memberCount - 1}", "다른 멤버")
+        memberUids.sortedByDescending { it == myUid }.forEach { memberUid ->
+            val nickname = (nicknames[memberUid] as? String)
+                ?.takeIf { it.isNotBlank() }
+                ?: "알 수 없는 사용자"
+            val label = if (memberUid == myUid && nickname != "알 수 없는 사용자") {
+                "$nickname (나)"
+            } else {
+                nickname
+            }
+            addMemberChip(nickname.firstOrNull()?.toString() ?: "?", label)
         }
     }
 
