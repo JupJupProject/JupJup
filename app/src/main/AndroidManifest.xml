@@ -58,7 +58,19 @@
             android:name=".GroupActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".GroupDetailActivity"
+            android:exported="false" />
 
+        <activity
+            android:name=".PlaceDetailActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+
+        <activity
+            android:name=".postcard.OwnedPostcardDetailActivity"
+            android:exported="false" />
         <!-- 엽서 전송·수신(B) -->
         <activity android:name=".postcard.ReceivedPostcardDetailActivity" />
         <activity android:name=".postcard.SentPostcardDetailActivity" />
@@ -77,6 +89,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
     </application>
 
 </manifest>

@@ -11,6 +11,7 @@ data class OwnedPostcard(
     val placeName: String,
     val category: String,
     val count: Int,
+    val lastCollectedAt: java.util.Date? = null,
 )
 
 /** 그룹 구성원 1명 (C 담당: 사용자 닉네임) */

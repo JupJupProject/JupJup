@@ -6,8 +6,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.jupjup.app.databinding.TabAlbumAcquiredBinding
 import com.jupjup.app.R
+
 
 /**
  * 앨범 화면(AlbumActivity)의 '받은 엽서' / '보낸 엽서' 탭을 채운다.
@@ -20,9 +23,18 @@ import com.jupjup.app.R
  */
 class PostcardAlbumTabs private constructor(
     private val activity: AppCompatActivity,
+    private val acquiredBinding: TabAlbumAcquiredBinding
 ) : DefaultLifecycleObserver {
 
     private val repository = PostcardRepository.instance
+    private val acquiredAdapter = OwnedPostcardAdapter { postcard ->
+        activity.startActivity(
+            OwnedPostcardDetailActivity.intent(activity, postcard.placeId)
+        )
+    }
+
+    private val acquiredList get() = acquiredBinding.acquiredList
+    private val acquiredStatus get() = acquiredBinding.acquiredStatus
 
     private val receivedAdapter = PostcardAdapter(PostcardListMode.RECEIVED) {
         openDetail(ReceivedPostcardDetailActivity::class.java, it)
@@ -35,15 +47,34 @@ class PostcardAlbumTabs private constructor(
     private val sentEmpty: TextView = activity.findViewById(R.id.albumSentEmpty)
 
     init {
+        acquiredList.layoutManager = GridLayoutManager(activity, 2)
+        acquiredList.adapter = acquiredAdapter
         activity.findViewById<RecyclerView>(R.id.albumReceivedList).adapter = receivedAdapter
         activity.findViewById<RecyclerView>(R.id.albumSentList).adapter = sentAdapter
     }
 
     override fun onResume(owner: LifecycleOwner) {
+        loadAcquired()
         repository.loadReceived { show(it, receivedAdapter, receivedEmpty) }
         repository.loadSent { show(it, sentAdapter, sentEmpty) }
     }
 
+    private fun loadAcquired() {
+        acquiredList.isVisible = false
+        acquiredStatus.isVisible = true
+        acquiredStatus.text = "엽서를 불러오는 중이에요."
+
+        OwnedPostcardRepository.loadOwnedPostcards()
+            .addOnSuccessListener(activity) { postcards ->
+                acquiredAdapter.submitList(postcards)
+                acquiredList.isVisible = postcards.isNotEmpty()
+                acquiredStatus.isVisible = postcards.isEmpty()
+                acquiredStatus.text = "아직 획득한 엽서가 없습니다."
+            }
+            .addOnFailureListener(activity) {
+                acquiredStatus.text = "획득한 엽서를 불러오지 못했어요."
+            }
+    }
     private fun show(result: Result<List<SentPostcard>>, adapter: PostcardAdapter, emptyText: TextView) {
         if (activity.isDestroyed) return
         result
@@ -60,8 +91,8 @@ class PostcardAlbumTabs private constructor(
 
     companion object {
         /** setContentView 다음에 호출 */
-        fun attach(activity: AppCompatActivity) {
-            activity.lifecycle.addObserver(PostcardAlbumTabs(activity))
+        fun attach(activity: AppCompatActivity, acquiredBinding: TabAlbumAcquiredBinding) {
+            activity.lifecycle.addObserver(PostcardAlbumTabs(activity, acquiredBinding))
         }
     }
 }

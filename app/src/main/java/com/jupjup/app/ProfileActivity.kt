@@ -261,13 +261,22 @@ class ProfileActivity : AppCompatActivity() {
                             groupRef,
                             mapOf(
                                 "memberUids" to FieldValue.arrayRemove(uid),
+                                "memberNicknames.$uid" to FieldValue.delete(),
                                 "ownerUid" to remainingMembers.first()
                             )
                         )
                     }
                 }
             } else {
-                queueWrite { it.update(groupRef, "memberUids", FieldValue.arrayRemove(uid)) }
+                queueWrite {
+                    it.update(
+                        groupRef,
+                        mapOf(
+                            "memberUids" to FieldValue.arrayRemove(uid),
+                            "memberNicknames.$uid" to FieldValue.delete()
+                        )
+                    )
+                }
             }
         }
 

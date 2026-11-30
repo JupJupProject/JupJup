@@ -17,10 +17,11 @@ import com.naver.maps.map.overlay.Marker
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 
-data class PostcardPlace(
+data class PostcardPlace(//지도 마커와 엽서 상세 화면에서 공통으로 사용할 장소 정보
     val id: String,
     val name: String,
-    val position: LatLng
+    val position: LatLng,
+    val category: String
 )
 class MainActivity : AppCompatActivity() {
     private lateinit var locationSource: FusedLocationSource
@@ -62,22 +63,61 @@ class MainActivity : AppCompatActivity() {
 
         val mapFragment = supportFragmentManager.findFragmentById(R.id.map_fragment) as MapFragment
         mapFragment.getMapAsync{ map->
-             naverMap = map
+            var currentPosition : LatLng? = null
+            var selectedPlace: PostcardPlace? = null
+            binding.viewPostcardButton.setOnClickListener {//선택한 장소 정보를 전달하고 엽서 상세 화면 열기
+                val place = selectedPlace ?: return@setOnClickListener
+                val distanceMeters = currentPosition?.distanceTo(place.position)
+
+                val detailIntent = Intent(this, PlaceDetailActivity::class.java).apply{
+                    putExtra("placeId",place.id)
+                    putExtra("placeLatitude",place.position.latitude)
+                    putExtra("placeLongitude",place.position.longitude)
+                    putExtra("placeName",place.name)
+                    putExtra("category",place.category)
+                    if(distanceMeters != null){
+                        putExtra("distanceMeters",distanceMeters)
+                    }
+                }
+                startActivity(detailIntent)
+            }
+
+            fun updatePlaceTitle(){//선택한 장소의 이름과 현재 위치에서의 거리 표시
+                val place = selectedPlace ?: return
+                val position = currentPosition
+                binding.placeTitleText.text = if(position == null){
+                    "${place.name} · 위치 확인 중"
+                }else{
+                    val meters = Math.round(position.distanceTo(place.position))
+                    "${place.name} · ${meters}m"
+                }
+            }
+            //사용자 위치가 바뀌면 선택한 장소까지의 거리 갱신
+            map.addOnLocationChangeListener { location ->
+                currentPosition = LatLng(location.latitude,location.longitude)
+                updatePlaceTitle()
+            }
+            naverMap = map
             map.locationSource = locationSource
             map.uiSettings.isLocationButtonEnabled = false
             map.locationTrackingMode = LocationTrackingMode.None
 
-            val places = listOf(PostcardPlace("mjc","명지전문대학",LatLng(37.5846,126.9252)))
+            val places = listOf(
+            PostcardPlace("mjc", "명지전문대학", LatLng(37.5846, 126.9252), "학교"),
+            PostcardPlace("hongje_falls", "홍제폭포", LatLng(37.5805, 126.9365), "관광 명소")
+            )
 
             loadLocationConsent(map)
-
             for(place in places){
                 val marker = Marker()
                 marker.position = place.position
                 marker.map = map
 
                 marker.setOnClickListener{
-                    Toast.makeText(this@MainActivity,place.name,Toast.LENGTH_SHORT).show()
+                    selectedPlace = place
+                    updatePlaceTitle()
+                    binding.placeDescriptionText.text = "가까운 곳에서 엽서를 주워보세요."
+                    binding.viewPostcardButton.visibility = android.view.View.VISIBLE
                     true
                 }
             }

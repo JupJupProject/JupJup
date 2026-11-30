@@ -3,10 +3,19 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/acquiredList"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
     <TextView
+        android:id="@+id/acquiredStatus"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:text="아직 획득한 엽서가 없습니다."
+        android:gravity="center"
+        android:text="엽서를 불러오는 중이에요."
         android:textSize="16sp" />
+
 </FrameLayout>
