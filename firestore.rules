@@ -109,11 +109,24 @@ service cloud.firestore {
                       && validCollection()
                       && request.resource.data.quantity == 1;
 
-        // 한국 날짜가 바뀐 경우에만 보유 수량을 1장 증가
+        // 엽서 전송: 보유 수량만 줄일 수 있음 (lastCollectedAt 유지).
+        // 전송 기록 없이 차감만 하는 건 본인 손해라 허용하고, 차감 없는 전송 기록 생성은 postcardTransfers 규칙에서 막는다.
+        function validSendDecrement() {
+          let data = request.resource.data;
+          return data.diff(resource.data).affectedKeys().hasOnly(['quantity'])
+              && data.quantity is int
+              && data.quantity >= 0
+              && data.quantity < resource.data.quantity;
+        }
+
+        // 한국 날짜가 바뀐 경우에만 보유 수량을 1장 증가, 또는 전송으로 차감
         allow update: if isOwner()
-                      && validCollection()
-                      && koreanDate(request.time) > koreanDate(resource.data.lastCollectedAt)
-                      && request.resource.data.quantity == resource.data.quantity + 1;
+                      && (
+                        (validCollection()
+                          && koreanDate(request.time) > koreanDate(resource.data.lastCollectedAt)
+                          && request.resource.data.quantity == resource.data.quantity + 1)
+                        || validSendDecrement()
+                      );
       }
     }
 
@@ -244,6 +257,58 @@ service cloud.firestore {
       allow delete: if request.auth != null
                     && request.auth.uid == resource.data.ownerUid
                     && resource.data.memberUids.size() == 1;
+    }
+
+    // 엽서 전송 기록. 받은 엽서 = receiverUids에 내 uid가 있는 문서, 보낸 엽서 = senderUid가 나인 문서
+    match /postcardTransfers/{transferId} {
+      function inventoryPath(placeId) {
+        return /databases/$(database)/documents/users/$(request.auth.uid)/inventory/$(placeId);
+      }
+
+      // 수신자: 같은 그룹 구성원, 본인 제외, 중복 없음. 개인 = 1명, 그룹 전체 = 본인 뺀 전원.
+      // 같은 요청에서 보낸 사람 보유 수량이 수신자 수만큼 줄어야 함 (기획서 3-2).
+      function validTransfer() {
+        let data = request.resource.data;
+        let group = get(/databases/$(database)/documents/groups/$(data.groupId)).data;
+        let receivers = data.receiverUids;
+        let before = get(inventoryPath(data.placeId)).data.quantity;
+        let after = getAfter(inventoryPath(data.placeId)).data.quantity;
+        return data.keys().hasOnly([
+                 'senderUid', 'senderNickname', 'receiverUids', 'receiverNicknames',
+                 'groupId', 'groupName', 'placeId', 'placeName', 'message', 'targetType', 'sentAt'
+               ])
+            && data.keys().hasAll([
+                 'senderUid', 'senderNickname', 'receiverUids', 'receiverNicknames',
+                 'groupId', 'groupName', 'placeId', 'placeName', 'message', 'targetType', 'sentAt'
+               ])
+            && data.senderUid == request.auth.uid
+            && data.senderNickname
+               == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.nickname
+            && data.message is string
+            && data.message.size() <= 50
+            && data.sentAt == request.time
+            && receivers is list
+            && receivers.size() >= 1
+            && receivers.toSet().size() == receivers.size()
+            && data.receiverNicknames is list
+            && data.receiverNicknames.size() == receivers.size()
+            && request.auth.uid in group.memberUids
+            && !(request.auth.uid in receivers)
+            && group.memberUids.hasAll(receivers)
+            && (
+              (data.targetType == 'INDIVIDUAL' && receivers.size() == 1)
+              || (data.targetType == 'GROUP' && receivers.size() == group.memberUids.size() - 1)
+            )
+            && before - after == receivers.size();
+      }
+
+      allow get, list: if request.auth != null
+                       && (request.auth.uid == resource.data.senderUid
+                         || request.auth.uid in resource.data.receiverUids);
+
+      allow create: if request.auth != null && validTransfer();
+
+      allow update, delete: if false;
     }
   }
 }

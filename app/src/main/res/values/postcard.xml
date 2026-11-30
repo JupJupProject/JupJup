@@ -46,7 +46,4 @@
     <string name="postcard_send_failed">엽서를 보내지 못했습니다.</string>
 
     <!-- 개발용 진입 화면 (기능 통합 시 삭제) -->
-    <string name="postcard_dev_menu_title">줍줍 엽서(개발용)</string>
-    <string name="postcard_dev_album_button">앨범 열기 (받은·보낸 엽서 탭)</string>
-    <string name="postcard_dev_send_button">엽서 보내기: %1$s (보유 %2$d장)</string>
 </resources>
