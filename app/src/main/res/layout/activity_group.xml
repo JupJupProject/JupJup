@@ -4,23 +4,28 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/paper_background"
     android:orientation="vertical"
     tools:context=".GroupActivity">
 
     <TextView
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="56dp"
         android:gravity="center"
         android:text="그룹"
-        android:textColor="#222222"
-        android:textSize="20sp"
+        android:textColor="@color/ink_primary"
+        android:textSize="22sp"
         android:textStyle="bold" />
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp"
-        android:text="함께 엽서를 주고받을 그룹을 만들거나 초대 코드로 참여하세요." />
+        android:paddingHorizontal="20dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="18dp"
+        android:text="함께 모은 엽서를 나눠보세요"
+        android:textColor="@color/ink_secondary"
+        android:textSize="15sp" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -31,16 +36,22 @@
         <Button
             android:id="@+id/createGroupButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="52dp"
             android:layout_weight="1"
-            android:text="그룹 만들기" />
+            android:layout_marginEnd="6dp"
+            android:backgroundTint="@color/brand_primary"
+            android:text="그룹 만들기"
+            android:textColor="@color/white" />
 
         <Button
             android:id="@+id/joinGroupButton"
+            style="?attr/materialButtonOutlinedStyle"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="52dp"
             android:layout_weight="1"
-            android:text="그룹 참여하기" />
+            android:layout_marginStart="6dp"
+            android:text="초대 코드 참여"
+            android:textColor="@color/brand_primary" />
     </LinearLayout>
 
     <ScrollView
@@ -53,30 +64,41 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="12dp"
-            android:paddingBottom="12dp">
+            android:paddingHorizontal="16dp"
+            android:paddingTop="20dp"
+            android:paddingBottom="16dp">
 
             <TextView
                 android:id="@+id/emptyGroupText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:padding="32dp"
-                android:text="아직 참여한 그룹이 없어요."
-                android:textColor="#737373" />
+                android:padding="28dp"
+                android:text="아직 참여한 그룹이 없어요.
+그룹을 만들거나 초대 코드로 참여해 보세요."
+                android:textColor="@color/ink_secondary"
+                android:textSize="15sp" />
 
             <LinearLayout
                 android:id="@+id/groupListContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical" />
+                android:orientation="vertical">
+
+                <include
+                    layout="@layout/item_group"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:background="#F8F8F8"
+        android:background="@color/surface_white"
         android:orientation="horizontal">
 
         <Button
@@ -86,7 +108,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:text="지도"
-            android:textColor="#737373" />
+            android:textColor="@color/ink_secondary" />
 
         <Button
             android:id="@+id/navAlbumButton"
@@ -95,7 +117,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:text="앨범"
-            android:textColor="#737373" />
+            android:textColor="@color/ink_secondary" />
 
         <Button
             android:id="@+id/navGroupButton"
