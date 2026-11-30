@@ -58,6 +58,9 @@
             android:name=".GroupActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".GroupDetailActivity"
+            android:exported="false" />
 
         <!-- 엽서 전송·수신(B) -->
         <activity android:name=".postcard.ReceivedPostcardDetailActivity" />

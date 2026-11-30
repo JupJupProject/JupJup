@@ -17,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
@@ -129,9 +130,11 @@ class GroupActivity : AppCompatActivity() {
         val user = auth.currentUser ?: return showMessage("로그인이 필요합니다.")
         val inviteCode = generateInviteCode()
         val groupRef = db.collection(GROUPS_COLLECTION).document(inviteCode)
+        val userRef = db.collection(USERS_COLLECTION).document(user.uid)
 
         setActionsEnabled(false)
         db.runTransaction { transaction ->
+            val nickname = requireNickname(transaction.get(userRef))
             if (transaction.get(groupRef).exists()) {
                 throw IllegalStateException("초대 코드가 겹쳤습니다. 다시 시도해 주세요.")
             }
@@ -139,6 +142,7 @@ class GroupActivity : AppCompatActivity() {
                 "name" to name,
                 "ownerUid" to user.uid,
                 "memberUids" to listOf(user.uid),
+                "memberNicknames" to mapOf(user.uid to nickname),
                 "createdAt" to FieldValue.serverTimestamp()
             )
             transaction.set(groupRef, groupData)
@@ -156,9 +160,11 @@ class GroupActivity : AppCompatActivity() {
     private fun joinGroup(inviteCode: String) {
         val user = auth.currentUser ?: return showMessage("로그인이 필요합니다.")
         val groupRef = db.collection(GROUPS_COLLECTION).document(inviteCode)
+        val userRef = db.collection(USERS_COLLECTION).document(user.uid)
 
         setActionsEnabled(false)
         db.runTransaction { transaction ->
+            val nickname = requireNickname(transaction.get(userRef))
             val group = transaction.get(groupRef)
             if (!group.exists()) {
                 throw IllegalArgumentException("초대 코드가 올바르지 않습니다.")
@@ -172,7 +178,13 @@ class GroupActivity : AppCompatActivity() {
                 throw IllegalStateException("그룹 인원이 최대 4명입니다.")
             }
 
-            transaction.update(groupRef, "memberUids", FieldValue.arrayUnion(user.uid))
+            transaction.update(
+                groupRef,
+                mapOf(
+                    "memberUids" to FieldValue.arrayUnion(user.uid),
+                    "memberNicknames.${user.uid}" to nickname
+                )
+            )
             null
         }.addOnSuccessListener {
             setActionsEnabled(true)
@@ -216,9 +228,19 @@ class GroupActivity : AppCompatActivity() {
                 clipboard.setPrimaryClip(ClipData.newPlainText("초대 코드", group.id))
                 showMessage("초대 코드를 복사했습니다.")
             }
+            item.setOnClickListener {
+                startActivity(
+                    Intent(this, GroupDetailActivity::class.java)
+                        .putExtra(GroupDetailActivity.EXTRA_GROUP_ID, group.id)
+                )
+            }
             binding.groupListContainer.addView(item)
         }
     }
+
+    private fun requireNickname(profile: DocumentSnapshot): String =
+        profile.getString("nickname")?.takeIf { it.isNotBlank() }
+            ?: throw IllegalStateException("닉네임 정보를 찾을 수 없습니다. 다시 로그인해 주세요.")
 
     private fun generateInviteCode(): String = buildString {
         repeat(INVITE_CODE_LENGTH) {
@@ -239,6 +261,7 @@ class GroupActivity : AppCompatActivity() {
             error.message?.contains("초대 코드") == true -> error.message!!
             error.message?.contains("이미 참여") == true -> error.message!!
             error.message?.contains("최대 4명") == true -> error.message!!
+            error.message?.contains("닉네임") == true -> error.message!!
             else -> "그룹 요청에 실패했습니다. 네트워크와 Firestore 설정을 확인해 주세요."
         }
         showMessage(message)
@@ -249,8 +272,9 @@ class GroupActivity : AppCompatActivity() {
     }
 
     companion object {
-        private const val GROUPS_COLLECTION = "groups"
-        private const val MAX_GROUP_MEMBERS = 4
+        const val GROUPS_COLLECTION = "groups"
+        const val USERS_COLLECTION = "users"
+        const val MAX_GROUP_MEMBERS = 4
         private const val INVITE_CODE_LENGTH = 12
         private const val INVITE_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
         private val INVITE_CODE_PATTERN = Regex("[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{12}")
