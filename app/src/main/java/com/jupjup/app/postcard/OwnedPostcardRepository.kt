@@ -7,6 +7,13 @@ import com.google.firebase.firestore.FirebaseFirestore
 
 object OwnedPostcardRepository {
 
+    /** 장소 ID → (장소명, 카테고리). 엽서 전송 기록에 장소명을 복사할 때도 사용 */
+    fun placeInfo(placeId: String): Pair<String, String> = when (placeId) {
+        "mjc" -> "명지전문대학" to "학교"
+        "hongje_falls" -> "홍제폭포" to "관광 명소"
+        else -> placeId to ""
+    }
+
     // 로그인한 사용자가 보유한 엽서를 장소별로 조회
     fun loadOwnedPostcards(): Task<List<OwnedPostcard>> {
         val uid = FirebaseAuth.getInstance().currentUser?.uid
@@ -22,11 +29,7 @@ object OwnedPostcardRepository {
                     val quantity = document.getLong("quantity") ?: return@mapNotNull null
                     if (quantity !in 1L..Int.MAX_VALUE.toLong()) return@mapNotNull null
 
-                    val (name, category) = when (document.id) {
-                        "mjc" -> "명지전문대학" to "학교"
-                        "hongje_falls" -> "홍제폭포" to "관광 명소"
-                        else -> document.id to ""
-                    }
+                    val (name, category) = placeInfo(document.id)
 
                     OwnedPostcard(
                         placeId = document.id,

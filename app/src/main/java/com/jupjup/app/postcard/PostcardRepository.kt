@@ -38,6 +38,6 @@ interface PostcardRepository {
 
     companion object {
         val instance: PostcardRepository
-            get() = DummyPostcardRepository
+            get() = FirestorePostcardRepository
     }
 }
