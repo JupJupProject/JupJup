@@ -12,4 +12,5 @@
     <color name="border_soft">#DDD6E5</color>
     <color name="success_green">#286A50</color>
     <color name="error_red">#A33A32</color>
+    <color name="new_badge_pink">#C94EC9</color>
 </resources>

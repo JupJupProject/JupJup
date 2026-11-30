@@ -1,16 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginVertical="6dp"
-    android:background="?attr/selectableItemBackground"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/bg_group_card"
     android:gravity="center_vertical"
+    android:minHeight="104dp"
     android:orientation="horizontal"
-    android:padding="12dp">
+    android:padding="14dp">
+
+    <TextView
+        android:id="@+id/groupAvatarTextView"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:background="@drawable/bg_group_avatar"
+        android:gravity="center"
+        android:textColor="@color/brand_primary_dark"
+        android:textSize="23sp"
+        android:textStyle="bold"
+        tools:text="줍" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -18,31 +32,51 @@
             android:id="@+id/groupNameTextView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="#222222"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/ink_primary"
             android:textSize="18sp"
             android:textStyle="bold"
-            />
+            tools:text="그룹 이름" />
 
         <TextView
             android:id="@+id/groupMemberCountTextView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="#737373"
-            android:textSize="14sp" />
+            android:layout_marginTop="5dp"
+            android:textColor="@color/ink_secondary"
+            android:textSize="14sp"
+            tools:text="멤버 3/4명" />
 
         <TextView
-            android:id="@+id/groupInviteCodeTextView"
-            android:layout_width="match_parent"
+            android:id="@+id/groupNewPostcardBadge"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="#555555"
-            android:textSize="14sp" />
+            android:layout_marginTop="5dp"
+            android:text="새 엽서"
+            android:textColor="@color/new_badge_pink"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            tools:visibility="visible" />
     </LinearLayout>
 
     <Button
-        android:id="@+id/copyInviteCodeButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="복사" />
+        android:id="@+id/groupMenuButton"
+        style="?attr/borderlessButtonStyle"
+        android:layout_width="40dp"
+        android:layout_height="48dp"
+        android:contentDescription="초대 코드 복사"
+        android:text="⋮"
+        android:textColor="#B7B4BA"
+        android:textSize="20sp" />
+
+    <TextView
+        android:id="@+id/groupOpenChevron"
+        android:layout_width="32dp"
+        android:layout_height="48dp"
+        android:gravity="center"
+        android:text="›"
+        android:textColor="@color/ink_primary"
+        android:textSize="30sp" />
 </LinearLayout>

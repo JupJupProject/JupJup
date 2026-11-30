@@ -218,21 +218,18 @@ class GroupActivity : AppCompatActivity() {
 
         groups.forEach { group ->
             val item = layoutInflater.inflate(R.layout.item_group, binding.groupListContainer, false)
+            item.findViewById<TextView>(R.id.groupAvatarTextView).text =
+                group.name.firstOrNull()?.toString() ?: "✉"
             item.findViewById<TextView>(R.id.groupNameTextView).text = group.name
             item.findViewById<TextView>(R.id.groupMemberCountTextView).text =
                 "멤버 ${group.memberCount}/${MAX_GROUP_MEMBERS}명"
-            item.findViewById<TextView>(R.id.groupInviteCodeTextView).text =
-                "초대 코드: ${group.id}"
-            item.findViewById<Button>(R.id.copyInviteCodeButton).setOnClickListener {
-                val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
-                clipboard.setPrimaryClip(ClipData.newPlainText("초대 코드", group.id))
-                showMessage("초대 코드를 복사했습니다.")
+            item.findViewById<TextView>(R.id.groupNewPostcardBadge).visibility = View.GONE
+            item.setOnClickListener { openGroupRoom(group.id) }
+            item.findViewById<TextView>(R.id.groupOpenChevron).setOnClickListener {
+                openGroupRoom(group.id)
             }
-            item.setOnClickListener {
-                startActivity(
-                    Intent(this, GroupDetailActivity::class.java)
-                        .putExtra(GroupDetailActivity.EXTRA_GROUP_ID, group.id)
-                )
+            item.findViewById<Button>(R.id.groupMenuButton).setOnClickListener {
+                copyInviteCode(group.id)
             }
             binding.groupListContainer.addView(item)
         }
@@ -241,6 +238,19 @@ class GroupActivity : AppCompatActivity() {
     private fun requireNickname(profile: DocumentSnapshot): String =
         profile.getString("nickname")?.takeIf { it.isNotBlank() }
             ?: throw IllegalStateException("닉네임 정보를 찾을 수 없습니다. 다시 로그인해 주세요.")
+
+    private fun openGroupRoom(code: String) {
+        startActivity(
+            Intent(this, GroupRoomActivity::class.java)
+                .putExtra(GroupRoomActivity.EXTRA_GROUP_CODE, code)
+        )
+    }
+
+    private fun copyInviteCode(code: String) {
+        val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("초대 코드", code))
+        showMessage("초대 코드를 복사했습니다.")
+    }
 
     private fun generateInviteCode(): String = buildString {
         repeat(INVITE_CODE_LENGTH) {
