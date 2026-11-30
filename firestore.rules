@@ -95,7 +95,7 @@ service cloud.firestore {
 
         function validCollection() {
           let data = request.resource.data;
-          return placeId in ['mjc', 'hongje_falls']
+          return placeId in ['mjc', 'hongje_falls', 'baengnyeon_market','saerom_library', 'seodaemun_sports_center', 'baengnyeonsa','natural_history_museum', 'gungdong_park', 'pobangteo_market', 'mju_campus']
               && data.keys().hasOnly(['quantity', 'lastCollectedAt'])
               && data.quantity is int
               && data.lastCollectedAt == request.time;
