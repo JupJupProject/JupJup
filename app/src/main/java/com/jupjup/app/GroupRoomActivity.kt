@@ -19,6 +19,8 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.jupjup.app.databinding.ActivityGroupRoomBinding
+import com.jupjup.app.postcard.OwnedPostcardRepository
+import com.jupjup.app.postcard.SendPostcardActivity
 
 class GroupRoomActivity : AppCompatActivity() {
     private lateinit var binding: ActivityGroupRoomBinding
@@ -54,9 +56,7 @@ class GroupRoomActivity : AppCompatActivity() {
         binding.groupRoomCopyInviteCodeButton.setOnClickListener { copyInviteCode() }
         binding.groupRoomInviteButton.setOnClickListener { shareInviteCode() }
         binding.groupRoomMenuButton.setOnClickListener { showGroupInfo() }
-        binding.groupRoomSendPostcardButton.setOnClickListener {
-            showMessage("엽서 전송 기능은 연결 후 이용할 수 있습니다.")
-        }
+        binding.groupRoomSendPostcardButton.setOnClickListener { pickPostcardToSend() }
         binding.roomNavMapButton.setOnClickListener {
             startActivity(Intent(this, MainActivity::class.java))
             finish()
@@ -116,6 +116,37 @@ class GroupRoomActivity : AppCompatActivity() {
         if (memberCount > 1) {
             addMemberChip("+${memberCount - 1}", "다른 멤버")
         }
+    }
+
+    /** 보낼 엽서를 고른 뒤 전송 화면으로 이동. 전송 화면에서는 이 그룹이 미리 선택된다. */
+    private fun pickPostcardToSend() {
+        binding.groupRoomSendPostcardButton.isEnabled = false
+        OwnedPostcardRepository.loadOwnedPostcards()
+            .addOnSuccessListener { postcards ->
+                if (isFinishing || isDestroyed) return@addOnSuccessListener
+                binding.groupRoomSendPostcardButton.isEnabled = true
+                if (postcards.isEmpty()) {
+                    showMessage("보낼 엽서가 없어요. 지도에서 엽서를 먼저 주워 주세요.")
+                    return@addOnSuccessListener
+                }
+                val labels = postcards.map { "${it.placeName} (보유 ${it.count}장)" }.toTypedArray()
+                AlertDialog.Builder(this)
+                    .setTitle("보낼 엽서 선택")
+                    .setItems(labels) { _, which ->
+                        val postcard = postcards[which]
+                        startActivity(
+                            SendPostcardActivity.intent(this, postcard.placeId)
+                                .putExtra(SendPostcardActivity.EXTRA_GROUP_ID, inviteCode)
+                        )
+                    }
+                    .setNegativeButton("취소", null)
+                    .show()
+            }
+            .addOnFailureListener {
+                if (isFinishing || isDestroyed) return@addOnFailureListener
+                binding.groupRoomSendPostcardButton.isEnabled = true
+                showMessage("보유 엽서를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.")
+            }
     }
 
     private fun addMemberChip(avatarLabel: String, name: String) {

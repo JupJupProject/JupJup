@@ -128,6 +128,9 @@ class SendPostcardActivity : AppCompatActivity() {
                 .onSuccess { list ->
                     groups = list
                     groupSpinner.adapter = spinnerAdapter(list.map { it.name })
+                    // 그룹 방에서 들어오면 그 그룹을 미리 선택
+                    val preselected = list.indexOfFirst { it.id == intent.getStringExtra(EXTRA_GROUP_ID) }
+                    if (preselected >= 0) groupSpinner.setSelection(preselected, false)
                     onGroupSelected()
                 }
                 .onFailure { showPostcardError(R.string.postcard_no_group, it) }
@@ -233,6 +236,9 @@ class SendPostcardActivity : AppCompatActivity() {
         /** A 화면에서 넘겨줄 장소(엽서) ID */
         const val EXTRA_PLACE_ID = "placeId"
         const val EXTRA_FROM_ALBUM = "fromAlbum"
+
+        /** 그룹 방에서 넘겨줄 그룹 ID(초대 코드). 전송 화면에서 이 그룹을 미리 선택 */
+        const val EXTRA_GROUP_ID = "groupId"
         fun intent(context: Context, placeId: String): Intent =
             Intent(context, SendPostcardActivity::class.java).putExtra(EXTRA_PLACE_ID, placeId)
     }
