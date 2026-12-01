@@ -26,6 +26,7 @@ import java.util.Calendar
 import java.util.Date
 import java.util.TimeZone
 import com.google.firebase.firestore.Source
+import com.jupjup.app.postcard.PostcardImages
 class PlaceDetailActivity : AppCompatActivity() {
     private lateinit var binding: ActivityPlaceDetailBinding
     private var collecting = false
@@ -52,7 +53,9 @@ class PlaceDetailActivity : AppCompatActivity() {
 
         binding.backButton.setOnClickListener { finish() }
         binding.detailPlaceName.text = placeName
-        binding.postcardImageLabel.text = "$category 엽서 이미지"
+        val placeId = intent.getStringExtra("placeId").orEmpty()
+        binding.postcardImageLabel.setImageResource(PostcardImages.forPlace(placeId) ?: R.drawable.postcard_placeholder)
+        binding.postcardImageLabel.contentDescription = "$placeName 엽서 사진"
         binding.detailCategory.text = "카테고리 · $category"
         binding.collectButton.setOnClickListener { collectPostCard() }
     }

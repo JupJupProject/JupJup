@@ -25,11 +25,10 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <ImageView
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="220dp"
-                android:contentDescription="@string/postcard_image_description"
-                android:src="@drawable/postcard_placeholder" />
+                android:layout_height="wrap_content"
+                android:id="@+id/detailPostcardContainer"/>
 
             <TextView
                 android:id="@+id/detailPlaceName"

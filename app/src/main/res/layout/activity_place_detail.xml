@@ -39,15 +39,13 @@
             android:textSize="24sp"/>
         </FrameLayout>
 
-        <TextView
+        <ImageView
             android:id="@+id/postcardImageLabel"
             android:layout_width="match_parent"
             android:layout_height="180dp"
-            android:layout_marginTop="16dp"
-            android:background="#EEEEEE"
-            android:gravity="center"
-            android:textColor="#737373"
-            android:textSize="15sp"/>
+            android:scaleType="centerCrop"
+            android:contentDescription="@string/postcard_image_description"
+            android:src="@drawable/postcard_placeholder" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

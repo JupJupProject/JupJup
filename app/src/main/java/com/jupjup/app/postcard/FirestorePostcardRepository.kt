@@ -137,6 +137,7 @@ object FirestorePostcardRepository : PostcardRepository {
                 placeId = request.placeId,
                 placeName = OwnedPostcardRepository.placeInfo(request.placeId).first,
                 message = request.message.trim(),
+                designId = request.designId,
                 targetType = request.targetType,
                 sentAt = null,
             )

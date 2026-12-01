@@ -13,6 +13,7 @@ import com.jupjup.app.R
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 /*
  * B 화면들이 공통으로 쓰는 UI 도우미.
@@ -43,9 +44,13 @@ internal fun AppCompatActivity.setupPostcardScreen(): MaterialToolbar {
     return toolbar
 }
 
-internal fun formatPostcardDate(date: Date?): String =
-    date?.let { SimpleDateFormat("yyyy.MM.dd HH:mm", Locale.KOREA).format(it) } ?: "-"
+internal fun formatPostcardDate(date: Date?): String {
+    if (date == null) return "-"
 
+    val formatter = SimpleDateFormat("yyyy.MM.dd HH:mm", Locale.KOREA)
+    formatter.timeZone = TimeZone.getTimeZone("Asia/Seoul")
+    return formatter.format(date)
+}
 /** 목록용 전송 대상 요약: 개인이면 닉네임, 그룹 전체면 "그룹 전체 (3명)" */
 internal fun Context.targetSummary(postcard: SentPostcard): String = when (postcard.targetType) {
     TargetType.INDIVIDUAL -> postcard.receiverNicknames.firstOrNull().orEmpty()

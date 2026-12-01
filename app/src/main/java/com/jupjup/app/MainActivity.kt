@@ -103,16 +103,16 @@ class MainActivity : AppCompatActivity() {
             map.locationTrackingMode = LocationTrackingMode.None
 
             val places = listOf(
-            PostcardPlace("mjc", "명지전문대학", LatLng(37.5846, 126.9252), "학교"),
-            PostcardPlace("hongje_falls", "홍제폭포", LatLng(37.5805, 126.9365), "관광 명소"),
-            PostcardPlace("baengnyeon_market", "백련시장", LatLng(37.577009, 126.923111), "전통시장"),
-            PostcardPlace("saerom_library", "남가좌새롬어린이도서관", LatLng(37.578340, 126.924047), "도서관"),
-            PostcardPlace("seodaemun_sports_center", "서대문문화체육회관", LatLng(37.581063, 126.931759), "체육시설"),
-            PostcardPlace("baengnyeonsa", "백련사", LatLng(37.5864, 126.9274), "사찰"),
-            PostcardPlace("natural_history_museum", "서대문자연사박물관", LatLng(37.576752, 126.937836), "박물관"),
-            PostcardPlace("gungdong_park", "궁동근린공원", LatLng(37.571302, 126.925281), "공원"),
-            PostcardPlace("pobangteo_market", "포방터시장", LatLng(37.598674, 126.948895), "전통시장"),
-            PostcardPlace("mju_campus", "명지대학교 인문캠퍼스", LatLng(37.580102, 126.924222), "학교")
+            PostcardPlace("mjc", "명지전문대학", LatLng(37.584650, 126.925401), "학교"),
+            PostcardPlace("hongje_falls", "홍제폭포", LatLng(37.580479, 126.937320), "관광 명소"),
+            PostcardPlace("baengnyeon_market", "백련시장", LatLng(37.577105, 126.923121), "전통시장"),
+            PostcardPlace("saerom_library", "남가좌새롬어린이도서관", LatLng(37.578350, 126.923994), "도서관"),
+            PostcardPlace("seodaemun_sports_center", "서대문문화체육회관", LatLng(37.580782, 126.931576), "체육시설"),
+            PostcardPlace("baengnyeonsa", "백련사", LatLng(37.586422, 126.927207), "사찰"),
+            PostcardPlace("natural_history_museum", "서대문자연사박물관", LatLng(37.576566, 126.937613), "박물관"),
+            PostcardPlace("gungdong_park", "궁동근린공원", LatLng(37.570864, 126.924924), "공원"),
+            PostcardPlace("pobangteo_market", "포방터시장", LatLng(37.598775, 126.949739), "전통시장"),
+            PostcardPlace("mju_campus", "명지대학교 인문캠퍼스", LatLng(37.580597, 126.923025), "학교")
             )
 
             loadLocationConsent(map)

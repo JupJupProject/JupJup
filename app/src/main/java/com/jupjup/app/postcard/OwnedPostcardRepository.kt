@@ -46,7 +46,7 @@ object OwnedPostcardRepository {
                         count = quantity.toInt(),
                         lastCollectedAt = document.getTimestamp("lastCollectedAt")?.toDate()
                     )
-                }
+                }.sortedByDescending { it.lastCollectedAt }
             }
     }
 }

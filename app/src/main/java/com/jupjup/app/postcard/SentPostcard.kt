@@ -41,6 +41,7 @@ data class SentPostcard(
     val targetType: TargetType,
     /** 서버가 기록한 전송 시각. 저장 직후 로컬 캐시에서 읽으면 null일 수 있다. */
     val sentAt: Date?,
+    val designId: String = "ticket"
 ) {
     /** 전송 수량 = 수신자 수 (기획서 3-2). Firestore에 저장하지 않고 계산한다. */
     val count: Int
@@ -57,6 +58,7 @@ data class SentPostcard(
         FIELD_PLACE_ID to placeId,
         FIELD_PLACE_NAME to placeName,
         FIELD_MESSAGE to message,
+        FIELD_DESIGN_ID to designId,
         FIELD_TARGET_TYPE to targetType.name,
         FIELD_SENT_AT to FieldValue.serverTimestamp(),
     )
@@ -73,6 +75,7 @@ data class SentPostcard(
         const val FIELD_PLACE_ID = "placeId"
         const val FIELD_PLACE_NAME = "placeName"
         const val FIELD_MESSAGE = "message"
+        const val FIELD_DESIGN_ID = "designId"
         const val FIELD_TARGET_TYPE = "targetType"
         const val FIELD_SENT_AT = "sentAt"
 
@@ -95,6 +98,7 @@ data class SentPostcard(
                 placeId = doc.getString(FIELD_PLACE_ID).orEmpty(),
                 placeName = doc.getString(FIELD_PLACE_NAME).orEmpty(),
                 message = doc.getString(FIELD_MESSAGE).orEmpty(),
+                designId = doc.getString(FIELD_DESIGN_ID) ?: "ticket",
                 targetType = targetType,
                 sentAt = doc.getTimestamp(FIELD_SENT_AT)?.toDate(),
             )
