@@ -105,12 +105,6 @@
                     android:text="포스터" />
             </RadioGroup>
 
-            <Button
-                android:id="@+id/pickPhotoButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="사진 바꾸기" />
-
             <!-- 그룹 선택 -->
             <TextView
                 android:layout_width="match_parent"

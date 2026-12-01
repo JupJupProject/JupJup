@@ -8,6 +8,7 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.RadioGroup
 import android.widget.Spinner
 import android.widget.TextView
@@ -17,15 +18,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.jupjup.app.R
-import android.net.Uri
 import com.jupjup.app.databinding.ActivitySendPostcardBinding
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
-import android.widget.ImageView
-import com.jupjup.app.GroupDetailActivity.Companion.EXTRA_GROUP_ID
-import com.jupjup.app.databinding.ViewPostcardTicketBinding
-import com.jupjup.app.databinding.ViewPostcardScrapBinding
 import com.jupjup.app.databinding.ViewPostcardPosterBinding
+import com.jupjup.app.databinding.ViewPostcardScrapBinding
+import com.jupjup.app.databinding.ViewPostcardTicketBinding
+
 /**
  * 엽서 보내기 (기획서 4-4). 개인 전송 / 그룹 전체 전송 / 수량 부족을 한 화면의 상태로 처리한다.
  *
@@ -55,20 +52,11 @@ class SendPostcardActivity : AppCompatActivity() {
     private var selectableMembers: List<GroupMember> = emptyList()
     private var isSending = false
     private lateinit var binding: ActivitySendPostcardBinding
-    private var selectedPhotoUri: Uri? = null
 
     private var selectedDesignId = "ticket"
     private lateinit var previewPhoto: ImageView
     private lateinit var previewMessage: TextView
 
-    private val pickPhoto = registerForActivityResult(
-        ActivityResultContracts.PickVisualMedia()
-    ) { uri ->
-        if (uri != null) {
-            selectedPhotoUri = uri
-            updatePreviewPhoto()
-        }
-    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -101,12 +89,6 @@ class SendPostcardActivity : AppCompatActivity() {
         binding.sendMessageInput.doAfterTextChanged { text ->
             previewMessage.text = text?.toString().orEmpty()
             updateState()
-        }
-
-        binding.pickPhotoButton.setOnClickListener {
-            pickPhoto.launch(
-                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-            )
         }
 
         val placeId = intent.getStringExtra(EXTRA_PLACE_ID)
@@ -301,7 +283,6 @@ class SendPostcardActivity : AppCompatActivity() {
         /** A 화면에서 넘겨줄 장소(엽서) ID */
         const val EXTRA_PLACE_ID = "placeId"
         const val EXTRA_FROM_ALBUM = "fromAlbum"
-        const val EXTRA_FIXED_GROUP_ID = "fixedGroupId"
 
         /** 그룹 방에서 넘겨줄 그룹 ID(초대 코드). 전송 화면에서 이 그룹을 미리 선택 */
         const val EXTRA_GROUP_ID = "groupId"
@@ -311,14 +292,12 @@ class SendPostcardActivity : AppCompatActivity() {
 
     private fun updatePreviewPhoto() {
         if (!::previewPhoto.isInitialized) return
-
-        val customPhoto = selectedPhotoUri
         val defaultPhoto = owned?.let { PostcardImages.forPlace(it.placeId) }
 
-        when {
-            customPhoto != null -> previewPhoto.setImageURI(customPhoto)
-            defaultPhoto != null -> previewPhoto.setImageResource(defaultPhoto)
-            else -> previewPhoto.setImageResource(R.drawable.postcard_placeholder)
+        if (defaultPhoto != null) {
+            previewPhoto.setImageResource(defaultPhoto)
+        } else {
+            previewPhoto.setImageResource(R.drawable.postcard_placeholder)
         }
     }
     private fun showPostcardDesign(designId: String) {
