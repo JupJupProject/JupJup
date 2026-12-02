@@ -13,4 +13,6 @@
     <color name="success_green">#286A50</color>
     <color name="error_red">#A33A32</color>
     <color name="new_badge_pink">#C94EC9</color>
+    <color name="chat_background">#F1F2F3</color>
+    <color name="chat_outgoing">#F6E6A5</color>
 </resources>
