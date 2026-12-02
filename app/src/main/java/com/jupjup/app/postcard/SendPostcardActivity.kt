@@ -8,6 +8,7 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.RadioGroup
 import android.widget.Spinner
 import android.widget.TextView
@@ -17,6 +18,10 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.jupjup.app.R
+import com.jupjup.app.databinding.ActivitySendPostcardBinding
+import com.jupjup.app.databinding.ViewPostcardPosterBinding
+import com.jupjup.app.databinding.ViewPostcardScrapBinding
+import com.jupjup.app.databinding.ViewPostcardTicketBinding
 
 /**
  * 엽서 보내기 (기획서 4-4). 개인 전송 / 그룹 전체 전송 / 수량 부족을 한 화면의 상태로 처리한다.
@@ -28,6 +33,8 @@ class SendPostcardActivity : AppCompatActivity() {
     private val repository = PostcardRepository.instance
     private val fromAlbum: Boolean
         get() = intent.getBooleanExtra(EXTRA_FROM_ALBUM, false)
+    private val fixedGroupId: String?
+        get() = intent.getStringExtra(EXTRA_GROUP_ID)
     private lateinit var placeNameText: TextView
     private lateinit var ownedCountText: TextView
     private lateinit var groupSpinner: Spinner
@@ -44,11 +51,17 @@ class SendPostcardActivity : AppCompatActivity() {
     /** 선택한 그룹에서 나를 뺀 구성원 = 개인 전송 수신자 후보 */
     private var selectableMembers: List<GroupMember> = emptyList()
     private var isSending = false
+    private lateinit var binding: ActivitySendPostcardBinding
+
+    private var selectedDesignId = "ticket"
+    private lateinit var previewPhoto: ImageView
+    private lateinit var previewMessage: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContentView(R.layout.activity_send_postcard)
+        binding = ActivitySendPostcardBinding.inflate(layoutInflater)
+        setContentView(binding.root)
         setupPostcardScreen()
 
         placeNameText = findViewById(R.id.sendPlaceName)
@@ -62,6 +75,22 @@ class SendPostcardActivity : AppCompatActivity() {
         sendButton = findViewById(R.id.sendButton)
         sendButton.isEnabled = false
 
+        showPostcardDesign("ticket")
+
+        binding.designGroup.setOnCheckedChangeListener { _, checkedId ->
+            val designId = when (checkedId) {
+                binding.designScrap.id -> "scrap"
+                binding.designPoster.id -> "poster"
+                else -> "ticket"
+            }
+            showPostcardDesign(designId)
+        }
+
+        binding.sendMessageInput.doAfterTextChanged { text ->
+            previewMessage.text = text?.toString().orEmpty()
+            updateState()
+        }
+
         val placeId = intent.getStringExtra(EXTRA_PLACE_ID)
         if (placeId == null) {
             closeWithNotFound()
@@ -71,7 +100,6 @@ class SendPostcardActivity : AppCompatActivity() {
         groupSpinner.onItemSelectedListener = onSelected { onGroupSelected() }
         memberSpinner.onItemSelectedListener = onSelected { updateState() }
         targetRadioGroup.setOnCheckedChangeListener { _, _ -> updateState() }
-        messageInput.doAfterTextChanged { updateState() }
         sendButton.setOnClickListener { send() }
 
         loadOwned(placeId) { loadGroups() }
@@ -91,6 +119,10 @@ class SendPostcardActivity : AppCompatActivity() {
 
                     owned = postcard
                     placeNameText.text = postcard.placeName
+                    binding.sendPlaceThumbnail.setImageResource(
+                        PostcardImages.forPlace(postcard.placeId) ?: R.drawable.postcard_placeholder
+                    )
+                    showPostcardDesign(selectedDesignId)
                     updateState()
                     onLoaded()
                 }
@@ -110,6 +142,10 @@ class SendPostcardActivity : AppCompatActivity() {
                     } else {
                         owned = postcard
                         placeNameText.text = postcard.placeName
+                        binding.sendPlaceThumbnail.setImageResource(
+                            PostcardImages.forPlace(postcard.placeId) ?: R.drawable.postcard_placeholder
+                        )
+                        showPostcardDesign(selectedDesignId)
                         updateState()
                         onLoaded()
                     }
@@ -122,15 +158,25 @@ class SendPostcardActivity : AppCompatActivity() {
     }
 
     private fun loadGroups() {
+        val groupId = fixedGroupId
+        groupSpinner.isEnabled = groupId == null
         repository.loadGroups { result ->
-            if (isDestroyed) return@loadGroups
+            if (isDestroyed || isFinishing) return@loadGroups
             result
                 .onSuccess { list ->
-                    groups = list
-                    groupSpinner.adapter = spinnerAdapter(list.map { it.name })
-                    // 그룹 방에서 들어오면 그 그룹을 미리 선택
-                    val preselected = list.indexOfFirst { it.id == intent.getStringExtra(EXTRA_GROUP_ID) }
-                    if (preselected >= 0) groupSpinner.setSelection(preselected, false)
+                    groups = if(groupId == null)
+                        list
+                    else
+                        list.filter { it.id == groupId}
+                    if(groupId != null && groups.isEmpty()){
+                        Toast.makeText(this,"이 그룹에 엽서를 보낼 수 없어요. 그룹 목록을 다시 확인해 주세요.", Toast.LENGTH_SHORT).show()
+                        finish()
+                        return@onSuccess
+                    }
+                    groupSpinner.adapter = spinnerAdapter(groups.map { it.name })
+                    if(groups.isNotEmpty()){
+                        groupSpinner.setSelection(0,false)
+                    }
                     onGroupSelected()
                 }
                 .onFailure { showPostcardError(R.string.postcard_no_group, it) }
@@ -199,6 +245,7 @@ class SendPostcardActivity : AppCompatActivity() {
             receivers = receivers,
             targetType = selectedTargetType(),
             message = message,
+            designId = selectedDesignId
         )
         repository.send(request) { result ->
             if (isDestroyed) return@send
@@ -241,5 +288,50 @@ class SendPostcardActivity : AppCompatActivity() {
         const val EXTRA_GROUP_ID = "groupId"
         fun intent(context: Context, placeId: String): Intent =
             Intent(context, SendPostcardActivity::class.java).putExtra(EXTRA_PLACE_ID, placeId)
+    }
+
+    private fun updatePreviewPhoto() {
+        if (!::previewPhoto.isInitialized) return
+        val defaultPhoto = owned?.let { PostcardImages.forPlace(it.placeId) }
+
+        if (defaultPhoto != null) {
+            previewPhoto.setImageResource(defaultPhoto)
+        } else {
+            previewPhoto.setImageResource(R.drawable.postcard_placeholder)
+        }
+    }
+    private fun showPostcardDesign(designId: String) {
+        selectedDesignId = designId
+
+        val container = binding.designPreviewContainer
+        container.removeAllViews()
+
+        val placeName = owned?.placeName.orEmpty()
+
+        when (designId) {
+            "scrap" -> {
+                val card = ViewPostcardScrapBinding.inflate(layoutInflater, container, true)
+                card.postcardPlace.text = placeName
+                previewPhoto = card.postcardPhoto
+                previewMessage = card.postcardMessage
+            }
+
+            "poster" -> {
+                val card = ViewPostcardPosterBinding.inflate(layoutInflater, container, true)
+                card.postcardPlace.text = placeName
+                previewPhoto = card.postcardPhoto
+                previewMessage = card.postcardMessage
+            }
+
+            else -> {
+                val card = ViewPostcardTicketBinding.inflate(layoutInflater, container, true)
+                card.postcardPlace.text = placeName
+                previewPhoto = card.postcardPhoto
+                previewMessage = card.postcardMessage
+            }
+        }
+
+        previewMessage.text = binding.sendMessageInput.text.toString()
+        updatePreviewPhoto()
     }
 }

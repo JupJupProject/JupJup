@@ -9,6 +9,7 @@ import com.jupjup.app.databinding.ItemOwnedPostcardBinding
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
+import androidx.core.view.isVisible
 
 class OwnedPostcardAdapter(
     private val onClick: (OwnedPostcard) -> Unit
@@ -29,7 +30,17 @@ class OwnedPostcardAdapter(
         val postcard = getItem(position)
 
         with(holder.binding) {
-            cardImageLabel.text = "${postcard.category} 엽서"
+            val photoRes = PostcardImages.forPlace(postcard.placeId)
+
+            cardPhoto.isVisible = photoRes != null
+            cardImageLabel.isVisible = photoRes == null
+
+            if (photoRes != null) {
+                cardPhoto.setImageResource(photoRes)
+            } else {
+                cardPhoto.setImageDrawable(null)
+                cardImageLabel.text = "${postcard.category} 엽서"
+            }
             cardCount.text = "보유 ${postcard.count}장"
             cardPlaceName.text = postcard.placeName
             cardDate.text = postcard.lastCollectedAt?.let { dateFormat.format(it) }.orEmpty()

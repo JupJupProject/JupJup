@@ -8,7 +8,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import com.jupjup.app.databinding.ActivityOwnedPostcardDetailBinding
+import com.jupjup.app.postcard.SendPostcardActivity.Companion.EXTRA_PLACE_ID
 
 class OwnedPostcardDetailActivity : AppCompatActivity() {
 
@@ -60,7 +62,14 @@ class OwnedPostcardDetailActivity : AppCompatActivity() {
                 }
 
                 binding.placeName.text = postcard.placeName
-                binding.imageLabel.text = "${postcard.category} 엽서 이미지"
+                val photoRes = PostcardImages.forPlace(postcard.placeId)
+                binding.ownedPhoto.isVisible = photoRes != null
+                binding.imageLabel.isVisible = photoRes == null
+                if(photoRes != null){
+                    binding.ownedPhoto.setImageResource(photoRes)
+                }else{
+                    binding.imageLabel.text = "${postcard.category} 엽서 이미지"
+                }
                 binding.category.text = "카테고리 · ${postcard.category}"
                 binding.ownedCount.text = "보유 수량 ${postcard.count}장"
                 binding.sendButton.isEnabled = postcard.count > 0
