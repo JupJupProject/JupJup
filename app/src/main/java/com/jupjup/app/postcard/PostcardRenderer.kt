@@ -43,7 +43,9 @@ object PostcardRenderer {
         }
 
         placeView.text = postcard.placeName
-        messageView.text = postcard.message
+        messageView.text = postcard.message.ifEmpty {
+            container.context.getString(R.string.postcard_message_empty)
+        }
 
         val photoRes = PostcardImages.forPlace(postcard.placeId)
             ?: R.drawable.postcard_placeholder
