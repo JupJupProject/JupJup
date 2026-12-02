@@ -218,14 +218,14 @@ class GroupChatActivity : AppCompatActivity() {
         val nickname = memberNicknames[senderUid] ?: "알 수 없는 사용자"
         if (!isMine) {
             val avatar = TextView(this).apply {
-                text = nickname.firstOrNull()?.toString() ?: "?"
+                this.text = nickname.firstOrNull()?.toString() ?: "?"
                 gravity = Gravity.CENTER
                 setTextColor(getColor(R.color.brand_primary_dark))
                 textSize = 14f
                 setBackgroundResource(R.drawable.bg_group_avatar)
             }
             row.addView(avatar, LinearLayout.LayoutParams(dp(34), dp(34)).apply {
-                marginEnd = dp(8)
+                setMarginEnd(dp(8))
             })
         }
 
@@ -274,6 +274,8 @@ class GroupChatActivity : AppCompatActivity() {
             binding.groupChatScrollView.fullScroll(View.FOCUS_DOWN)
         }
     }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun showMessage(message: String) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
