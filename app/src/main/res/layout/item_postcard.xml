@@ -10,8 +10,10 @@
     android:paddingVertical="12dp">
 
     <ImageView
+        android:id="@+id/postcardThumbnail"
         android:layout_width="72dp"
         android:layout_height="54dp"
+        android:scaleType="centerCrop"
         android:contentDescription="@string/postcard_image_description"
         android:src="@drawable/postcard_placeholder" />
 

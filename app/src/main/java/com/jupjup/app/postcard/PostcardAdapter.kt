@@ -7,7 +7,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.jupjup.app.R
-
+import android.widget.ImageView
 enum class PostcardListMode { RECEIVED, SENT }
 
 /** 받은 엽서 / 보낸 엽서 목록 공용 Adapter. mode에 따라 항목에 표시하는 내용만 다르다. */
@@ -20,6 +20,7 @@ class PostcardAdapter(
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val placeName: TextView = view.findViewById(R.id.itemPlaceName)
+        val thumbnail: ImageView = view.findViewById(R.id.postcardThumbnail)
         val subText: TextView = view.findViewById(R.id.itemSubText)
         val dateText: TextView = view.findViewById(R.id.itemDateText)
     }
@@ -42,7 +43,9 @@ class PostcardAdapter(
         val context = holder.itemView.context
 
         holder.placeName.text = item.placeName
-
+        holder.thumbnail.setImageResource(
+            PostcardImages.forPlace(items[position].placeId) ?: R.drawable.postcard_placeholder
+        )
         when (mode) {
             // 보낸 사람 · 그룹 / 받은 일시
             PostcardListMode.RECEIVED -> {

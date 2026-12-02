@@ -37,15 +37,24 @@
                 android:textSize="24sp" />
         </FrameLayout>
 
-        <TextView
-            android:id="@+id/imageLabel"
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="180dp"
-            android:layout_marginTop="16dp"
-            android:background="#EEEEEE"
-            android:gravity="center"
-            android:textColor="#666666" />
-
+            android:background="#EEEEEE">
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:id="@+id/ownedPhoto"
+                android:scaleType="centerCrop"
+                android:contentDescription="@null"
+                android:visibility="gone"/>
+            <TextView
+                android:id="@+id/imageLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textColor="#666666" />
+        </FrameLayout>
         <TextView
             android:id="@+id/category"
             android:layout_width="wrap_content"

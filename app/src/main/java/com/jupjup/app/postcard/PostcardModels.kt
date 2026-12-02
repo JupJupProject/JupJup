@@ -34,4 +34,5 @@ data class SendRequest(
     val receivers: List<GroupMember>,
     val targetType: TargetType,
     val message: String,
+    val designId: String = "ticket",
 )
