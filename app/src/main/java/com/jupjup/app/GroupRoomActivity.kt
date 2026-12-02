@@ -56,6 +56,13 @@ class GroupRoomActivity : AppCompatActivity() {
         binding.groupRoomBackButton.setOnClickListener { finish() }
         binding.groupRoomCopyInviteCodeButton.setOnClickListener { copyInviteCode() }
         binding.groupRoomInviteButton.setOnClickListener { shareInviteCode() }
+        binding.groupRoomChatButton.setOnClickListener {
+            startActivity(
+                Intent(this, GroupChatActivity::class.java)
+                    .putExtra(GroupChatActivity.EXTRA_GROUP_CODE, inviteCode)
+                    .putExtra(GroupChatActivity.EXTRA_GROUP_NAME, groupName)
+            )
+        }
         binding.groupRoomMenuButton.setOnClickListener { showGroupInfo() }
         binding.groupRoomSendPostcardButton.setOnClickListener { pickPostcardToSend() }
         binding.roomNavMapButton.setOnClickListener {
@@ -185,21 +192,21 @@ class GroupRoomActivity : AppCompatActivity() {
                 setColor(Color.rgb(238, 232, 247))
             }
         }
-        chip.addView(avatar, LinearLayout.LayoutParams(dp(48), dp(48)))
+        chip.addView(avatar, LinearLayout.LayoutParams(dp(36), dp(36)))
         val label = TextView(this).apply {
             text = name
             gravity = Gravity.CENTER
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
             setTextColor(Color.rgb(64, 59, 70))
-            textSize = 12f
+            textSize = 11f
         }
-        chip.addView(label, LinearLayout.LayoutParams(dp(76), LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+        chip.addView(label, LinearLayout.LayoutParams(dp(68), LinearLayout.LayoutParams.WRAP_CONTENT).apply {
             topMargin = dp(6)
         })
         binding.groupRoomMemberList.addView(
             chip,
-            LinearLayout.LayoutParams(dp(88), LinearLayout.LayoutParams.WRAP_CONTENT)
+            LinearLayout.LayoutParams(dp(72), LinearLayout.LayoutParams.WRAP_CONTENT)
         )
     }
 

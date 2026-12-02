@@ -35,6 +35,17 @@
             android:textStyle="bold" />
 
         <Button
+            android:id="@+id/groupRoomChatButton"
+            style="?attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:contentDescription="그룹 채팅 열기"
+            android:minWidth="48dp"
+            android:text="채팅"
+            android:textColor="@color/brand_primary"
+            android:textSize="14sp" />
+
+        <Button
             android:id="@+id/groupRoomMenuButton"
             style="?attr/borderlessButtonStyle"
             android:layout_width="48dp"
@@ -61,11 +72,11 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="8dp"
                 android:background="#FFFFFFFF"
                 android:elevation="2dp"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="12dp">
 
                 <TextView
                     android:id="@+id/groupRoomNameTextView"
@@ -73,22 +84,22 @@
                     android:layout_height="wrap_content"
                     android:text="그룹 이름"
                     android:textColor="@color/ink_primary"
-                    android:textSize="23sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/groupRoomMemberCountTextView"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="2dp"
                     android:text="멤버 1/4명"
                     android:textColor="@color/ink_secondary"
-                    android:textSize="14sp" />
+                    android:textSize="12sp" />
 
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:layout_marginVertical="16dp"
+                    android:layout_marginVertical="8dp"
                     android:background="@color/brand_lilac" />
 
                 <TextView
@@ -96,7 +107,7 @@
                     android:layout_height="wrap_content"
                     android:text="초대 코드"
                     android:textColor="#766F7D"
-                    android:textSize="13sp" />
+                    android:textSize="12sp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -113,14 +124,14 @@
                         android:letterSpacing="0.08"
                         android:text="ABCD2345EFGH"
                         android:textColor="@color/ink_primary"
-                        android:textSize="18sp"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
 
                     <Button
                         android:id="@+id/groupRoomCopyInviteCodeButton"
                         style="?attr/materialButtonOutlinedStyle"
                         android:layout_width="wrap_content"
-                        android:layout_height="48dp"
+                        android:layout_height="40dp"
                         android:text="복사"
                         android:textColor="@color/brand_primary" />
                 </LinearLayout>
@@ -129,7 +140,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="12dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -139,22 +150,22 @@
                     android:layout_weight="1"
                     android:text="그룹 멤버"
                     android:textColor="@color/ink_primary"
-                    android:textSize="19sp"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
 
                 <Button
                     android:id="@+id/groupRoomInviteButton"
                     style="?attr/borderlessButtonStyle"
                     android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:text="초대하기"
+                    android:layout_height="40dp"
+                    android:text="초대"
                     android:textColor="@color/brand_primary" />
             </LinearLayout>
 
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="4dp"
                 android:fillViewport="false"
                 android:scrollbars="none">
 
@@ -166,7 +177,7 @@
 
                     <LinearLayout
                         android:id="@+id/groupRoomMemberItemPreview"
-                        android:layout_width="88dp"
+                        android:layout_width="72dp"
                         android:layout_height="wrap_content"
                         android:gravity="center"
                         android:orientation="vertical"
@@ -174,13 +185,13 @@
 
                         <TextView
                             android:id="@+id/groupRoomMemberAvatarPreview"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
                             android:background="@color/brand_lilac"
                             android:gravity="center"
                             android:text="나"
                             android:textColor="@color/brand_primary_dark"
-                            android:textSize="17sp"
+                            android:textSize="14sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -193,7 +204,7 @@
                             android:maxLines="1"
                             android:text="내 닉네임"
                             android:textColor="#403B46"
-                            android:textSize="13sp" />
+                            android:textSize="11sp" />
                     </LinearLayout>
                 </LinearLayout>
             </HorizontalScrollView>
@@ -201,28 +212,29 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="12dp"
                 android:text="함께 받은 엽서"
                 android:textColor="@color/ink_primary"
-                android:textSize="19sp"
+                android:textSize="20sp"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:id="@+id/groupRoomPostcardList"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="8dp"
                 android:orientation="vertical" />
 
             <LinearLayout
                 android:id="@+id/groupRoomEmptyPostcards"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="260dp"
                 android:background="#FFFFFFFF"
                 android:elevation="1dp"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:padding="28dp">
+                android:padding="20dp">
 
                 <TextView
                     android:layout_width="56dp"
