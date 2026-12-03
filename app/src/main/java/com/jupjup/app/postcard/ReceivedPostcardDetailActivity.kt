@@ -41,7 +41,9 @@ class ReceivedPostcardDetailActivity : AppCompatActivity() {
     }
 
     private fun show(postcard: SentPostcard) {
-        PostcardRenderer.show(binding.detailPostcardContainer,postcard)
+        PostcardRenderer.show(binding.detailPostcardContainer, postcard)
+        binding.detailPlaceName.text = postcard.placeName
+        binding.detailSummary.text = "From. ${postcard.senderNickname} · ${formatPostcardShortDate(postcard.sentAt)}"
         binding.detailSender.text = postcard.senderNickname
         binding.detailGroup.text = postcard.groupName
         binding.detailDate.text = formatPostcardDate(postcard.sentAt)
