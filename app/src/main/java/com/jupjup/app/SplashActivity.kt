@@ -13,7 +13,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
 
 /**
- * 앱 첫 화면. 도장이 쾅 찍히는 1.1초 동안 로그인 상태를 확인하고
+ * 앱 첫 화면. 도장이 쾅 찍히고 자국이 남는 2.5초(테스트용, 원래 1.6초) 동안 로그인 상태를 확인하고
  * 자동 로그인이 되면 홈(MainActivity), 아니면 시작 화면(LoginActivity)으로 간다.
  * 움직임 값은 DESIGN.md "7. 움직임"과 캔버스 SplashA 시안을 따른다.
  */
@@ -44,9 +44,9 @@ class SplashActivity : AppCompatActivity() {
         density = resources.displayMetrics.density
         stampBaseY = stamp.translationY
 
-        // 찌그러짐(squash)은 고무면 중심을 기준으로
-        stamp.pivotX = 130f * density
-        stamp.pivotY = 226.5f * density
+        // 찌그러짐(squash)은 고무면 중심(가로 50%, 세로 75.5%)을 기준으로
+        stamp.pivotX = stamp.layoutParams.width * 0.5f
+        stamp.pivotY = stamp.layoutParams.height * STAMP_FACE_Y_RATIO
 
         resolveDestination()
         handler.postDelayed(authTimeout, AUTH_TIMEOUT_MS)
@@ -124,13 +124,14 @@ class SplashActivity : AppCompatActivity() {
     }
 
     private fun playStamp() {
-        animator = ValueAnimator.ofFloat(0f, DURATION_MS.toFloat()).apply {
-            duration = DURATION_MS
+        // 도장 모션 뒤 대기 구간까지 한 시계로 돌린다(그동안 자국이 천천히 커진다)
+        animator = ValueAnimator.ofFloat(0f, TOTAL_MS.toFloat()).apply {
+            duration = TOTAL_MS
             interpolator = null // 시간은 그대로 흘리고, 구간별 가속은 Track이 맡는다
             addUpdateListener { render(it.animatedValue as Float) }
             addListener(object : android.animation.AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: android.animation.Animator) {
-                    handler.postDelayed({ onAnimationDone() }, HOLD_AFTER_MS)
+                    onAnimationDone()
                 }
             })
             start()
@@ -176,10 +177,14 @@ class SplashActivity : AppCompatActivity() {
 
     private companion object {
         const val DURATION_MS = 1_100L
-        const val HOLD_AFTER_MS = 150L
+        // 모션 1.1초 뒤 자국을 보여 주는 시간. 합쳐서 스플래시 2.5초
+        // TODO(테스트): 자국 확인하려고 늘려 둠. 확정되면 원래 길이(1.6초 = 500L)로 되돌릴 것
+        const val HOLD_AFTER_MS = 1_400L
+        const val TOTAL_MS = DURATION_MS + HOLD_AFTER_MS
         const val REDUCED_MOTION_HOLD_MS = 400L
         const val AUTH_TIMEOUT_MS = 4_000L
-        const val PRINT_SETTLED_SCALE = 1.06f
+        const val PRINT_SETTLED_SCALE = 1.15f
+        const val STAMP_FACE_Y_RATIO = 0.755f
 
         // CSS 기본 곡선
         val EASE: TimeInterpolator = PathInterpolator(0.25f, 0.1f, 0.25f, 1f)
@@ -201,9 +206,10 @@ class SplashActivity : AppCompatActivity() {
         val SHADOW_SCALE = track(SHADOW_TIMES, floatArrayOf(0.4f, 1f, 1f, 0.5f), EASE, EASE, EASE)
         val SHADOW_ALPHA = track(SHADOW_TIMES, floatArrayOf(0f, 0.55f, 0.55f, 0f), EASE, EASE, EASE)
 
-        val PRINT_TIMES = floatArrayOf(572f, 676f, 1092f)
+        // 자국: 찍힌 뒤 스플래시 끝까지 천천히 커지다가 멎는다
+        val PRINT_TIMES = floatArrayOf(572f, 676f, TOTAL_MS.toFloat())
         val PRINT_ALPHA = track(PRINT_TIMES, floatArrayOf(0f, 1f, 1f), EASE, EASE)
-        val PRINT_SCALE = track(PRINT_TIMES, floatArrayOf(0.98f, 1f, PRINT_SETTLED_SCALE), EASE, EASE)
+        val PRINT_SCALE = track(PRINT_TIMES, floatArrayOf(0.98f, 1f, PRINT_SETTLED_SCALE), EASE, EASE_OUT)
 
         val SHAKE_TIMES = floatArrayOf(390f, 429f, 468f, 507f, 546f)
         val SHAKE_X = track(SHAKE_TIMES, floatArrayOf(0f, 2f, -2f, 1f, 0f), EASE, EASE, EASE, EASE)
