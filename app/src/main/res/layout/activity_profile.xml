@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 내 정보. 시안: 캔버스 MyPageA. 카카오·이메일 연결, 위치 동의, 탈퇴 동작은 ProfileActivity 그대로 -->
+<!--
+    설정(구 내 정보). 시안: 캔버스 MyPageA. 카카오·이메일 연결, 위치 동의, 탈퇴 동작은 ProfileActivity 그대로.
+    12/04: 앨범 탭 오른쪽 위 설정 버튼으로 들어온다. 숫자 3칸(모은·방문·보낸)은 앨범 프로필 줄로 옮겼다.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -30,7 +33,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/space_1"
             android:accessibilityHeading="true"
-            android:text="내 정보"
+            android:text="설정"
             android:textAppearance="@style/TextAppearance.JupJup.Title1"
             tools:targetApi="p" />
     </LinearLayout>
@@ -94,106 +97,6 @@
                         android:text="불러오는 중…"
                         android:textAppearance="@style/TextAppearance.JupJup.BodySmall"
                         android:textColor="@color/ink_muted" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- 숫자 3칸 -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_4"
-                android:background="@drawable/bg_card_large"
-                android:elevation="@dimen/card_elevation"
-                android:orientation="horizontal"
-                android:paddingHorizontal="@dimen/space_2"
-                android:paddingVertical="@dimen/space_4">
-
-                <LinearLayout
-                    android:id="@+id/profileStatCollected"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:focusable="true"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/profileStatCollectedValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFeatureSettings="tnum"
-                        android:text="–"
-                        android:textAppearance="@style/TextAppearance.JupJup.Title1"
-                        android:shadowRadius="0" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_1"
-                        android:text="모은 엽서"
-                        android:textAppearance="@style/TextAppearance.JupJup.BodySmall" />
-                </LinearLayout>
-
-                <View
-                    android:layout_width="1dp"
-                    android:layout_height="match_parent"
-                    android:background="@color/divider" />
-
-                <LinearLayout
-                    android:id="@+id/profileStatPlaces"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:focusable="true"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/profileStatPlacesValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFeatureSettings="tnum"
-                        android:text="–"
-                        android:textAppearance="@style/TextAppearance.JupJup.Title1"
-                        android:shadowRadius="0" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_1"
-                        android:text="방문한 장소"
-                        android:textAppearance="@style/TextAppearance.JupJup.BodySmall" />
-                </LinearLayout>
-
-                <View
-                    android:layout_width="1dp"
-                    android:layout_height="match_parent"
-                    android:background="@color/divider" />
-
-                <LinearLayout
-                    android:id="@+id/profileStatSent"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:focusable="true"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/profileStatSentValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFeatureSettings="tnum"
-                        android:text="–"
-                        android:textAppearance="@style/TextAppearance.JupJup.Title1"
-                        android:shadowRadius="0" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_1"
-                        android:text="보낸 엽서"
-                        android:textAppearance="@style/TextAppearance.JupJup.BodySmall" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -283,10 +186,10 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- 설정 -->
+            <!-- 앱 (화면 제목이 "설정"이라 섹션 이름은 "앱") -->
             <TextView
                 style="@style/Widget.JupJup.SectionTitle"
-                android:text="설정" />
+                android:text="앱" />
 
             <LinearLayout
                 android:layout_width="match_parent"

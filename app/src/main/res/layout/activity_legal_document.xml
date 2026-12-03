@@ -1,41 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:fitsSystemWindows="true"
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+    개인정보 처리방침 / 이용약관. 내 정보·회원가입 두 곳에서 연다.
+    본문(운영 정보 상자, 조항 제목, 항목, 끝 안내)은 LegalDocumentActivity가 legalContent에 채운다.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/paper"
-    android:orientation="vertical"
-    android:padding="20dp">
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
 
-    <Button
-        android:id="@+id/legalBackButton"
-        style="?attr/borderlessButtonStyle"
-        android:layout_width="wrap_content"
-        android:layout_height="48dp"
-        android:text="‹  내 정보"
-        android:textColor="@color/brand_primary" />
-
-    <TextView
-        android:id="@+id/legalTitleTextView"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:textColor="@color/ink"
-        android:textSize="25sp"
-        android:textStyle="bold" />
+        android:layout_height="64dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_2">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/legalBackButton"
+            style="@style/Widget.JupJup.Button.Icon"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:contentDescription="뒤로 가기"
+            app:icon="@drawable/ic_arrow_back" />
+
+        <TextView
+            android:id="@+id/legalTitleTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_1"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.JupJup.Title1"
+            tools:targetApi="p"
+            tools:text="개인정보 처리방침" />
+    </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="16dp"
         android:layout_weight="1">
 
-        <TextView
-            android:id="@+id/legalBodyTextView"
+        <LinearLayout
+            android:id="@+id/legalContent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:lineSpacingExtra="5dp"
-            android:textColor="@color/ink"
-            android:textSize="15sp" />
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/screen_margin"
+            android:paddingTop="@dimen/space_2"
+            android:paddingBottom="@dimen/space_8" />
     </ScrollView>
 </LinearLayout>

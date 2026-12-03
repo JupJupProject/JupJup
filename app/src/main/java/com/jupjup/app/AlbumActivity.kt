@@ -2,18 +2,18 @@ package com.jupjup.app
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
-import android.widget.LinearLayout
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.isVisible
 import com.google.android.material.tabs.TabLayout
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 import com.jupjup.app.databinding.ActivityAlbumBinding
 import com.jupjup.app.databinding.TabAlbumAcquiredBinding
 import com.jupjup.app.postcard.OwnedPostcardRepository
 import com.jupjup.app.postcard.PostcardAlbumTabs
+import com.jupjup.app.postcard.PostcardRepository
 
 
 class AlbumActivity : AppCompatActivity() {
@@ -32,6 +32,9 @@ class AlbumActivity : AppCompatActivity() {
             startActivity(Intent(this, GroupActivity::class.java))
             finish()
         }
+        binding.albumSettingsButton.setOnClickListener {
+            startActivity(Intent(this, ProfileActivity::class.java))
+        }
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -43,7 +46,6 @@ class AlbumActivity : AppCompatActivity() {
             object : TabLayout.OnTabSelectedListener{
                 override fun onTabSelected(tab: TabLayout.Tab){
                     binding.albumPages.displayedChild = tab.position
-                    binding.albumProgressCard.isVisible = tab.position == 0 && hasProgress
                 }
 
                 override fun onTabUnselected(tab: TabLayout.Tab) {
@@ -57,37 +59,56 @@ class AlbumActivity : AppCompatActivity() {
         )
     }
 
-    private var hasProgress = false
+    private var collectedCount: Int? = null
+    private var sentCount: Int? = null
 
     override fun onResume() {
         super.onResume()
-        loadProgress()
+        updateStats()
+        loadCollectedCount()
+        loadProfile()
     }
 
-    /** 서대문구 10곳 중 모은 곳 수. 칸 10개를 잉크/움푹 색으로 칠한다. */
-    private fun loadProgress() {
+    /** 프로필 줄: 닉네임·아바타 글자 + 보낸 엽서 수 (모은 엽서 수는 loadCollectedCount에서) */
+    private fun loadProfile() {
+        val user = FirebaseAuth.getInstance().currentUser ?: return
+        FirebaseFirestore.getInstance().collection("users").document(user.uid).get()
+            .addOnSuccessListener(this) { profile ->
+                val nickname = profile.getString("nickname")?.trim()
+                binding.albumNickname.text = nickname ?: "닉네임 정보 없음"
+                binding.albumAvatar.text = nickname?.firstOrNull()?.toString() ?: "줍"
+                updateProfileDescription()
+            }
+            .addOnFailureListener(this) {
+                binding.albumNickname.text = "정보를 불러오지 못했어요"
+            }
+        PostcardRepository.instance.loadSent { result ->
+            if (isDestroyed) return@loadSent
+            result.onSuccess {
+                sentCount = it.size
+                updateStats()
+            }
+        }
+    }
+
+    private fun updateStats() {
+        val collected = collectedCount?.toString() ?: "–"
+        val sent = sentCount?.toString() ?: "–"
+        binding.albumStats.text = "모은 엽서 ${collected}장 · 보낸 엽서 ${sent}장"
+        updateProfileDescription()
+    }
+
+    private fun updateProfileDescription() {
+        binding.albumProfileRow.contentDescription =
+            "${binding.albumNickname.text}, ${binding.albumStats.text}"
+    }
+
+    /** 모은 엽서 장수(장소별 보유 수량 합). 프로필 줄에 쓴다. */
+    private fun loadCollectedCount() {
         OwnedPostcardRepository.loadOwnedPostcards()
             .addOnSuccessListener(this) { owned ->
-                val count = owned.size.coerceAtMost(TOTAL_PLACES)
-                binding.albumProgressCount.text = "$count / $TOTAL_PLACES"
-                binding.albumProgressCard.contentDescription =
-                    "서대문구 엽서 모으기, ${TOTAL_PLACES}곳 중 ${count}곳"
-                val slots = binding.albumProgressSlots
-                slots.removeAllViews()
-                val gap = resources.getDimensionPixelSize(R.dimen.space_1) / 2
-                repeat(TOTAL_PLACES) { i ->
-                    slots.addView(View(this).apply {
-                        setBackgroundResource(if (i < count) R.drawable.bg_pill_ink else R.drawable.bg_pill_sunken)
-                        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
-                            .apply { setMargins(gap, 0, gap, 0) }
-                    })
-                }
-                hasProgress = true
-                binding.albumProgressCard.isVisible = binding.albumTabs.selectedTabPosition == 0
+                collectedCount = owned.sumOf { it.count }
+                updateStats()
             }
-    }
-
-    private companion object {
-        const val TOTAL_PLACES = 10
     }
 }

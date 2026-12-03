@@ -1,8 +1,10 @@
 package com.jupjup.app
 
+import android.animation.ValueAnimator
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.view.View
+import android.view.animation.DecelerateInterpolator
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -14,7 +16,10 @@ import androidx.core.view.updatePadding
 object BottomNav {
     enum class Tab { MAP, ALBUM, GROUP }
 
-    fun select(nav: View, tab: Tab) {
+    private const val INDICATOR_MS = 200L
+
+    /** animate: 화면이 열릴 때 선택된 탭의 활성 칸이 서서히 나타나는 효과. 애니메이션 끔 설정이면 바로 그려진다. */
+    fun select(nav: View, tab: Tab, animate: Boolean = true) {
         val items = listOf(
             Triple(Tab.MAP, R.id.navMapButton, Triple(R.id.navMapIndicator, R.id.navMapIcon, R.id.navMapLabel)),
             Triple(Tab.ALBUM, R.id.navAlbumButton, Triple(R.id.navAlbumIndicator, R.id.navAlbumIcon, R.id.navAlbumLabel)),
@@ -26,8 +31,20 @@ object BottomNav {
         for ((itemTab, buttonId, ids) in items) {
             val selected = itemTab == tab
             val (indicatorId, iconId, labelId) = ids
-            nav.findViewById<View>(indicatorId)
-                .setBackgroundResource(if (selected) R.drawable.bg_pill_peach else 0)
+            val indicator = nav.findViewById<View>(indicatorId)
+            indicator.setBackgroundResource(if (selected) R.drawable.bg_nav_indicator_selected else 0)
+            if (selected && animate) {
+                // 활성 칸이 글자까지 감싸서 칸 전체를 늘리면 글자도 찌그러진다 → 배경 색만 서서히 나타나게
+                indicator.background?.mutate()?.let { background ->
+                    background.alpha = 0
+                    ValueAnimator.ofInt(0, 255).apply {
+                        duration = INDICATOR_MS
+                        interpolator = DecelerateInterpolator()
+                        addUpdateListener { background.alpha = it.animatedValue as Int }
+                        start()
+                    }
+                }
+            }
             nav.findViewById<ImageView>(iconId).imageTintList =
                 ColorStateList.valueOf(if (selected) ink else inkSecondary)
             nav.findViewById<TextView>(labelId).apply {

@@ -27,11 +27,16 @@
     <dimen name="touch_target">48dp</dimen>
     <dimen name="button_height_large">56dp</dimen>
     <dimen name="button_height">48dp</dimen>
-    <dimen name="bottom_nav_height">80dp</dimen>
+    <!-- 12/04: 80 → 88dp. 활성 칸이 아이콘+글자를 함께 감싸서(88×56) 위아래 여백이 필요 -->
+    <dimen name="bottom_nav_height">88dp</dimen>
+    <dimen name="bottom_nav_indicator_width">88dp</dimen>
+    <dimen name="bottom_nav_indicator_height">56dp</dimen>
 
     <!-- 엽서 카드 (촉각). DESIGN.md "6. 엽서 카드" -->
     <dimen name="postcard_frame">@dimen/space_2</dimen>
     <dimen name="postcard_elevation">3dp</dimen>
     <dimen name="card_elevation">1dp</dimen>
     <dimen name="dashed_stroke">2dp</dimen>
+    <!-- 약관 화면 운영 정보 상자: 운영자/문의/시행일 이름 칸 -->
+    <dimen name="legal_meta_label_width">56dp</dimen>
 </resources>

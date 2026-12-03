@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    하단 내비 80dp: 지도 · 앨범 · 그룹. 활성 탭은 64×32 복숭아 알약.
+    하단 내비 88dp: 지도 · 앨범 · 그룹.
+    활성 탭은 아이콘과 글자를 함께 감싸는 88×56 복숭아 칸(모서리 20dp, bg_nav_indicator_selected).
+    12/04: 64×32 알약 → 80×40 알약 → 글자까지 감싸는 칸으로. 내비 높이도 80 → 88dp.
+    누름 효과는 이 칸 안에서만(bg_nav_indicator_ripple). 장소 시트 그림자가 내비 위에 지지 않도록
+    내비를 시트(8dp)보다 위에 두되 그림자는 끈다(outlineProvider=none).
     선택 상태는 BottomNav.select()가 칠한다. DESIGN.md "5. 버튼"
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -8,6 +12,8 @@
     android:layout_width="match_parent"
     android:layout_height="@dimen/bottom_nav_height"
     android:background="@drawable/bg_nav_bar"
+    android:elevation="10dp"
+    android:outlineProvider="none"
     android:orientation="horizontal"
     android:paddingHorizontal="@dimen/space_3"
     android:paddingTop="@dimen/space_2"
@@ -18,38 +24,41 @@
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:background="?attr/selectableItemBackgroundBorderless"
+        android:background="@null"
         android:clickable="true"
         android:contentDescription="지도"
         android:focusable="true"
-        android:gravity="center_horizontal"
+        android:gravity="center"
         android:orientation="vertical">
 
-        <FrameLayout
+        <LinearLayout
             android:id="@+id/navMapIndicator"
-            android:layout_width="64dp"
-            android:layout_height="32dp"
-            android:importantForAccessibility="no">
+            android:layout_width="@dimen/bottom_nav_indicator_width"
+            android:layout_height="@dimen/bottom_nav_indicator_height"
+            android:duplicateParentState="true"
+            android:foreground="@drawable/bg_nav_indicator_ripple"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:orientation="vertical">
 
             <ImageView
                 android:id="@+id/navMapIcon"
                 android:layout_width="22dp"
                 android:layout_height="22dp"
-                android:layout_gravity="center"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_nav_map"
                 app:tint="@color/ink_secondary" />
-        </FrameLayout>
 
-        <TextView
-            android:id="@+id/navMapLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_1"
-            android:importantForAccessibility="no"
-            android:text="지도"
-            android:textAppearance="@style/TextAppearance.JupJup.Caption"
-            android:textColor="@color/ink_secondary" />
+            <TextView
+                android:id="@+id/navMapLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:importantForAccessibility="no"
+                android:text="지도"
+                android:textAppearance="@style/TextAppearance.JupJup.Caption"
+                android:textColor="@color/ink_secondary" />
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout
@@ -57,38 +66,41 @@
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:background="?attr/selectableItemBackgroundBorderless"
+        android:background="@null"
         android:clickable="true"
         android:contentDescription="앨범"
         android:focusable="true"
-        android:gravity="center_horizontal"
+        android:gravity="center"
         android:orientation="vertical">
 
-        <FrameLayout
+        <LinearLayout
             android:id="@+id/navAlbumIndicator"
-            android:layout_width="64dp"
-            android:layout_height="32dp"
-            android:importantForAccessibility="no">
+            android:layout_width="@dimen/bottom_nav_indicator_width"
+            android:layout_height="@dimen/bottom_nav_indicator_height"
+            android:duplicateParentState="true"
+            android:foreground="@drawable/bg_nav_indicator_ripple"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:orientation="vertical">
 
             <ImageView
                 android:id="@+id/navAlbumIcon"
                 android:layout_width="22dp"
                 android:layout_height="22dp"
-                android:layout_gravity="center"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_nav_album"
                 app:tint="@color/ink_secondary" />
-        </FrameLayout>
 
-        <TextView
-            android:id="@+id/navAlbumLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_1"
-            android:importantForAccessibility="no"
-            android:text="앨범"
-            android:textAppearance="@style/TextAppearance.JupJup.Caption"
-            android:textColor="@color/ink_secondary" />
+            <TextView
+                android:id="@+id/navAlbumLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:importantForAccessibility="no"
+                android:text="앨범"
+                android:textAppearance="@style/TextAppearance.JupJup.Caption"
+                android:textColor="@color/ink_secondary" />
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout
@@ -96,38 +108,41 @@
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:background="?attr/selectableItemBackgroundBorderless"
+        android:background="@null"
         android:clickable="true"
         android:contentDescription="그룹"
         android:focusable="true"
-        android:gravity="center_horizontal"
+        android:gravity="center"
         android:orientation="vertical">
 
-        <FrameLayout
+        <LinearLayout
             android:id="@+id/navGroupIndicator"
-            android:layout_width="64dp"
-            android:layout_height="32dp"
-            android:importantForAccessibility="no">
+            android:layout_width="@dimen/bottom_nav_indicator_width"
+            android:layout_height="@dimen/bottom_nav_indicator_height"
+            android:duplicateParentState="true"
+            android:foreground="@drawable/bg_nav_indicator_ripple"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:orientation="vertical">
 
             <ImageView
                 android:id="@+id/navGroupIcon"
                 android:layout_width="22dp"
                 android:layout_height="22dp"
-                android:layout_gravity="center"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_nav_group"
                 app:tint="@color/ink_secondary" />
-        </FrameLayout>
 
-        <TextView
-            android:id="@+id/navGroupLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_1"
-            android:importantForAccessibility="no"
-            android:text="그룹"
-            android:textAppearance="@style/TextAppearance.JupJup.Caption"
-            android:textColor="@color/ink_secondary" />
+            <TextView
+                android:id="@+id/navGroupLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:importantForAccessibility="no"
+                android:text="그룹"
+                android:textAppearance="@style/TextAppearance.JupJup.Caption"
+                android:textColor="@color/ink_secondary" />
+        </LinearLayout>
     </LinearLayout>
 
 </LinearLayout>

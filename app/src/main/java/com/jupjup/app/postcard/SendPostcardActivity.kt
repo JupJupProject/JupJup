@@ -2,26 +2,25 @@ package com.jupjup.app.postcard
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
-import android.widget.ImageView
 import android.widget.RadioGroup
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.jupjup.app.R
+import com.google.android.material.chip.Chip
 import com.jupjup.app.databinding.ActivitySendPostcardBinding
-import com.jupjup.app.databinding.ViewPostcardPosterBinding
-import com.jupjup.app.databinding.ViewPostcardScrapBinding
-import com.jupjup.app.databinding.ViewPostcardTicketBinding
 
 /**
  * 엽서 보내기 (기획서 4-4). 개인 전송 / 그룹 전체 전송 / 수량 부족을 한 화면의 상태로 처리한다.
@@ -53,9 +52,8 @@ class SendPostcardActivity : AppCompatActivity() {
     private var isSending = false
     private lateinit var binding: ActivitySendPostcardBinding
 
-    private var selectedDesignId = "ticket"
-    private lateinit var previewPhoto: ImageView
-    private lateinit var previewMessage: TextView
+    private var selectedDesign = PostcardDesign.DEFAULT
+    private var previewMessage: TextView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,19 +73,11 @@ class SendPostcardActivity : AppCompatActivity() {
         sendButton = findViewById(R.id.sendButton)
         sendButton.isEnabled = false
 
-        showPostcardDesign("ticket")
-
-        binding.designGroup.setOnCheckedChangeListener { _, checkedId ->
-            val designId = when (checkedId) {
-                binding.designScrap.id -> "scrap"
-                binding.designPoster.id -> "poster"
-                else -> "ticket"
-            }
-            showPostcardDesign(designId)
-        }
+        setupDesignChips()
+        showPostcardDesign(selectedDesign)
 
         binding.sendMessageInput.doAfterTextChanged { text ->
-            previewMessage.text = text?.toString().orEmpty()
+            previewMessage?.text = text?.toString().orEmpty()
             updateState()
         }
 
@@ -122,7 +112,7 @@ class SendPostcardActivity : AppCompatActivity() {
                     binding.sendPlaceThumbnail.setImageResource(
                         PostcardImages.forPlace(postcard.placeId) ?: R.drawable.postcard_placeholder
                     )
-                    showPostcardDesign(selectedDesignId)
+                    showPostcardDesign(selectedDesign)
                     updateState()
                     onLoaded()
                 }
@@ -145,7 +135,7 @@ class SendPostcardActivity : AppCompatActivity() {
                         binding.sendPlaceThumbnail.setImageResource(
                             PostcardImages.forPlace(postcard.placeId) ?: R.drawable.postcard_placeholder
                         )
-                        showPostcardDesign(selectedDesignId)
+                        showPostcardDesign(selectedDesign)
                         updateState()
                         onLoaded()
                     }
@@ -208,6 +198,7 @@ class SendPostcardActivity : AppCompatActivity() {
         ownedCountText.text = getString(R.string.postcard_owned_count, postcard.count)
 
         val receivers = currentReceivers()
+        updatePreviewNames()
         requiredCountText.text =
             getString(R.string.postcard_required_count, receivers.size, postcard.count)
 
@@ -245,7 +236,7 @@ class SendPostcardActivity : AppCompatActivity() {
             receivers = receivers,
             targetType = selectedTargetType(),
             message = message,
-            designId = selectedDesignId
+            designId = selectedDesign.id
         )
         repository.send(request) { result ->
             if (isDestroyed) return@send
@@ -290,48 +281,67 @@ class SendPostcardActivity : AppCompatActivity() {
             Intent(context, SendPostcardActivity::class.java).putExtra(EXTRA_PLACE_ID, placeId)
     }
 
-    private fun updatePreviewPhoto() {
-        if (!::previewPhoto.isInitialized) return
-        val defaultPhoto = owned?.let { PostcardImages.forPlace(it.placeId) }
+    /** 디자인 칩: 고른 칩은 잉크 바탕 + 종이색 글자 */
+    private fun setupDesignChips() {
+        val checked = android.R.attr.state_checked
+        val states = arrayOf(intArrayOf(checked), intArrayOf())
+        val background = ColorStateList(
+            states,
+            intArrayOf(color(R.color.ink), color(R.color.surface_sunken)),
+        )
+        val textColors = ColorStateList(states, intArrayOf(color(R.color.paper), color(R.color.ink)))
 
-        if (defaultPhoto != null) {
-            previewPhoto.setImageResource(defaultPhoto)
-        } else {
-            previewPhoto.setImageResource(R.drawable.postcard_placeholder)
+        PostcardDesign.entries.forEach { design ->
+            val chip = Chip(this).apply {
+                id = View.generateViewId()
+                tag = design
+                text = getString(design.label)
+                isCheckable = true
+                isCheckedIconVisible = false
+                chipBackgroundColor = background
+                setTextColor(textColors)
+                chipStrokeWidth = 0f
+                isChecked = design == selectedDesign
+            }
+            binding.designChipGroup.addView(chip)
+        }
+        binding.designChipGroup.setOnCheckedStateChangeListener { group, checkedIds ->
+            val design = checkedIds.firstOrNull()
+                ?.let { group.findViewById<Chip>(it).tag as PostcardDesign }
+                ?: return@setOnCheckedStateChangeListener
+            showPostcardDesign(design)
         }
     }
-    private fun showPostcardDesign(designId: String) {
-        selectedDesignId = designId
 
-        val container = binding.designPreviewContainer
-        container.removeAllViews()
+    private fun color(res: Int) = ContextCompat.getColor(this, res)
 
-        val placeName = owned?.placeName.orEmpty()
+    /** To./From. 칸이 있는 디자인(크리스마스)에 받는 사람·보내는 사람 이름을 채운다 */
+    private fun updatePreviewNames() {
+        val group = groups.getOrNull(groupSpinner.selectedItemPosition)
+        val to = when (selectedTargetType()) {
+            TargetType.INDIVIDUAL ->
+                selectableMembers.getOrNull(memberSpinner.selectedItemPosition)?.nickname
+            TargetType.GROUP -> group?.name
+        }.orEmpty()
+        val from = group?.members?.firstOrNull { it.uid == repository.currentUid }?.nickname.orEmpty()
+        val preview = binding.designPreviewContainer
+        preview.findViewById<TextView?>(R.id.postcardTo)?.text = to
+        preview.findViewById<TextView?>(R.id.postcardFrom)?.text = from
+    }
 
-        when (designId) {
-            "scrap" -> {
-                val card = ViewPostcardScrapBinding.inflate(layoutInflater, container, true)
-                card.postcardPlace.text = placeName
-                previewPhoto = card.postcardPhoto
-                previewMessage = card.postcardMessage
-            }
-
-            "poster" -> {
-                val card = ViewPostcardPosterBinding.inflate(layoutInflater, container, true)
-                card.postcardPlace.text = placeName
-                previewPhoto = card.postcardPhoto
-                previewMessage = card.postcardMessage
-            }
-
-            else -> {
-                val card = ViewPostcardTicketBinding.inflate(layoutInflater, container, true)
-                card.postcardPlace.text = placeName
-                previewPhoto = card.postcardPhoto
-                previewMessage = card.postcardMessage
-            }
-        }
-
-        previewMessage.text = binding.sendMessageInput.text.toString()
-        updatePreviewPhoto()
+    /** 미리보기: 고른 디자인 + 지금까지 쓴 메시지 + 오늘 날짜 */
+    private fun showPostcardDesign(design: PostcardDesign) {
+        selectedDesign = design
+        val placeId = owned?.placeId ?: intent.getStringExtra(EXTRA_PLACE_ID).orEmpty()
+        previewMessage = PostcardRenderer.show(
+            binding.designPreviewContainer,
+            design,
+            PostcardContent(
+                placeId = placeId,
+                placeName = owned?.placeName.orEmpty(),
+                message = binding.sendMessageInput.text.toString(),
+            ),
+        )
+        updatePreviewNames()
     }
 }

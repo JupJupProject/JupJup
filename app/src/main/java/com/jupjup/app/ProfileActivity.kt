@@ -65,7 +65,6 @@ class ProfileActivity : AppCompatActivity() {
         findViewById<android.widget.Button>(R.id.creditsButton).setOnClickListener {
             startActivity(Intent(this, CreditsActivity::class.java))
         }
-        loadStats()
         findViewById<android.widget.Button>(R.id.privacyPolicyButton).setOnClickListener {
             openLegalDocument(LegalDocumentActivity.TYPE_PRIVACY)
         }
@@ -538,24 +537,6 @@ class ProfileActivity : AppCompatActivity() {
                 deleteAccountButton.isEnabled = true
                 showMessage("Firestore 정보는 삭제했지만 계정 삭제에 실패했습니다. 다시 시도해 주세요.")
             }
-    }
-
-    /** 모은 엽서(장수 합) · 방문한 장소(곳 수) · 보낸 엽서 */
-    private fun loadStats() {
-        com.jupjup.app.postcard.OwnedPostcardRepository.loadOwnedPostcards()
-            .addOnSuccessListener(this) { owned ->
-                setStat(R.id.profileStatCollected, R.id.profileStatCollectedValue, owned.sumOf { it.count }, "모은 엽서")
-                setStat(R.id.profileStatPlaces, R.id.profileStatPlacesValue, owned.size, "방문한 장소")
-            }
-        com.jupjup.app.postcard.PostcardRepository.instance.loadSent { result ->
-            if (isDestroyed) return@loadSent
-            result.onSuccess { setStat(R.id.profileStatSent, R.id.profileStatSentValue, it.size, "보낸 엽서") }
-        }
-    }
-
-    private fun setStat(containerId: Int, valueId: Int, value: Int, label: String) {
-        findViewById<TextView>(valueId).text = value.toString()
-        findViewById<View>(containerId).contentDescription = "$label ${value}"
     }
 
     private fun openLegalDocument(type: String) {

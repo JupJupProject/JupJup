@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 앨범. 시안: 캔버스 AlbumA -->
+<!--
+    앨범. 시안: 캔버스 AlbumA.
+    내 정보는 따로 탭을 두지 않고 여기에 합쳤다(12/04): 상단 프로필 줄(아바타·닉네임·모은/보낸 엽서 수)
+    + 오른쪽 위 설정 → ProfileActivity(설정 화면).
+    12/04: "서대문구 엽서 모으기 N / 10" 카드는 팀 상의 전까지 뺐다. 원래 코드: 커밋 c26e87a
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -15,15 +20,83 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingHorizontal="@dimen/screen_margin"
-        android:paddingTop="@dimen/space_6">
+        android:paddingTop="@dimen/space_4">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:accessibilityHeading="true"
-            android:text="앨범"
-            android:textAppearance="@style/TextAppearance.JupJup.Display"
-            tools:targetApi="p" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:text="앨범"
+                android:textAppearance="@style/TextAppearance.JupJup.Display"
+                tools:targetApi="p" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/albumSettingsButton"
+                style="@style/Widget.JupJup.Button.Icon"
+                android:layout_width="@dimen/touch_target"
+                android:layout_height="@dimen/touch_target"
+                android:layout_marginEnd="-12dp"
+                android:contentDescription="설정"
+                app:icon="@drawable/ic_settings" />
+        </LinearLayout>
+
+        <!-- 프로필 줄 -->
+        <LinearLayout
+            android:id="@+id/albumProfileRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_3"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/albumAvatar"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_avatar"
+                android:backgroundTint="@color/peach"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:text="줍"
+                android:textAppearance="@style/TextAppearance.JupJup.Title2"
+                android:textColor="@color/on_peach" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_3"
+                android:layout_weight="1"
+                android:importantForAccessibility="no"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/albumNickname"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="불러오는 중…"
+                    android:textAppearance="@style/TextAppearance.JupJup.Title2"
+                    tools:text="나" />
+
+                <TextView
+                    android:id="@+id/albumStats"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.JupJup.BodySmall"
+                    tools:text="모은 엽서 12장 · 보낸 엽서 3장" />
+            </LinearLayout>
+        </LinearLayout>
 
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/albumTabs"
@@ -47,50 +120,6 @@
                 android:layout_height="wrap_content"
                 android:text="보낸 엽서" />
         </com.google.android.material.tabs.TabLayout>
-
-        <!-- 모은 엽서 진행도: 모은 엽서 탭에서만 보인다 -->
-        <LinearLayout
-            android:id="@+id/albumProgressCard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_4"
-            android:background="@drawable/bg_card_large"
-            android:elevation="@dimen/card_elevation"
-            android:orientation="vertical"
-            android:padding="@dimen/space_4"
-            android:visibility="gone"
-            tools:visibility="visible">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="서대문구 엽서 모으기"
-                    android:textAppearance="@style/TextAppearance.JupJup.Label" />
-
-                <TextView
-                    android:id="@+id/albumProgressCount"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFeatureSettings="tnum"
-                    android:textAppearance="@style/TextAppearance.JupJup.Title2"
-                    tools:text="3 / 10" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/albumProgressSlots"
-                android:layout_width="match_parent"
-                android:layout_height="14dp"
-                android:layout_marginTop="@dimen/space_3"
-                android:importantForAccessibility="no"
-                android:orientation="horizontal" />
-        </LinearLayout>
     </LinearLayout>
 
     <ViewFlipper

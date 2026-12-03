@@ -69,42 +69,27 @@
                 android:id="@+id/designPreviewContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"/>
+                android:layout_marginTop="16dp"
+                android:rotation="-1.5" />
 
 
-            <!-- 엽서 꾸미기 -->
+            <!-- 엽서 디자인 고르기. 칩은 PostcardDesign.selectableDesigns로 채운다 -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="엽서 꾸미기"
-                android:textAppearance="?attr/textAppearanceTitleMedium" />
+                android:layout_marginTop="@dimen/space_4"
+                android:text="@string/postcard_design_label"
+                android:textAppearance="@style/TextAppearance.JupJup.Title2" />
 
-            <RadioGroup
-                android:id="@+id/designGroup"
+            <!-- 칩이 화면 밖으로 잘리지 않게 줄을 바꿔 감싼다 -->
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/designChipGroup"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:checkedButton="@+id/designTicket">
-
-                <RadioButton
-                    android:id="@+id/designTicket"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="여행 티켓" />
-
-                <RadioButton
-                    android:id="@+id/designScrap"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="스크랩" />
-
-                <RadioButton
-                    android:id="@+id/designPoster"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="포스터" />
-            </RadioGroup>
+                android:layout_marginTop="@dimen/space_2"
+                app:chipSpacingHorizontal="@dimen/space_2"
+                app:selectionRequired="true"
+                app:singleSelection="true" />
 
             <!-- 그룹 선택 -->
             <TextView

@@ -6,21 +6,26 @@ import android.graphics.ColorMatrixColorFilter
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
-import androidx.core.view.updateLayoutParams
-import com.google.android.material.imageview.ShapeableImageView
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.widget.ImageView
+import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
 import com.naver.maps.map.LocationTrackingMode
 import com.naver.maps.map.MapFragment
 import com.naver.maps.map.NaverMap
 import com.naver.maps.map.util.FusedLocationSource
 import com.jupjup.app.databinding.ActivityMainBinding
+import com.jupjup.app.postcard.OwnedPostcard
 import com.jupjup.app.postcard.OwnedPostcardRepository
+import java.util.Calendar
+import java.util.Date
+import java.util.TimeZone
 import com.jupjup.app.postcard.PostcardImages
 import com.naver.maps.geometry.LatLng
 import com.naver.maps.map.overlay.Marker
@@ -28,12 +33,6 @@ import com.naver.maps.map.overlay.OverlayImage
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 
-data class PostcardPlace(//지도 마커와 엽서 상세 화면에서 공통으로 사용할 장소 정보
-    val id: String,
-    val name: String,
-    val position: LatLng,
-    val category: String
-)
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var locationSource: FusedLocationSource
@@ -42,11 +41,13 @@ class MainActivity : AppCompatActivity() {
     // 마커 모양: 모은 곳(컬러+체크) / 아직(흑백) / 선택(크게+잉크 테두리)
     private val markers = mutableMapOf<String, Marker>()
     private var collectedPlaceIds: Set<String> = emptySet()
+    private var ownedByPlace: Map<String, OwnedPostcard> = emptyMap()
     private var selectedPlaceId: String? = null
+    private var statusBarTop = 0
+    private val markerPhotos = mutableMapOf<String, Bitmap>()
 
     private companion object {
         const val LOCATION_PERMISSION_REQUEST_CODE = 1000
-        const val TOTAL_PLACES = 10
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,17 +57,16 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // 지도는 화면 끝까지. 상단 바는 상태 표시줄 아래로, 하단 내비는 제스처 영역 위로
-        val topBarMargin = (binding.homeTopBar.layoutParams as ViewGroup.MarginLayoutParams).topMargin
+        // 지도는 화면 끝까지(상태 표시줄 뒤까지). 지도 로고·버튼이 상태 표시줄에 가리지 않게 높이만 기억한다.
+        // 하단 내비는 제스처 영역 위로
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            binding.homeTopBar.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                topMargin = topBarMargin + systemBars.top
-            }
+            statusBarTop = insets.getInsets(WindowInsetsCompat.Type.systemBars()).top
             insets
         }
         BottomNav.applyBottomInset(binding.bottomNav.root)
         BottomNav.select(binding.bottomNav.root, BottomNav.Tab.MAP)
+        // 홈은 장소 시트가 내비 바로 위에 항상 붙어 있다. 같은 흰 면이라 위쪽 구분선 없이 이어지게 한다.
+        binding.bottomNav.root.setBackgroundResource(R.color.surface)
 
         //앨범 누르면 앨범 화면 열기
         binding.bottomNav.navAlbumButton.setOnClickListener {
@@ -76,10 +76,6 @@ class MainActivity : AppCompatActivity() {
 
         binding.bottomNav.navGroupButton.setOnClickListener {
             startActivity(Intent(this, GroupActivity::class.java))
-        }
-
-        binding.profileButton.setOnClickListener {
-            startActivity(Intent(this, ProfileActivity::class.java))
         }
 
         //현재 위치를 지도에 연결
@@ -130,26 +126,21 @@ class MainActivity : AppCompatActivity() {
                 map.locationTrackingMode = LocationTrackingMode.Follow
             }
 
-            // 지도 로고·축척이 상단 바와 장소 시트에 가리지 않도록 여백을 준다
+            // 지도 로고·축척이 상태 표시줄과 장소 시트에 가리지 않도록 여백을 준다
             binding.placeCard.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-                map.setContentPadding(0, binding.homeTopBar.bottom, 0, binding.placeCard.height)
+                map.setContentPadding(0, statusBarTop, 0, binding.placeCard.height)
             }
 
-            val places = listOf(
-            PostcardPlace("mjc", "명지전문대학", LatLng(37.584650, 126.925401), "학교"),
-            PostcardPlace("hongje_falls", "홍제폭포", LatLng(37.580479, 126.937320), "관광 명소"),
-            PostcardPlace("baengnyeon_market", "백련시장", LatLng(37.577105, 126.923121), "전통시장"),
-            PostcardPlace("saerom_library", "남가좌새롬어린이도서관", LatLng(37.578350, 126.923994), "도서관"),
-            PostcardPlace("seodaemun_sports_center", "서대문문화체육회관", LatLng(37.580782, 126.931576), "체육시설"),
-            PostcardPlace("baengnyeonsa", "백련사", LatLng(37.586422, 126.927207), "사찰"),
-            PostcardPlace("natural_history_museum", "서대문자연사박물관", LatLng(37.576566, 126.937613), "박물관"),
-            PostcardPlace("gungdong_park", "궁동근린공원", LatLng(37.570864, 126.924924), "공원"),
-            PostcardPlace("pobangteo_market", "포방터시장", LatLng(37.598775, 126.949739), "전통시장"),
-            PostcardPlace("mju_campus", "명지대학교 인문캠퍼스", LatLng(37.580597, 126.923025), "학교")
-            )
+
+            // 핀이 없는 곳을 누르면 선택 취소 (핀을 누르면 마커가 먼저 받아서 여기로 오지 않는다)
+            map.setOnMapClickListener { _, _ ->
+                if (selectedPlace == null) return@setOnMapClickListener
+                selectedPlace = null
+                clearPlaceSelection()
+            }
 
             loadLocationConsent(map)
-            for(place in places){
+            for(place in Places.all){
                 val marker = Marker()
                 marker.position = place.position
                 marker.captionText = place.name
@@ -166,6 +157,7 @@ class MainActivity : AppCompatActivity() {
                     binding.placeThumbnail.isVisible = photo != null
                     photo?.let { binding.placeThumbnail.setImageResource(it) }
                     binding.viewPostcardButton.visibility = View.VISIBLE
+                    updatePlaceLimitText(place.id)
                     binding.placeLimitText.visibility = View.VISIBLE
                     true
                 }
@@ -178,7 +170,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         naverMap?.let {
             loadLocationConsent(it)
-            loadCollectedPlaces() // 엽서를 줍고 돌아오면 마커·진행도 갱신
+            loadCollectedPlaces() // 엽서를 줍고 돌아오면 마커·시트 문구 갱신
         }
     }
 
@@ -189,12 +181,37 @@ class MainActivity : AppCompatActivity() {
         OwnedPostcardRepository.loadOwnedPostcards()
             .addOnSuccessListener(this) { owned ->
                 collectedPlaceIds = owned.map { it.placeId }.toSet()
-                binding.homeProgressChip.text = "${collectedPlaceIds.size} / ${TOTAL_PLACES}곳"
-                binding.homeProgressChip.contentDescription =
-                    "${TOTAL_PLACES}곳 중 ${collectedPlaceIds.size}곳 모음"
-                binding.homeProgressChip.isVisible = true
+                ownedByPlace = owned.associateBy { it.placeId }
+                selectedPlaceId?.let { updatePlaceLimitText(it) }
                 markers.forEach { (id, marker) -> marker.icon = markerIcon(id) }
             }
+    }
+
+    /**
+     * 시트 아래 안내 문구. 주운 기록(inventory의 lastCollectedAt)에 따라 바뀐다.
+     * 하루 기준은 PlaceDetailActivity와 같은 한국 시간 날짜.
+     */
+    private fun updatePlaceLimitText(placeId: String) {
+        val owned = ownedByPlace[placeId]
+        val last = owned?.lastCollectedAt
+        binding.placeLimitText.text = when {
+            owned == null -> "같은 장소의 엽서는 하루에 한 장"
+            last != null && koreanDay(last) == koreanDay(Date()) ->
+                "오늘 이미 주운 엽서예요. 내일 또 주울 수 있어요."
+            // 하루 한 장 = 같은 장소에서 날마다 한 장. 마지막으로 주운 날을 보여줘서 "오늘 또"가 규칙 안이라는 걸 읽히게 한다
+            last != null -> "${lastDayFormat.format(last)}에 주웠어요 · 오늘도 주울 수 있어요"
+            else -> "오늘도 주울 수 있어요"
+        }
+    }
+
+    private val lastDayFormat = java.text.SimpleDateFormat("M.d", java.util.Locale.KOREA).apply {
+        timeZone = TimeZone.getTimeZone("Asia/Seoul")
+    }
+
+    private fun koreanDay(date: Date): Pair<Int, Int> {
+        val calendar = Calendar.getInstance(TimeZone.getTimeZone("Asia/Seoul"))
+        calendar.time = date
+        return calendar.get(Calendar.YEAR) to calendar.get(Calendar.DAY_OF_YEAR)
     }
 
     private fun selectPlaceMarker(placeId: String) {
@@ -208,31 +225,66 @@ class MainActivity : AppCompatActivity() {
         previous?.let { if (it != placeId) markers[it]?.zIndex = 0 }
     }
 
+    /** 선택한 핀을 원래 모양으로 돌리고 시트를 처음 안내 상태로 되돌린다 */
+    private fun clearPlaceSelection() {
+        val previous = selectedPlaceId ?: return
+        selectedPlaceId = null
+        markers[previous]?.apply {
+            icon = markerIcon(previous)
+            zIndex = 0
+        }
+        binding.placeTitleText.setText(R.string.home_sheet_empty_title)
+        binding.placeDescriptionText.setText(R.string.home_sheet_empty_body)
+        binding.placeThumbnail.isVisible = false
+        binding.viewPostcardButton.visibility = View.GONE
+        binding.placeLimitText.visibility = View.GONE
+    }
+
     private fun markerIcon(placeId: String): OverlayImage {
         val selected = placeId == selectedPlaceId
         val collected = placeId in collectedPlaceIds
+        val density = resources.displayMetrics.density
         val view = LayoutInflater.from(this).inflate(R.layout.view_map_marker, null, false)
-        val photo = view.findViewById<ShapeableImageView>(R.id.markerPhoto)
+        val frame = view.findViewById<View>(R.id.markerFrame)
         val tip = view.findViewById<View>(R.id.markerTip)
-        photo.setImageResource(PostcardImages.forPlace(placeId) ?: R.drawable.postcard_placeholder)
+
+        val photo = RoundedBitmapDrawableFactory.create(resources, markerPhoto(placeId)).apply {
+            cornerRadius = 8 * density
+            if (!collected && !selected) {
+                colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) })
+                alpha = 153 // 60%
+            }
+        }
+        view.findViewById<ImageView>(R.id.markerPhoto).setImageDrawable(photo)
 
         if (selected) {
-            val size = (72 * resources.displayMetrics.density).toInt()
-            photo.layoutParams = photo.layoutParams.apply { width = size; height = size }
-            photo.strokeColor = ContextCompat.getColorStateList(this, R.color.ink)
-            photo.strokeWidth = 3 * resources.displayMetrics.density
-            photo.shapeAppearanceModel = photo.shapeAppearanceModel.withCornerSize(
-                resources.getDimension(R.dimen.radius_medium)
-            )
-            photo.rotation = -4f
+            val size = (72 * density).toInt()
+            frame.layoutParams = frame.layoutParams.apply { width = size; height = size }
+            frame.setBackgroundResource(R.drawable.bg_marker_frame_selected)
+            frame.rotation = -4f
             tip.setBackgroundColor(ContextCompat.getColor(this, R.color.ink))
-        }
-        if (!collected && !selected) {
-            photo.colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) })
-            photo.imageAlpha = 153 // 60%
         }
         view.findViewById<View>(R.id.markerCheck).isVisible = collected
         return OverlayImage.fromView(view)
+    }
+
+    /** 마커용 정사각형 사진(가운데 자르기). 장소마다 한 번만 만든다. */
+    private fun markerPhoto(placeId: String): Bitmap = markerPhotos.getOrPut(placeId) {
+        val size = (64 * resources.displayMetrics.density).toInt()
+        val drawable = ContextCompat.getDrawable(
+            this, PostcardImages.forPlace(placeId) ?: R.drawable.postcard_placeholder
+        )!!
+        val w = drawable.intrinsicWidth.takeIf { it > 0 } ?: size
+        val h = drawable.intrinsicHeight.takeIf { it > 0 } ?: size
+        val scale = maxOf(size / w.toFloat(), size / h.toFloat())
+        val dw = (w * scale).toInt()
+        val dh = (h * scale).toInt()
+        val left = (size - dw) / 2
+        val top = (size - dh) / 2
+        Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { bitmap ->
+            drawable.mutate().setBounds(left, top, left + dw, top + dh)
+            drawable.draw(Canvas(bitmap))
+        }
     }
 
     private fun loadLocationConsent(map: NaverMap) {

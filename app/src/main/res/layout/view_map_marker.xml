@@ -18,16 +18,24 @@
         android:layout_height="wrap_content"
         android:clipChildren="false">
 
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/markerPhoto"
+        <!--
+            사진은 RoundedBitmapDrawable로 둥글게 깎는다. 마커는 소프트웨어 캔버스에 그려 비트맵으로 만드는데,
+            ShapeableImageView의 모서리 지우기(CLEAR)가 거기서 검은 사각형으로 남았다.
+        -->
+        <FrameLayout
+            android:id="@+id/markerFrame"
             android:layout_width="52dp"
             android:layout_height="52dp"
-            android:background="@color/surface"
-            android:padding="4dp"
-            android:scaleType="centerCrop"
-            app:shapeAppearance="@style/ShapeAppearance.JupJup.Marker"
-            app:strokeColor="@color/line"
-            app:strokeWidth="1dp" />
+            android:background="@drawable/bg_marker_frame"
+            android:padding="4dp">
+
+            <ImageView
+                android:id="@+id/markerPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="fitXY" />
+        </FrameLayout>
 
         <FrameLayout
             android:id="@+id/markerCheck"

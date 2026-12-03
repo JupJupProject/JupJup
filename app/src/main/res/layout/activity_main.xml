@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    홈(지도). 지도는 화면 끝까지, 위에는 떠 있는 알약 바, 아래에는 장소 시트 + 하단 내비.
+    홈(지도). 지도는 화면 끝까지, 아래에는 장소 시트 + 하단 내비.
+    12/04: 모으기 목표(모은 곳 N / 10) 칩은 팀 상의 전까지 뺐다. 원래 코드: 커밋 c26e87a
+    12/04: 상단 로고("줍줍")와 내 정보 버튼도 뺐다. 로고는 앱 아이콘·스플래시에, 내 정보는 앨범 탭 설정 버튼으로.
     시안: 캔버스 HomeA
 -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -21,59 +23,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
-
-    <!-- 떠 있는 상단 바 -->
-    <LinearLayout
-        android:id="@+id/homeTopBar"
-        android:layout_width="0dp"
-        android:layout_height="56dp"
-        android:layout_marginHorizontal="@dimen/space_4"
-        android:layout_marginTop="@dimen/space_4"
-        android:background="@drawable/bg_pill_surface"
-        android:elevation="4dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="@dimen/space_5"
-        android:paddingEnd="@dimen/space_1"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <TextView
-            android:id="@+id/homeTitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:accessibilityHeading="true"
-            android:text="@string/app_name"
-            android:textAppearance="@style/TextAppearance.JupJup.Title1"
-            tools:targetApi="p" />
-
-        <TextView
-            android:id="@+id/homeProgressChip"
-            android:layout_width="wrap_content"
-            android:layout_height="32dp"
-            android:layout_marginEnd="@dimen/space_2"
-            android:background="@drawable/bg_pill_sunken"
-            android:fontFeatureSettings="tnum"
-            android:gravity="center"
-            android:paddingHorizontal="@dimen/space_3"
-            android:text="– / 10곳"
-            android:textAppearance="@style/TextAppearance.JupJup.Label"
-            android:visibility="gone"
-            tools:text="3 / 10곳"
-            tools:visibility="visible" />
-
-        <ImageButton
-            android:id="@+id/profileButton"
-            android:layout_width="@dimen/touch_target"
-            android:layout_height="@dimen/touch_target"
-            android:background="@drawable/bg_pill_sunken"
-            android:contentDescription="내 정보"
-            android:foreground="?attr/selectableItemBackgroundBorderless"
-            android:scaleType="center"
-            android:src="@drawable/ic_person" />
-    </LinearLayout>
 
     <!-- 내 위치로 이동: 위치 동의한 경우에만 보인다 -->
     <ImageButton
@@ -108,13 +57,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
-        <View
-            android:layout_width="36dp"
-            android:layout_height="4dp"
-            android:layout_gravity="center_horizontal"
-            android:background="@drawable/bg_sheet_handle"
-            android:importantForAccessibility="no" />
-
+        <!-- 끌어 올리는 시트가 아니라서 손잡이 막대는 두지 않는다 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -146,7 +89,7 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="2"
-                    android:text="엽서 장소를 골라보세요"
+                    android:text="@string/home_sheet_empty_title"
                     android:textAppearance="@style/TextAppearance.JupJup.Title2"
                     tools:text="홍제폭포" />
 
@@ -156,7 +99,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_1"
                     android:fontFeatureSettings="tnum"
-                    android:text="지도에 있는 엽서를 눌러보세요."
+                    android:text="@string/home_sheet_empty_body"
                     android:textAppearance="@style/TextAppearance.JupJup.BodySmall"
                     tools:text="관광 명소 · 64m" />
             </LinearLayout>
