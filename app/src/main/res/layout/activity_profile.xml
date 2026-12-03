@@ -203,9 +203,9 @@
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:layout_marginTop="24dp"
-            android:backgroundTint="#EEE8F7"
+            android:backgroundTint="@color/brand_tint"
             android:text="로그아웃"
-            android:textColor="#5C3FA1" />
+            android:textColor="@color/brand_primary_dark" />
 
         <Button
             android:id="@+id/deleteAccountButton"

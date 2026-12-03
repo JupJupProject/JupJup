@@ -85,10 +85,10 @@ class PlaceDetailActivity : AppCompatActivity() {
         }
         binding.collectButton.isEnabled = buttonEnabled
 
-        val buttonColor = if(buttonEnabled) "#9675D5" else "#DDDDDD"
-        val textColor = if(buttonEnabled) "#FFFFFF" else "#666666"
-        binding.collectButton.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor(buttonColor))
-        binding.collectButton.setTextColor(android.graphics.Color.parseColor(textColor))
+        val buttonColor = ContextCompat.getColor(this, if(buttonEnabled) R.color.brand_primary else R.color.disabled_fill)
+        val textColor = ContextCompat.getColor(this, if(buttonEnabled) R.color.white else R.color.ink_secondary)
+        binding.collectButton.backgroundTintList = android.content.res.ColorStateList.valueOf(buttonColor)
+        binding.collectButton.setTextColor(textColor)
         binding.collctLimitText.text = if(collectedToday){
             "오늘은 이 장소의 엽서를 획득했어요.\n내일 다시 방문해 주세요."
         }else{

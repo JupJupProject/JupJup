@@ -100,7 +100,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="8dp"
-                    android:background="@color/brand_lilac" />
+                    android:background="@color/brand_tint" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -187,7 +187,7 @@
                             android:id="@+id/groupRoomMemberAvatarPreview"
                             android:layout_width="36dp"
                             android:layout_height="36dp"
-                            android:background="@color/brand_lilac"
+                            android:background="@color/brand_tint"
                             android:gravity="center"
                             android:text="나"
                             android:textColor="@color/brand_primary_dark"
@@ -239,7 +239,7 @@
                 <TextView
                     android:layout_width="56dp"
                     android:layout_height="56dp"
-                    android:background="@color/brand_lilac"
+                    android:background="@color/brand_tint"
                     android:gravity="center"
                     android:text="✉"
                     android:textColor="@color/brand_primary"

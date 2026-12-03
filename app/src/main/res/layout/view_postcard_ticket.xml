@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:background="#F8F5EE">
+    android:background="@color/postcard_ticket_paper">
 
     <LinearLayout
         android:layout_width="0dp"
@@ -17,7 +17,7 @@
             android:id="@+id/postcardPhoto"
             android:layout_width="match_parent"
             android:layout_height="132dp"
-            android:background="#DAD4C8"
+            android:background="@color/postcard_ticket_photo_placeholder"
             android:contentDescription="@null"
             android:scaleType="centerCrop"
             tools:src="@tools:sample/backgrounds/scenic" />
@@ -27,7 +27,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:textColor="#352F3B"
+            android:textColor="@color/ink_primary"
             android:textSize="14sp"
             tools:text="오늘 여기서 주운 엽서야!" />
     </LinearLayout>
@@ -38,14 +38,14 @@
         android:gravity="center"
         android:importantForAccessibility="no"
         android:text="┊\n┊\n┊\n┊\n┊\n┊"
-        android:textColor="#938594"
+        android:textColor="@color/postcard_ticket_perforation"
         android:textSize="14sp" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:background="#E6DBF6"
+        android:background="@color/brand_tint"
         android:gravity="center_vertical"
         android:orientation="vertical"
         android:padding="10dp">
@@ -56,7 +56,7 @@
             android:fontFamily="monospace"
             android:letterSpacing="0.08"
             android:text="JUPJUP"
-            android:textColor="#60437E"
+            android:textColor="@color/brand_primary"
             android:textSize="12sp" />
 
         <TextView
@@ -64,7 +64,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:textColor="#32263F"
+            android:textColor="@color/ink_primary"
             android:textSize="16sp"
             android:textStyle="bold"
             tools:text="명지전문대학" />
@@ -74,7 +74,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="방문 기념표"
-            android:textColor="#684D7B"
+            android:textColor="@color/brand_primary_dark"
             android:textSize="11sp" />
     </LinearLayout>
 </LinearLayout>

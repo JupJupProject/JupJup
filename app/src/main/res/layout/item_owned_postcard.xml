@@ -31,7 +31,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
             android:layout_margin="8dp"
-            android:textColor="#7151A6"
+            android:textColor="@color/brand_primary_dark"
             android:textSize="13sp" />
     </FrameLayout>
 

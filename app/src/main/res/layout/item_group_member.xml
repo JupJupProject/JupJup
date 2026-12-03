@@ -34,7 +34,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
-        android:background="@color/brand_lilac"
+        android:background="@color/brand_tint"
         android:paddingHorizontal="8dp"
         android:paddingVertical="2dp"
         android:text="나"
