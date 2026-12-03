@@ -12,7 +12,11 @@ import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.gms.tasks.Task
+import com.google.firebase.auth.AuthResult
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -26,6 +30,9 @@ class SignupActivity : AppCompatActivity() {
     private var pendingEmail: String? = null
     private var emailSendInFlight = false
     private var verificationCheckInFlight = false
+    private var isKakaoProfileSetup = false
+    private var kakaoSignupInFlight = false
+    private var autoLoginAfterKakao = true
 
     private lateinit var nicknameInput: EditText
     private lateinit var checkNicknameButton: Button
@@ -43,6 +50,10 @@ class SignupActivity : AppCompatActivity() {
     private lateinit var emailVerificationStatus: TextView
     private lateinit var checkEmailVerificationButton: Button
     private lateinit var resendVerificationEmailButton: Button
+    private lateinit var kakaoSignupButton: Button
+    private lateinit var signupDescription: TextView
+    private lateinit var passwordRequirement: TextView
+    private lateinit var signupEmailDivider: View
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,10 +77,29 @@ class SignupActivity : AppCompatActivity() {
         checkEmailVerificationButton = findViewById(R.id.checkEmailVerificationButton)
         resendVerificationEmailButton = findViewById(R.id.resendVerificationEmailButton)
 
+        isKakaoProfileSetup = savedInstanceState?.getBoolean(KEY_KAKAO_PROFILE_SETUP)
+            ?: intent.getBooleanExtra(EXTRA_KAKAO_PROFILE_SETUP, false)
+        kakaoSignupInFlight = savedInstanceState?.getBoolean(KEY_KAKAO_SIGNUP_IN_FLIGHT) ?: false
+        autoLoginAfterKakao = savedInstanceState?.getBoolean(KEY_KAKAO_AUTO_LOGIN)
+            ?: intent.getBooleanExtra(EXTRA_KAKAO_AUTO_LOGIN, true)
         waitingForEmailVerification = savedInstanceState?.getBoolean(KEY_WAITING_FOR_VERIFICATION) ?: false
         pendingEmail = savedInstanceState?.getString(KEY_PENDING_EMAIL)
+        kakaoSignupButton = findViewById(R.id.signupKakaoButton)
+        signupDescription = findViewById(R.id.signupDescriptionTextView)
+        passwordRequirement = findViewById(R.id.signupPasswordRequirementTextView)
+        signupEmailDivider = findViewById(R.id.signupEmailDivider)
+
         if (waitingForEmailVerification) {
             showEmailVerificationStage()
+        } else if (isKakaoProfileSetup) {
+            showKakaoProfileSetup()
+        } else if (kakaoSignupInFlight) {
+            val pendingResult = auth.pendingAuthResult
+            if (pendingResult != null) {
+                completeKakaoSignup(pendingResult)
+            } else {
+                kakaoSignupInFlight = false
+            }
         }
 
         nicknameInput.addTextChangedListener(object : TextWatcher {
@@ -87,6 +117,7 @@ class SignupActivity : AppCompatActivity() {
 
         checkNicknameButton.setOnClickListener { checkNickname() }
         signupButton.setOnClickListener { submitSignup() }
+        kakaoSignupButton.setOnClickListener { startKakaoSignup() }
         privacyDetailsButton.setOnClickListener {
             openLegalDocument(LegalDocumentActivity.TYPE_PRIVACY)
         }
@@ -97,6 +128,11 @@ class SignupActivity : AppCompatActivity() {
         resendVerificationEmailButton.setOnClickListener { resendVerificationEmail() }
 
         findViewById<TextView>(R.id.goToLoginTextView).setOnClickListener {
+            if (isKakaoProfileSetup) {
+                auth.signOut()
+                getSharedPreferences(LoginActivity.AUTH_PREFERENCES, MODE_PRIVATE)
+                    .edit().putBoolean(LoginActivity.AUTO_LOGIN_KEY, false).apply()
+            }
             startActivity(Intent(this, LoginActivity::class.java))
             finish()
         }
@@ -112,7 +148,103 @@ class SignupActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putBoolean(KEY_WAITING_FOR_VERIFICATION, waitingForEmailVerification)
         outState.putString(KEY_PENDING_EMAIL, pendingEmail)
+        outState.putBoolean(KEY_KAKAO_PROFILE_SETUP, isKakaoProfileSetup)
+        outState.putBoolean(KEY_KAKAO_SIGNUP_IN_FLIGHT, kakaoSignupInFlight)
+        outState.putBoolean(KEY_KAKAO_AUTO_LOGIN, autoLoginAfterKakao)
         super.onSaveInstanceState(outState)
+    }
+
+    private fun startKakaoSignup() {
+        if (!privacyConsentCheckBox.isChecked) {
+            showMessage("개인정보 수집·이용 동의가 필요합니다.")
+            return
+        }
+        if (!termsConsentCheckBox.isChecked) {
+            showMessage("이용약관 동의가 필요합니다.")
+            return
+        }
+        if (!age14CheckBox.isChecked) {
+            showMessage("만 14세 이상만 가입할 수 있습니다.")
+            return
+        }
+
+        autoLoginAfterKakao = true
+        getSharedPreferences(LoginActivity.AUTH_PREFERENCES, MODE_PRIVATE)
+            .edit().putBoolean(LoginActivity.AUTO_LOGIN_KEY, false).apply()
+        kakaoSignupInFlight = true
+        kakaoSignupButton.isEnabled = false
+        val task = auth.pendingAuthResult
+            ?: auth.startActivityForSignInWithProvider(this, KakaoAuthConfig.buildProvider())
+        completeKakaoSignup(task)
+    }
+
+    private fun completeKakaoSignup(task: Task<AuthResult>) {
+        task.addOnSuccessListener { result ->
+            kakaoSignupInFlight = false
+            val user = result.user
+            if (user == null || user.email.isNullOrBlank()) {
+                auth.signOut()
+                kakaoSignupButton.isEnabled = true
+                showMessage("카카오 계정에서 이메일 제공에 동의해야 가입할 수 있습니다.")
+                return@addOnSuccessListener
+            }
+
+            db.collection(USERS_COLLECTION).document(user.uid).get()
+                .addOnSuccessListener { profile ->
+                    if (profile.exists()) {
+                        getSharedPreferences(LoginActivity.AUTH_PREFERENCES, MODE_PRIVATE)
+                            .edit().putBoolean(LoginActivity.AUTO_LOGIN_KEY, autoLoginAfterKakao).apply()
+                        openMain()
+                    } else {
+                        isKakaoProfileSetup = true
+                        showKakaoProfileSetup()
+                    }
+                }
+                .addOnFailureListener {
+                    kakaoSignupButton.isEnabled = true
+                    showMessage("계정 정보를 확인하지 못했습니다. 네트워크를 확인해 주세요.")
+                }
+        }.addOnFailureListener { error ->
+            kakaoSignupInFlight = false
+            kakaoSignupButton.isEnabled = true
+            if (isKakaoAccountCollision(error)) {
+                showMessage("이미 이메일 계정이 있습니다. 해당 계정으로 로그인한 뒤 카카오를 연결해 주세요.")
+            } else {
+                showMessage("카카오 가입에 실패했습니다. Firebase OIDC 설정을 확인해 주세요.")
+            }
+        }
+    }
+
+    private fun showKakaoProfileSetup() {
+        val user = auth.currentUser
+        val email = user?.email?.trim().orEmpty()
+        if (user == null || email.isBlank()) {
+            auth.signOut()
+            getSharedPreferences(LoginActivity.AUTH_PREFERENCES, MODE_PRIVATE)
+                .edit().putBoolean(LoginActivity.AUTO_LOGIN_KEY, false).apply()
+            showMessage("카카오 계정에서 이메일 제공에 동의해야 가입할 수 있습니다.")
+            openLogin()
+            return
+        }
+
+        signupDescription.text = "카카오 인증이 완료됐어요. 닉네임과 가입 동의를 마쳐 주세요."
+        emailInput.setText(email)
+        emailInput.isEnabled = false
+        emailInput.alpha = 0.7f
+        passwordInput.visibility = View.GONE
+        confirmPasswordInput.visibility = View.GONE
+        passwordRequirement.visibility = View.GONE
+        kakaoSignupButton.visibility = View.GONE
+        signupEmailDivider.visibility = View.GONE
+        signupButton.text = "가입 완료"
+    }
+
+    private fun isKakaoAccountCollision(error: Exception): Boolean {
+        if (error is FirebaseAuthUserCollisionException) return true
+        val errorCode = (error as? FirebaseAuthException)?.errorCode ?: return false
+        return errorCode == "ERROR_ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL" ||
+            errorCode == "ERROR_EMAIL_ALREADY_IN_USE" ||
+            errorCode == "ERROR_CREDENTIAL_ALREADY_IN_USE"
     }
 
     private fun checkNickname() {
@@ -146,9 +278,10 @@ class SignupActivity : AppCompatActivity() {
     }
 
     private fun submitSignup() {
+        val kakaoUser = if (isKakaoProfileSetup) auth.currentUser else null
         val nickname = nicknameInput.text.toString().trim()
         val nicknameKey = normalizeNickname(nickname)
-        val email = emailInput.text.toString().trim()
+        val email = kakaoUser?.email?.trim() ?: emailInput.text.toString().trim()
         val password = passwordInput.text.toString()
         val confirmPassword = confirmPasswordInput.text.toString()
         val locationConsent = locationConsentCheckBox.isChecked
@@ -165,14 +298,20 @@ class SignupActivity : AppCompatActivity() {
             emailInput.error = "올바른 이메일 형식으로 입력해 주세요."
             return
         }
-        if (password.length < MIN_PASSWORD_LENGTH ||
-            password.none { !it.isLetterOrDigit() && !it.isWhitespace() }
-        ) {
-            passwordInput.error = "비밀번호는 8자 이상이며 특수문자를 1개 이상 포함해야 합니다."
-            return
-        }
-        if (password != confirmPassword) {
-            confirmPasswordInput.error = "비밀번호가 일치하지 않습니다."
+        if (!isKakaoProfileSetup) {
+            if (password.length < MIN_PASSWORD_LENGTH ||
+                password.none { !it.isLetterOrDigit() && !it.isWhitespace() }
+            ) {
+                passwordInput.error = "비밀번호는 8자 이상이며 특수문자를 1개 이상 포함해야 합니다."
+                return
+            }
+            if (password != confirmPassword) {
+                confirmPasswordInput.error = "비밀번호가 일치하지 않습니다."
+                return
+            }
+        } else if (kakaoUser == null) {
+            showMessage("카카오 인증이 만료되었습니다. 다시 로그인해 주세요.")
+            openLogin()
             return
         }
         if (!privacyConsentCheckBox.isChecked) {
@@ -190,7 +329,15 @@ class SignupActivity : AppCompatActivity() {
 
         val existingUser = auth.currentUser
         if (existingUser != null) {
-            saveUserProfile(existingUser, email, nickname, nicknameKey, locationConsent)
+            saveUserProfile(
+                user = existingUser,
+                email = email,
+                nickname = nickname,
+                nicknameKey = nicknameKey,
+                locationConsent = locationConsent,
+                requireEmailVerification = !isKakaoProfileSetup,
+                autoLoginAfterSave = autoLoginAfterKakao
+            )
             return
         }
 
@@ -200,8 +347,13 @@ class SignupActivity : AppCompatActivity() {
                 val user = if (task.isSuccessful) task.result?.user else null
                 if (user == null) {
                     signupButton.isEnabled = true
+                    val error = task.exception
                     showMessage(
-                        "회원가입에 실패했습니다. 이메일이 이미 등록되었거나 Firebase 설정을 확인해 주세요."
+                        if (error != null && isKakaoAccountCollision(error)) {
+                            "이 이메일은 다른 줍줍 계정에 연결되어 있습니다. 기존 로그인 방법으로 들어간 뒤 내 정보에서 연결해 주세요."
+                        } else {
+                            "회원가입에 실패했습니다. 이메일이 이미 등록되었거나 Firebase 설정을 확인해 주세요."
+                        }
                     )
                     return@addOnCompleteListener
                 }
@@ -212,7 +364,8 @@ class SignupActivity : AppCompatActivity() {
                     nickname,
                     nicknameKey,
                     locationConsent,
-                    deleteAccountOnNicknameConflict = true
+                    deleteAccountOnNicknameConflict = true,
+                    autoLoginAfterSave = false
                 )
             }
     }
@@ -223,7 +376,9 @@ class SignupActivity : AppCompatActivity() {
         nickname: String,
         nicknameKey: String,
         locationConsent: Boolean,
-        deleteAccountOnNicknameConflict: Boolean = false
+        deleteAccountOnNicknameConflict: Boolean = false,
+        requireEmailVerification: Boolean = true,
+        autoLoginAfterSave: Boolean = false
     ) {
         signupButton.isEnabled = false
         val claimRef = db.collection(NICKNAME_CLAIMS_COLLECTION).document(nicknameKey)
@@ -280,10 +435,17 @@ class SignupActivity : AppCompatActivity() {
             }
             null
         }.addOnSuccessListener {
-            pendingEmail = email
-            waitingForEmailVerification = true
-            showEmailVerificationStage()
-            sendVerificationEmail(user)
+            if (requireEmailVerification) {
+                pendingEmail = email
+                waitingForEmailVerification = true
+                showEmailVerificationStage()
+                sendVerificationEmail(user)
+            } else {
+                waitingForEmailVerification = false
+                getSharedPreferences(LoginActivity.AUTH_PREFERENCES, MODE_PRIVATE)
+                    .edit().putBoolean(LoginActivity.AUTO_LOGIN_KEY, autoLoginAfterSave).apply()
+                openMain()
+            }
         }.addOnFailureListener { error ->
             if (error is NicknameTakenException && deleteAccountOnNicknameConflict) {
                 user.delete().addOnCompleteListener {
@@ -299,12 +461,15 @@ class SignupActivity : AppCompatActivity() {
     }
 
     private fun showEmailVerificationStage() {
+        kakaoSignupButton.visibility = View.GONE
+        signupEmailDivider.visibility = View.GONE
         nicknameInput.visibility = View.GONE
         checkNicknameButton.visibility = View.GONE
         nicknameStatus.visibility = View.GONE
         emailInput.visibility = View.GONE
         passwordInput.visibility = View.GONE
         confirmPasswordInput.visibility = View.GONE
+        passwordRequirement.visibility = View.GONE
         privacyConsentCheckBox.visibility = View.GONE
         locationConsentCheckBox.visibility = View.GONE
         termsConsentCheckBox.visibility = View.GONE
@@ -402,6 +567,11 @@ class SignupActivity : AppCompatActivity() {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
+    private fun openMain() {
+        startActivity(Intent(this, MainActivity::class.java))
+        finish()
+    }
+
     private fun openLogin() {
         startActivity(Intent(this, LoginActivity::class.java))
         finish()
@@ -410,6 +580,8 @@ class SignupActivity : AppCompatActivity() {
     private class NicknameTakenException : Exception("이미 사용 중인 닉네임입니다.")
 
     companion object {
+        const val EXTRA_KAKAO_PROFILE_SETUP = "kakao_profile_setup"
+        const val EXTRA_KAKAO_AUTO_LOGIN = "kakao_auto_login"
         private const val USERS_COLLECTION = "users"
         private const val NICKNAME_CLAIMS_COLLECTION = "nicknameClaims"
         private const val MIN_PASSWORD_LENGTH = 8
@@ -418,5 +590,8 @@ class SignupActivity : AppCompatActivity() {
         private const val LOCATION_CONSENT_VERSION = "2026-11-29"
         private const val KEY_WAITING_FOR_VERIFICATION = "waitingForEmailVerification"
         private const val KEY_PENDING_EMAIL = "pendingVerificationEmail"
+        private const val KEY_KAKAO_PROFILE_SETUP = "kakao_profile_setup_state"
+        private const val KEY_KAKAO_SIGNUP_IN_FLIGHT = "kakao_signup_in_flight"
+        private const val KEY_KAKAO_AUTO_LOGIN = "kakao_auto_login_state"
     }
 }

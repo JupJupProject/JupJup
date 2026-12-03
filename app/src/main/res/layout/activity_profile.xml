@@ -112,6 +112,52 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
+            android:text="로그인 방법"
+            android:textColor="@color/ink_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#FFFFFFFF"
+            android:elevation="1dp"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/profileAuthMethodsTextView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="연결된 로그인 방법을 불러오는 중…"
+                android:textColor="@color/ink_secondary"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/profileKakaoLinkButton"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:backgroundTint="#FEE500"
+                android:text="카카오 로그인 연결"
+                android:textColor="#191600"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/profileEmailLinkButton"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="6dp"
+                android:text="이메일 로그인 연결"
+                android:textColor="@color/brand_primary" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
             android:text="개인정보 및 위치"
             android:textColor="@color/ink_primary"
             android:textSize="18sp"
