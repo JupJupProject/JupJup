@@ -31,8 +31,12 @@
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
             android:layout_margin="8dp"
-            android:textColor="#7151A6"
-            android:textSize="13sp" />
+            android:background="@drawable/bg_badge_count"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:textStyle="bold"/>
     </FrameLayout>
 
     <TextView
