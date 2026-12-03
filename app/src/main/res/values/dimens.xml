@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 간격: 4dp 단위에서 아래 값만. DESIGN.md "2. 간격" -->
+    <dimen name="space_1">4dp</dimen>
+    <dimen name="space_2">8dp</dimen>
+    <dimen name="space_3">12dp</dimen>
+    <dimen name="space_4">16dp</dimen>
+    <dimen name="space_5">20dp</dimen>
+    <dimen name="space_6">24dp</dimen>
+    <dimen name="space_8">32dp</dimen>
+    <dimen name="space_12">48dp</dimen>
+    <dimen name="screen_margin">@dimen/space_5</dimen>
+
+    <!-- 말풍선 안쪽 (예외: 8/12로 하면 한 줄 말풍선이 납작하거나 커진다) -->
+    <dimen name="bubble_padding_vertical">10dp</dimen>
+    <dimen name="bubble_padding_horizontal">14dp</dimen>
+
+    <!-- 모서리. DESIGN.md "3. 모서리" -->
+    <dimen name="radius_large">24dp</dimen>
+    <dimen name="radius_medium">16dp</dimen>
+    <dimen name="radius_marker">12dp</dimen>
+    <dimen name="radius_small">8dp</dimen>
+    <dimen name="radius_xsmall">4dp</dimen>
+    <dimen name="radius_kakao">12dp</dimen>
+
+    <!-- 누르는 영역·높이. DESIGN.md "5. 버튼과 누르는 영역" -->
+    <dimen name="touch_target">48dp</dimen>
+    <dimen name="button_height_large">56dp</dimen>
+    <dimen name="button_height">48dp</dimen>
+    <dimen name="bottom_nav_height">80dp</dimen>
+
+    <!-- 엽서 카드 (촉각). DESIGN.md "6. 엽서 카드" -->
+    <dimen name="postcard_frame">@dimen/space_2</dimen>
+    <dimen name="postcard_elevation">3dp</dimen>
+    <dimen name="card_elevation">1dp</dimen>
+    <dimen name="dashed_stroke">2dp</dimen>
+</resources>

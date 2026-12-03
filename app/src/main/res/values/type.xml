@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        글자 토큰 8단계. DESIGN.md "1. 글자"
+        서체: 잘난체 고딕·IBM Plex Sans KR을 res/font에 넣기 전까지 시스템 sans로 대신한다.
+        600은 sans-serif-medium으로 대신한다. 서체를 넣으면 fontFamily만 바꾼다.
+    -->
+    <style name="TextAppearance.JupJup" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+
+    <!-- 잘난체 고딕 자리. 살구색 2dp 그림자 -->
+    <style name="TextAppearance.JupJup.Display">
+        <item name="android:textSize">30sp</item>
+        <item name="lineHeight">36sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:shadowColor">@color/title_shadow</item>
+        <item name="android:shadowDx">4</item>
+        <item name="android:shadowDy">4</item>
+        <item name="android:shadowRadius">0.01</item>
+    </style>
+
+    <style name="TextAppearance.JupJup.Title1">
+        <item name="android:textSize">24sp</item>
+        <item name="lineHeight">30sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:shadowColor">@color/title_shadow</item>
+        <item name="android:shadowDx">4</item>
+        <item name="android:shadowDy">4</item>
+        <item name="android:shadowRadius">0.01</item>
+    </style>
+
+    <style name="TextAppearance.JupJup.Title2">
+        <item name="android:textSize">18sp</item>
+        <item name="lineHeight">26sp</item>
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="TextAppearance.JupJup.Headline">
+        <item name="android:textSize">16sp</item>
+        <item name="lineHeight">22sp</item>
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="TextAppearance.JupJup.Body">
+        <item name="android:textSize">16sp</item>
+        <item name="lineHeight">24sp</item>
+    </style>
+
+    <style name="TextAppearance.JupJup.BodySmall">
+        <item name="android:textSize">14sp</item>
+        <item name="lineHeight">21sp</item>
+        <item name="android:textColor">@color/ink_secondary</item>
+    </style>
+
+    <style name="TextAppearance.JupJup.Label">
+        <item name="android:textSize">14sp</item>
+        <item name="lineHeight">18sp</item>
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="TextAppearance.JupJup.Caption">
+        <item name="android:textSize">12sp</item>
+        <item name="lineHeight">17sp</item>
+        <item name="android:textColor">@color/ink_muted</item>
+    </style>
+</resources>

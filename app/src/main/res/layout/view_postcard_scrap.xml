@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="#F4EBDD"
+    android:background="@color/postcard_scrap_paper"
     android:padding="14dp">
 
     <FrameLayout
@@ -17,7 +17,7 @@
             android:layout_height="match_parent"
             android:layout_marginHorizontal="10dp"
             android:layout_marginVertical="7dp"
-            android:background="#FFFCF7"
+            android:background="@color/postcard_scrap_photo_frame"
             android:contentDescription="@null"
             android:padding="5dp"
             android:scaleType="centerCrop"
@@ -30,7 +30,7 @@
             android:layout_marginStart="4dp"
             android:layout_marginTop="7dp"
             android:rotation="-18"
-            android:background="#D9D7BA78" />
+            android:background="@color/postcard_scrap_tape_yellow" />
 
         <View
             android:layout_width="46dp"
@@ -39,7 +39,7 @@
             android:layout_marginEnd="4dp"
             android:layout_marginBottom="7dp"
             android:rotation="-18"
-            android:background="#D9C6ADCC" />
+            android:background="@color/postcard_scrap_tape_rose" />
     </FrameLayout>
 
     <TextView
@@ -49,7 +49,7 @@
         android:layout_marginHorizontal="10dp"
         android:layout_marginTop="8dp"
         android:fontFamily="serif"
-        android:textColor="#463C34"
+        android:textColor="@color/postcard_scrap_ink"
         android:textSize="16sp"
         tools:text="다음에는 같이 걸어보자." />
 
@@ -59,10 +59,10 @@
         android:layout_height="wrap_content"
         android:layout_gravity="end"
         android:layout_marginTop="10dp"
-        android:background="#E7DBCB"
+        android:background="@color/postcard_scrap_tag"
         android:paddingHorizontal="8dp"
         android:paddingVertical="3dp"
-        android:textColor="#614F44"
+        android:textColor="@color/postcard_scrap_tag_text"
         android:textSize="12sp"
         tools:text="홍제폭포" />
 </LinearLayout>

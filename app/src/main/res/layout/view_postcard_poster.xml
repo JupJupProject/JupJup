@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="#413B49">
+    android:background="@color/postcard_poster_background">
 
     <ImageView
         android:id="@+id/postcardPhoto"
@@ -26,9 +26,9 @@
             android:id="@+id/postcardPlace"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:shadowColor="#AA000000"
+            android:shadowColor="@color/postcard_text_shadow"
             android:shadowRadius="3"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/white"
             android:textSize="24sp"
             android:textStyle="bold"
             tools:text="홍제폭포" />
@@ -38,9 +38,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:shadowColor="#AA000000"
+            android:shadowColor="@color/postcard_text_shadow"
             android:shadowRadius="3"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/white"
             android:textSize="14sp"
             tools:text="물소리가 좋아서 한 장 남겼어." />
     </LinearLayout>
