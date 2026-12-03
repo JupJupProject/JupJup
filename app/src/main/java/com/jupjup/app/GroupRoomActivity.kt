@@ -185,11 +185,11 @@ class GroupRoomActivity : AppCompatActivity() {
         val avatar = TextView(this).apply {
             text = avatarLabel
             gravity = Gravity.CENTER
-            setTextColor(Color.rgb(103, 75, 159))
+            setTextColor(getColor(R.color.ink))
             textSize = 15f
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(Color.rgb(238, 232, 247))
+                setColor(getColor(R.color.avatar_sand))
             }
         }
         chip.addView(avatar, LinearLayout.LayoutParams(dp(36), dp(36)))
@@ -198,8 +198,8 @@ class GroupRoomActivity : AppCompatActivity() {
             gravity = Gravity.CENTER
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
-            setTextColor(Color.rgb(64, 59, 70))
-            textSize = 11f
+            setTextColor(getColor(R.color.ink_secondary))
+            textSize = 12f
         }
         chip.addView(label, LinearLayout.LayoutParams(dp(68), LinearLayout.LayoutParams.WRAP_CONTENT).apply {
             topMargin = dp(6)

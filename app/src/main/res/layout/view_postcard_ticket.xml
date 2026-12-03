@@ -27,7 +27,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:textColor="@color/ink_primary"
+            android:textColor="@color/ink"
             android:textSize="14sp"
             tools:text="오늘 여기서 주운 엽서야!" />
     </LinearLayout>
@@ -64,7 +64,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:textColor="@color/ink_primary"
+            android:textColor="@color/ink"
             android:textSize="16sp"
             android:textStyle="bold"
             tools:text="명지전문대학" />

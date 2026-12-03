@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout android:fitsSystemWindows="true"
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/paper_background"
+    android:background="@color/paper"
     android:orientation="vertical"
     android:padding="20dp">
 
@@ -19,7 +20,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:textColor="@color/ink_primary"
+        android:textColor="@color/ink"
         android:textSize="25sp"
         android:textStyle="bold" />
 
@@ -34,7 +35,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:lineSpacingExtra="5dp"
-            android:textColor="#403B46"
+            android:textColor="@color/ink"
             android:textSize="15sp" />
     </ScrollView>
 </LinearLayout>

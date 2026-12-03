@@ -1,47 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 만든 사람. 내 정보 > 만든 사람에서 연다(예전에는 앱 첫 화면) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/creditsRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/paper_background"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="32dp">
+    android:background="@color/paper"
+    android:orientation="vertical">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="줍줍"
-        android:textColor="@color/ink_primary"
-        android:textSize="40sp"
-        android:textStyle="bold" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/creditsBackButton"
+        style="@style/Widget.JupJup.Button.Icon"
+        android:layout_width="@dimen/touch_target"
+        android:layout_height="@dimen/touch_target"
+        android:layout_margin="@dimen/space_2"
+        android:contentDescription="뒤로 가기"
+        app:icon="@drawable/ic_arrow_back" />
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:text="장소를 모으고, 마음을 나누다"
-        android:textColor="@color/ink_secondary"
-        android:textSize="16sp" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/space_8">
 
-    <View
-        android:layout_width="48dp"
-        android:layout_height="2dp"
-        android:layout_marginTop="28dp"
-        android:background="@color/brand_primary" />
+        <ImageView
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_stamp_imprint" />
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:text="기획 · 개발"
-        android:textColor="#766F7D"
-        android:textSize="13sp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_4"
+            android:accessibilityHeading="true"
+            android:text="@string/app_name"
+            android:textAppearance="@style/TextAppearance.JupJup.Display"
+            tools:targetApi="p" />
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:text="강지훈 · 김진태 · 정예진"
-        android:textColor="#3E3945"
-        android:textSize="15sp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_2"
+            android:text="장소를 모으고, 마음을 나누다"
+            android:textAppearance="@style/TextAppearance.JupJup.Body"
+            android:textColor="@color/ink_secondary" />
+
+        <View
+            android:layout_width="48dp"
+            android:layout_height="2dp"
+            android:layout_marginTop="@dimen/space_6"
+            android:background="@color/stamp_red" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_6"
+            android:text="기획 · 개발"
+            android:textAppearance="@style/TextAppearance.JupJup.Caption" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_2"
+            android:text="강지훈 · 김진태 · 정예진"
+            android:textAppearance="@style/TextAppearance.JupJup.Headline" />
+    </LinearLayout>
 </LinearLayout>

@@ -23,6 +23,14 @@
         <item name="android:shadowRadius">0.01</item>
     </style>
 
+    <!-- 시작 화면 로고 "줍줍"(58sp). 그림자만 조금 더 크게 -->
+    <style name="TextAppearance.JupJup.Logo" parent="TextAppearance.JupJup.Display">
+        <item name="android:textSize">58sp</item>
+        <item name="lineHeight">62sp</item>
+        <item name="android:shadowDx">8</item>
+        <item name="android:shadowDy">8</item>
+    </style>
+
     <style name="TextAppearance.JupJup.Title1">
         <item name="android:textSize">24sp</item>
         <item name="lineHeight">30sp</item>

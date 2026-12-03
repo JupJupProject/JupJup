@@ -1,142 +1,440 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+    시작 화면(loginStartPanel) + 이메일 로그인(loginEmailPanel)을 한 화면에서 전환한다.
+    카카오 로그인 흐름(pendingAuthResult 포함)은 LoginActivity 한 곳에 그대로 둔다.
+    시안: 캔버스 MainGothic(시작), LoginA(이메일 로그인)
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/loginRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/paper_background"
-    android:fillViewport="true">
+    android:background="@color/paper"
+    tools:context=".LoginActivity">
 
-    <LinearLayout
+    <!-- ===================== 시작 화면 ===================== -->
+    <ScrollView
+        android:id="@+id/loginStartPanel"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_horizontal"
-        android:orientation="vertical"
-        android:paddingHorizontal="24dp"
-        android:paddingBottom="32dp">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="72dp"
-            android:gravity="center"
-            android:text="줍줍"
-            android:textColor="@color/ink_primary"
-            android:textSize="36sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="36dp"
-            android:gravity="center"
-            android:text="장소를 모으고, 마음을 나누다"
-            android:textColor="@color/ink_secondary"
-            android:textSize="16sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:text="다시 만나는 추억"
-            android:textColor="@color/ink_primary"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <EditText
-            android:id="@+id/loginEmailEditText"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:background="@drawable/bg_text_input"
-            android:hint="이메일"
-            android:inputType="textEmailAddress"
-            android:autofillHints="emailAddress"
-            android:paddingHorizontal="16dp"
-            android:singleLine="true"
-            android:textColor="@color/ink_primary"
-            android:textColorHint="@color/ink_secondary" />
-
-        <EditText
-            android:id="@+id/loginPasswordEditText"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_text_input"
-            android:hint="비밀번호"
-            android:inputType="textPassword"
-            android:autofillHints="password"
-            android:paddingHorizontal="16dp"
-            android:singleLine="true"
-            android:textColor="@color/ink_primary"
-            android:textColorHint="@color/ink_secondary" />
-
-        <CheckBox
-            android:id="@+id/autoLoginCheckBox"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="8dp"
-            android:buttonTint="@color/brand_primary"
-            android:text="자동 로그인"
-            android:textColor="@color/ink_secondary"
-            android:textSize="14sp" />
-
-        <Button
-            android:id="@+id/loginButton"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="16dp"
-            android:backgroundTint="@color/brand_primary"
-            android:text="로그인"
-            android:textColor="@color/white"
-            android:textSize="16sp" />
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:clipChildren="false"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/screen_margin"
+            android:paddingTop="@dimen/space_6"
+            android:paddingBottom="@dimen/space_6">
 
-            <View
-                android:layout_width="0dp"
-                android:layout_height="1dp"
+            <!-- 엽서 콜라주(장식) -->
+            <FrameLayout
+                android:layout_width="342dp"
+                android:layout_height="0dp"
+                android:layout_gravity="center_horizontal"
                 android:layout_weight="1"
-                android:background="@color/border_soft" />
+                android:clipChildren="false"
+                android:importantForAccessibility="noHideDescendants"
+                android:minHeight="408dp">
+
+                <ImageView
+                    android:layout_width="330dp"
+                    android:layout_height="330dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_marginTop="58dp"
+                    android:src="@drawable/bg_cookie_peach"
+                    tools:ignore="ContentDescription" />
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.JupJup.PostcardFrame"
+                    android:layout_width="210dp"
+                    android:layout_height="148dp"
+                    android:layout_marginStart="14dp"
+                    android:layout_marginTop="70dp"
+                    android:rotation="-9">
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/postcard_baengnyeonsa"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.JupJup.Small"
+                        tools:ignore="ContentDescription" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.JupJup.PostcardFrame"
+                    android:layout_width="200dp"
+                    android:layout_height="150dp"
+                    android:layout_marginStart="118dp"
+                    android:layout_marginTop="112dp"
+                    android:rotation="7">
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/postcard_natural_history_museum"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.JupJup.Small"
+                        tools:ignore="ContentDescription" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <FrameLayout
+                    android:layout_width="262dp"
+                    android:layout_height="186dp"
+                    android:layout_marginStart="36dp"
+                    android:layout_marginTop="214dp"
+                    android:clipChildren="false"
+                    android:rotation="-3">
+
+                    <com.google.android.material.card.MaterialCardView
+                        style="@style/Widget.JupJup.PostcardFrame"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        app:cardElevation="6dp"
+                        app:contentPadding="8dp">
+
+                        <com.google.android.material.imageview.ShapeableImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/postcard_hongje_falls"
+                            app:shapeAppearanceOverlay="@style/ShapeAppearance.JupJup.Small"
+                            tools:ignore="ContentDescription" />
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- 소인 -->
+                    <LinearLayout
+                        android:layout_width="92dp"
+                        android:layout_height="92dp"
+                        android:layout_gravity="end|top"
+                        android:layout_marginTop="-30dp"
+                        android:layout_marginEnd="-20dp"
+                        android:background="@drawable/bg_postmark"
+                        android:elevation="7dp"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:rotation="12">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="홍제폭포"
+                            android:textAppearance="@style/TextAppearance.JupJup.Caption"
+                            android:textColor="@color/stamp_red"
+                            android:textStyle="bold" />
+
+                        <View
+                            android:layout_width="60dp"
+                            android:layout_height="1dp"
+                            android:layout_marginVertical="2dp"
+                            android:background="@color/stamp_red" />
+
+                        <TextView
+                            android:id="@+id/startPostmarkDate"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFeatureSettings="tnum"
+                            android:textColor="@color/stamp_red"
+                            android:textSize="11sp"
+                            tools:text="2026.12.03" />
+                    </LinearLayout>
+                </FrameLayout>
+
+                <!-- 우표 -->
+                <FrameLayout
+                    android:layout_width="64dp"
+                    android:layout_height="78dp"
+                    android:layout_marginStart="262dp"
+                    android:layout_marginTop="22dp"
+                    android:background="@drawable/bg_postage_stamp"
+                    android:elevation="3dp"
+                    android:rotation="8">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:text="줍"
+                        android:textColor="@color/paper"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
+                </FrameLayout>
+            </FrameLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingHorizontal="12dp"
-                android:text="또는"
-                android:textColor="@color/ink_secondary"
-                android:textSize="13sp" />
+                android:layout_marginTop="@dimen/space_2"
+                android:accessibilityHeading="true"
+                android:text="@string/app_name"
+                android:textAppearance="@style/TextAppearance.JupJup.Logo"
+                tools:targetApi="p" />
 
-            <View
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1"
-                android:background="@color/border_soft" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="장소를 모으고, 마음을 나누다"
+                android:textAppearance="@style/TextAppearance.JupJup.Body"
+                android:textColor="@color/ink_secondary" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/loginKakaoButton"
+                style="@style/Widget.JupJup.Button.Kakao"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_6"
+                android:text="카카오로 시작하기"
+                app:icon="@drawable/ic_kakao"
+                app:iconGravity="textStart"
+                app:iconPadding="@dimen/space_2"
+                app:iconSize="20dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/startEmailLoginButton"
+                style="@style/Widget.JupJup.Button.Tonal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="이메일로 로그인" />
+
+            <LinearLayout
+                android:id="@+id/goToSignupFromStart"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="@dimen/touch_target"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="처음이에요? "
+                    android:textAppearance="@style/TextAppearance.JupJup.BodySmall" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="회원가입"
+                    android:textAppearance="@style/TextAppearance.JupJup.Label"
+                    android:textColor="@color/on_peach" />
+            </LinearLayout>
         </LinearLayout>
+    </ScrollView>
 
-        <Button
-            android:id="@+id/loginKakaoButton"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="12dp"
-            android:backgroundTint="#FEE500"
-            android:text="카카오로 로그인"
-            android:textColor="#191600"
-            android:textSize="16sp" />
+    <!-- ===================== 이메일 로그인 ===================== -->
+    <FrameLayout
+        android:id="@+id/loginEmailPanel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        tools:visibility="gone">
 
-        <TextView
-            android:id="@+id/goToSignupTextView"
+        <!-- 오른쪽 위 장식 -->
+        <ImageView
+            android:layout_width="240dp"
+            android:layout_height="240dp"
+            android:layout_gravity="end|top"
+            android:layout_marginTop="-50dp"
+            android:layout_marginEnd="-70dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/bg_cookie_peach" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.JupJup.PostcardFrame"
+            android:layout_width="118dp"
+            android:layout_height="84dp"
+            android:layout_gravity="end|top"
+            android:layout_marginTop="58dp"
+            android:layout_marginEnd="26dp"
+            android:importantForAccessibility="noHideDescendants"
+            android:rotation="8"
+            app:cardCornerRadius="@dimen/radius_small"
+            app:contentPadding="4dp">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:src="@drawable/postcard_hongje_falls"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.JupJup.XSmall"
+                tools:ignore="ContentDescription" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <ScrollView
             android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="8dp"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:text="처음이신가요? 회원가입"
-            android:textColor="@color/brand_primary_dark"
-            android:textSize="15sp" />
-    </LinearLayout>
-</ScrollView>
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/screen_margin"
+                android:paddingTop="@dimen/space_6"
+                android:paddingBottom="@dimen/space_6">
+
+                <ImageButton
+                    android:id="@+id/loginBackButton"
+                    android:layout_width="@dimen/touch_target"
+                    android:layout_height="@dimen/touch_target"
+                    android:background="@drawable/bg_circle_outline"
+                    android:contentDescription="뒤로 가기"
+                    android:foreground="?attr/selectableItemBackgroundBorderless"
+                    android:scaleType="center"
+                    android:src="@drawable/ic_arrow_back" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_8"
+                    android:accessibilityHeading="true"
+                    android:text="다시 만나서\n반가워요"
+                    android:textAppearance="@style/TextAppearance.JupJup.Display"
+                    tools:targetApi="p" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:text="모아둔 엽서가 기다리고 있어요"
+                    android:textAppearance="@style/TextAppearance.JupJup.Body"
+                    android:textColor="@color/ink_secondary" />
+
+                <TextView
+                    android:id="@+id/loginEmailLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_8"
+                    android:labelFor="@id/loginEmailEditText"
+                    android:text="이메일"
+                    android:textAppearance="@style/TextAppearance.JupJup.Label" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.JupJup.TextInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/loginEmailEditText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:autofillHints="emailAddress"
+                        android:hint="jupjup@example.com"
+                        android:inputType="textEmailAddress"
+                        android:singleLine="true"
+                        android:textAppearance="@style/TextAppearance.JupJup.Body"
+                        android:textColorHint="@color/ink_muted" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_4"
+                    android:labelFor="@id/loginPasswordEditText"
+                    android:text="비밀번호"
+                    android:textAppearance="@style/TextAppearance.JupJup.Label" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.JupJup.TextInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    app:endIconContentDescription="비밀번호 보기"
+                    app:endIconMode="password_toggle">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/loginPasswordEditText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:autofillHints="password"
+                        android:hint="8자 이상"
+                        android:inputType="textPassword"
+                        android:singleLine="true"
+                        android:textAppearance="@style/TextAppearance.JupJup.Body"
+                        android:textColorHint="@color/ink_muted" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <CheckBox
+                        android:id="@+id/autoLoginCheckBox"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:buttonTint="@color/ink"
+                        android:minHeight="@dimen/touch_target"
+                        android:text="자동 로그인"
+                        android:textAppearance="@style/TextAppearance.JupJup.BodySmall" />
+
+                    <TextView
+                        android:id="@+id/forgotPasswordTextView"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:minHeight="@dimen/touch_target"
+                        android:paddingHorizontal="@dimen/space_1"
+                        android:text="비밀번호를 잊었어요"
+                        android:textAppearance="@style/TextAppearance.JupJup.BodySmall"
+                        android:textColor="@color/on_peach" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/loginButton"
+                    style="@style/Widget.JupJup.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_4"
+                    android:text="로그인" />
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:minHeight="@dimen/space_6" />
+
+                <LinearLayout
+                    android:id="@+id/goToSignupTextView"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minHeight="@dimen/touch_target"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="처음이에요? "
+                        android:textAppearance="@style/TextAppearance.JupJup.BodySmall" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="회원가입"
+                        android:textAppearance="@style/TextAppearance.JupJup.Label"
+                        android:textColor="@color/on_peach" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+    </FrameLayout>
+</FrameLayout>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 점선 알약 버튼(초대 코드로 참여하기) -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/divider">
+    <item>
+        <shape>
+            <stroke
+                android:width="1.5dp"
+                android:color="@color/line_dashed"
+                android:dashGap="4dp"
+                android:dashWidth="6dp" />
+            <corners android:radius="28dp" />
+        </shape>
+    </item>
+</ripple>

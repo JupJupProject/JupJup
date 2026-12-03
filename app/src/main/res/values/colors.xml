@@ -46,6 +46,9 @@
     <!--
         레거시 이름 (2026-12-03). 화면 XML을 A 스타일로 옮기면서 하나씩 위 토큰으로 바꾸고 지운다.
         뜻이 같은 것은 새 토큰을 가리키고, 아직 뜻이 정리되지 않은 것(brand_*)은 이전 값을 그대로 둔다.
+        → 2026-12-03 화면 이전: 시안 없는 화면(그룹 방·회원가입 등)도 같은 톤이 되도록 brand_*를 뜻에 맞는 토큰에 연결.
+          brand_primary = 주된 행동(잉크), brand_primary_dark = 강조 글자(on_peach),
+          brand_tint = 움푹한 면(surface_sunken), new_badge_pink = 새 소식(잉크)
     -->
     <color name="paper_background">@color/paper</color>
     <color name="ink_primary">@color/ink</color>
@@ -55,11 +58,11 @@
     <color name="chat_outgoing">@color/peach</color>
     <color name="success_green">@color/success</color>
     <color name="error_red">@color/error</color>
-    <color name="brand_primary">@color/stamp_red</color>
-    <color name="brand_primary_dark">#8E2F22</color>
-    <color name="brand_tint">#FBE9E3</color>
-    <color name="disabled_fill">#DDDDDD</color>
-    <color name="new_badge_pink">#C94EC9</color>
+    <color name="brand_primary">@color/ink</color>
+    <color name="brand_primary_dark">@color/on_peach</color>
+    <color name="brand_tint">@color/surface_sunken</color>
+    <color name="disabled_fill">@color/surface_sunken</color>
+    <color name="new_badge_pink">@color/ink</color>
 
     <!-- 엽서 공통 -->
     <color name="postcard_text_shadow">#AA000000</color>

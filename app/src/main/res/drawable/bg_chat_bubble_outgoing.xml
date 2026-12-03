@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 내 말풍선: 복숭아(내 것), 오른쪽 위 꼬리 4dp -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/chat_outgoing" />
-    <corners android:radius="16dp" />
+    <solid android:color="@color/peach" />
+    <corners
+        android:bottomLeftRadius="@dimen/radius_medium"
+        android:bottomRightRadius="@dimen/radius_medium"
+        android:topLeftRadius="@dimen/radius_medium"
+        android:topRightRadius="@dimen/radius_xsmall" />
 </shape>

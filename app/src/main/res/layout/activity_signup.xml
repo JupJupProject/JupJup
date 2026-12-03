@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView android:fitsSystemWindows="true"
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/paper_background"
+    android:background="@color/paper"
     android:fillViewport="true">
 
     <LinearLayout
@@ -17,7 +18,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="36dp"
             android:text="새로운 추억을 시작해요"
-            android:textColor="@color/ink_primary"
+            android:textColor="@color/ink"
             android:textSize="26sp"
             android:textStyle="bold" />
 
@@ -35,9 +36,9 @@
             android:id="@+id/signupKakaoButton"
             android:layout_width="match_parent"
             android:layout_height="54dp"
-            android:backgroundTint="#FEE500"
+            android:backgroundTint="@color/kakao_container"
             android:text="카카오로 가입"
-            android:textColor="#191600"
+            android:textColor="@color/kakao_label"
             android:textSize="15sp" />
 
         <LinearLayout
@@ -53,7 +54,7 @@
                 android:layout_width="0dp"
                 android:layout_height="1dp"
                 android:layout_weight="1"
-                android:background="@color/border_soft" />
+                android:background="@color/line" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -67,7 +68,7 @@
                 android:layout_width="0dp"
                 android:layout_height="1dp"
                 android:layout_weight="1"
-                android:background="@color/border_soft" />
+                android:background="@color/line" />
         </LinearLayout>
 
         <LinearLayout
@@ -87,7 +88,7 @@
                 android:autofillHints="nickname"
                 android:paddingHorizontal="16dp"
                 android:singleLine="true"
-                android:textColor="@color/ink_primary"
+                android:textColor="@color/ink"
                 android:textColorHint="@color/ink_secondary" />
 
             <Button
@@ -121,7 +122,7 @@
             android:autofillHints="emailAddress"
             android:paddingHorizontal="16dp"
             android:singleLine="true"
-            android:textColor="@color/ink_primary"
+            android:textColor="@color/ink"
             android:textColorHint="@color/ink_secondary" />
 
         <EditText
@@ -135,7 +136,7 @@
             android:autofillHints="newPassword"
             android:paddingHorizontal="16dp"
             android:singleLine="true"
-            android:textColor="@color/ink_primary"
+            android:textColor="@color/ink"
             android:textColorHint="@color/ink_secondary" />
 
         <TextView
@@ -159,7 +160,7 @@
             android:autofillHints="newPassword"
             android:paddingHorizontal="16dp"
             android:singleLine="true"
-            android:textColor="@color/ink_primary"
+            android:textColor="@color/ink"
             android:textColorHint="@color/ink_secondary" />
 
         <TextView
@@ -167,7 +168,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:text="가입에 필요한 동의"
-            android:textColor="@color/ink_primary"
+            android:textColor="@color/ink"
             android:textSize="17sp"
             android:textStyle="bold" />
 
@@ -177,7 +178,7 @@
             android:layout_height="wrap_content"
             android:buttonTint="@color/brand_primary"
             android:text="개인정보 수집·이용 동의 (필수)"
-            android:textColor="@color/ink_primary"
+            android:textColor="@color/ink"
             android:textSize="14sp" />
 
         <TextView
@@ -205,7 +206,7 @@
             android:layout_height="wrap_content"
             android:buttonTint="@color/brand_primary"
             android:text="위치정보 이용 동의 (선택)"
-            android:textColor="@color/ink_primary"
+            android:textColor="@color/ink"
             android:textSize="14sp" />
 
         <TextView
@@ -223,7 +224,7 @@
             android:layout_marginTop="8dp"
             android:buttonTint="@color/brand_primary"
             android:text="이용약관에 동의합니다 (필수)"
-            android:textColor="@color/ink_primary"
+            android:textColor="@color/ink"
             android:textSize="14sp" />
 
         <Button
@@ -242,7 +243,7 @@
             android:layout_height="wrap_content"
             android:buttonTint="@color/brand_primary"
             android:text="만 14세 이상입니다 (필수)"
-            android:textColor="@color/ink_primary"
+            android:textColor="@color/ink"
             android:textSize="14sp" />
 
         <TextView
@@ -252,7 +253,7 @@
             android:layout_marginTop="24dp"
             android:gravity="center"
             android:text="인증 메일의 링크를 누른 뒤 앱으로 돌아와 주세요."
-            android:textColor="@color/ink_primary"
+            android:textColor="@color/ink"
             android:textSize="16sp"
             android:visibility="gone" />
 

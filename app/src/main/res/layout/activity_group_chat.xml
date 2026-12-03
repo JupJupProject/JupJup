@@ -1,33 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 그룹 채팅. 시안: 캔버스 ChatA -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/groupChatRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/chat_background"
+    android:background="@color/paper_dim"
     android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:background="@color/surface_white"
+        android:layout_height="68dp"
+        android:background="@drawable/bg_bar_bottom_divider"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="8dp">
+        android:paddingHorizontal="@dimen/space_2">
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/groupChatBackButton"
-            style="?attr/borderlessButtonStyle"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            style="@style/Widget.JupJup.Button.Icon"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
             android:contentDescription="그룹 방으로 돌아가기"
-            android:text="‹"
-            android:textColor="@color/ink_primary"
-            android:textSize="28sp" />
+            app:icon="@drawable/ic_arrow_back" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
+            android:layout_marginStart="@dimen/space_1"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -35,30 +35,19 @@
                 android:id="@+id/groupChatTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="그룹 채팅"
-                android:textColor="@color/ink_primary"
-                android:textSize="17sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.JupJup.Title2" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
                 android:text="그룹 대화"
-                android:textColor="@color/ink_secondary"
-                android:textSize="12sp" />
+                android:textAppearance="@style/TextAppearance.JupJup.BodySmall"
+                android:textColor="@color/ink_muted" />
         </LinearLayout>
-
-        <Button
-            style="?attr/borderlessButtonStyle"
-            android:layout_width="44dp"
-            android:layout_height="48dp"
-            android:contentDescription="채팅방 메뉴"
-            android:text="⋮"
-            android:textColor="@color/ink_primary"
-            android:textSize="22sp" />
     </LinearLayout>
 
     <ScrollView
@@ -75,15 +64,15 @@
             android:layout_height="wrap_content"
             android:gravity="top|center_horizontal"
             android:orientation="vertical"
-            android:paddingHorizontal="16dp"
-            android:paddingTop="24dp"
-            android:paddingBottom="20dp">
+            android:paddingHorizontal="@dimen/space_4"
+            android:paddingTop="@dimen/space_4"
+            android:paddingBottom="@dimen/space_3">
 
             <LinearLayout
                 android:id="@+id/groupChatEmptyState"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="@dimen/space_2"
                 android:gravity="top|start"
                 android:orientation="horizontal">
 
@@ -91,38 +80,35 @@
                     android:id="@+id/groupChatGroupAvatar"
                     android:layout_width="36dp"
                     android:layout_height="36dp"
-                    android:background="@drawable/bg_group_avatar"
+                    android:background="@drawable/bg_avatar"
+                    android:backgroundTint="@color/avatar_sand"
                     android:gravity="center"
+                    android:importantForAccessibility="no"
                     android:text="✉"
-                    android:textColor="@color/brand_primary_dark"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:textAppearance="@style/TextAppearance.JupJup.Label" />
 
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
+                    android:layout_marginStart="@dimen/space_2"
                     android:orientation="vertical">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="2dp"
-                        android:layout_marginBottom="5dp"
+                        android:layout_marginBottom="@dimen/space_1"
                         android:text="안내"
-                        android:textColor="@color/ink_secondary"
-                        android:textSize="11sp" />
+                        android:textAppearance="@style/TextAppearance.JupJup.BodySmall" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_chat_bubble"
-                        android:maxWidth="260dp"
-                        android:paddingHorizontal="14dp"
-                        android:paddingVertical="11dp"
+                        android:maxWidth="250dp"
+                        android:paddingHorizontal="@dimen/bubble_padding_horizontal"
+                        android:paddingVertical="@dimen/bubble_padding_vertical"
                         android:text="아직 대화가 없어요.\n아래에서 첫 메시지를 보내보세요."
-                        android:textColor="@color/ink_primary"
-                        android:textSize="14sp" />
+                        android:textAppearance="@style/TextAppearance.JupJup.Body" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
@@ -132,49 +118,57 @@
         android:id="@+id/groupChatComposer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/surface_white"
+        android:background="@drawable/bg_bar_top_divider"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="10dp"
-        android:paddingVertical="8dp">
+        android:paddingHorizontal="@dimen/space_3"
+        android:paddingTop="@dimen/space_2"
+        android:paddingBottom="@dimen/space_4">
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/groupChatAttachmentButton"
-            style="?attr/borderlessButtonStyle"
-            android:layout_width="42dp"
-            android:layout_height="44dp"
-            android:contentDescription="첨부"
-            android:text="＋"
-            android:textColor="@color/ink_secondary"
-            android:textSize="24sp" />
+            style="@style/Widget.JupJup.Button.Selected"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="엽서 보내기"
+            android:paddingHorizontal="@dimen/space_4"
+            android:text="엽서"
+            app:icon="@drawable/ic_postcard"
+            app:iconPadding="@dimen/space_2"
+            app:iconSize="20dp" />
 
         <EditText
             android:id="@+id/groupChatMessageInput"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
+            android:layout_marginStart="@dimen/space_2"
             android:layout_weight="1"
+            android:autofillHints=""
             android:background="@drawable/bg_chat_input"
-            android:hint="메시지 입력"
+            android:hint="메시지 보내기"
             android:inputType="textCapSentences|textMultiLine"
             android:maxLength="500"
             android:maxLines="4"
-            android:minHeight="44dp"
-            android:paddingHorizontal="14dp"
-            android:paddingVertical="10dp"
-            android:textColor="@color/ink_primary"
-            android:textColorHint="@color/ink_secondary"
-            android:textSize="14sp" />
+            android:minHeight="@dimen/touch_target"
+            android:paddingHorizontal="@dimen/space_4"
+            android:paddingVertical="@dimen/space_3"
+            android:textAppearance="@style/TextAppearance.JupJup.Body"
+            android:textColorHint="@color/ink_muted" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/groupChatSendButton"
-            android:layout_width="56dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="8dp"
-            android:backgroundTint="@color/chat_outgoing"
-            android:minWidth="56dp"
-            android:text="전송"
-            android:textColor="@color/ink_primary"
-            android:textSize="13sp" />
+            style="@style/Widget.JupJup.Button.Primary"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:layout_marginStart="@dimen/space_2"
+            android:contentDescription="보내기"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:padding="0dp"
+            app:icon="@drawable/ic_send_filled"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="22dp"
+            app:iconTint="@color/paper" />
     </LinearLayout>
 </LinearLayout>

@@ -1,91 +1,111 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 앨범. 시안: 캔버스 AlbumA -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".AlbumActivity"
-    android:orientation="vertical">
-    
-    <TextView
+    android:background="@color/paper"
+    android:orientation="vertical"
+    tools:context=".AlbumActivity">
+
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:text="앨범"
-        android:gravity="center"
-        android:textSize="20sp"
-        android:textStyle="bold"/>
-    <com.google.android.material.tabs.TabLayout
-        android:id="@+id/albumTabs"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        app:tabMode="fixed"
-        app:tabGravity="fill"
-        app:tabTextColor="#737373"
-        app:tabSelectedTextColor="@color/brand_primary"
-        app:tabIndicatorColor="@color/brand_primary"
-        app:tabIndicatorGravity="bottom"
-        app:tabIndicatorFullWidth="true">
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/screen_margin"
+        android:paddingTop="@dimen/space_6">
 
-        <com.google.android.material.tabs.TabItem
+        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="획득한 엽서" />
+            android:accessibilityHeading="true"
+            android:text="앨범"
+            android:textAppearance="@style/TextAppearance.JupJup.Display"
+            tools:targetApi="p" />
 
-        <com.google.android.material.tabs.TabItem
-            android:layout_width="wrap_content"
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/albumTabs"
+            style="@style/Widget.JupJup.SegmentedTabs"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="@dimen/space_4">
+
+            <com.google.android.material.tabs.TabItem
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="모은 엽서" />
+
+            <com.google.android.material.tabs.TabItem
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="받은 엽서" />
+
+            <com.google.android.material.tabs.TabItem
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="보낸 엽서" />
+        </com.google.android.material.tabs.TabLayout>
+
+        <!-- 모은 엽서 진행도: 모은 엽서 탭에서만 보인다 -->
+        <LinearLayout
+            android:id="@+id/albumProgressCard"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="받은 엽서" />
+            android:layout_marginTop="@dimen/space_4"
+            android:background="@drawable/bg_card_large"
+            android:elevation="@dimen/card_elevation"
+            android:orientation="vertical"
+            android:padding="@dimen/space_4"
+            android:visibility="gone"
+            tools:visibility="visible">
 
-        <com.google.android.material.tabs.TabItem
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="보낸 엽서" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-    </com.google.android.material.tabs.TabLayout>
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="서대문구 엽서 모으기"
+                    android:textAppearance="@style/TextAppearance.JupJup.Label" />
+
+                <TextView
+                    android:id="@+id/albumProgressCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:textAppearance="@style/TextAppearance.JupJup.Title2"
+                    tools:text="3 / 10" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/albumProgressSlots"
+                android:layout_width="match_parent"
+                android:layout_height="14dp"
+                android:layout_marginTop="@dimen/space_3"
+                android:importantForAccessibility="no"
+                android:orientation="horizontal" />
+        </LinearLayout>
+    </LinearLayout>
+
     <ViewFlipper
         android:id="@+id/albumPages"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <include layout="@layout/tab_album_acquired"/>
-        <include layout="@layout/tab_album_received"/>
-        <include layout="@layout/tab_album_sent"/>
+        <include layout="@layout/tab_album_acquired" />
+        <include layout="@layout/tab_album_received" />
+        <include layout="@layout/tab_album_sent" />
 
     </ViewFlipper>
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:orientation="horizontal"
-        android:background="#F8F8F8">
 
-        <Button
-            android:id="@+id/navMapButton"
-            style="?attr/borderlessButtonStyle"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="지도"
-            android:textColor="#737373" />
-
-        <Button
-            android:id="@+id/navAlbumButton"
-            style="?attr/borderlessButtonStyle"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="앨범"
-            android:textColor="@color/brand_primary"
-            android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/navGroupButton"
-            style="?attr/borderlessButtonStyle"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="그룹"
-            android:textColor="#737373" />
-    </LinearLayout>
+    <include
+        android:id="@+id/bottomNav"
+        layout="@layout/view_bottom_nav" />
 </LinearLayout>

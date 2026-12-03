@@ -1,88 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 그룹 목록. 시안: 캔버스 GroupA -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/paper_background"
+    android:background="@color/paper"
     android:orientation="vertical"
     tools:context=".GroupActivity">
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:gravity="center"
-        android:text="그룹"
-        android:textColor="@color/ink_primary"
-        android:textSize="22sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="18dp"
-        android:text="함께 모은 엽서를 나눠보세요"
-        android:textColor="@color/ink_secondary"
-        android:textSize="15sp" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="12dp">
+        android:paddingHorizontal="@dimen/screen_margin"
+        android:paddingTop="@dimen/space_6">
 
-        <Button
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:text="그룹"
+            android:textAppearance="@style/TextAppearance.JupJup.Display"
+            tools:targetApi="p" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/createGroupButton"
-            android:layout_width="0dp"
-            android:layout_height="52dp"
-            android:layout_weight="1"
-            android:layout_marginEnd="6dp"
-            android:backgroundTint="@color/brand_primary"
-            android:text="그룹 만들기"
-            android:textColor="@color/white" />
-
-        <Button
-            android:id="@+id/joinGroupButton"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="0dp"
-            android:layout_height="52dp"
-            android:layout_weight="1"
-            android:layout_marginStart="6dp"
-            android:text="초대 코드 참여"
-            android:textColor="@color/brand_primary" />
+            style="@style/Widget.JupJup.Button.Primary.Small"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="@dimen/space_4"
+            android:text="새 그룹"
+            app:icon="@drawable/ic_plus"
+            app:iconPadding="@dimen/space_2"
+            app:iconSize="18dp"
+            app:iconTint="@color/paper" />
     </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:clipToPadding="false"
         android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="16dp"
-            android:paddingTop="20dp"
-            android:paddingBottom="16dp">
+            android:paddingHorizontal="@dimen/screen_margin"
+            android:paddingTop="@dimen/space_6"
+            android:paddingBottom="@dimen/space_6">
 
             <TextView
                 android:id="@+id/emptyGroupText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:padding="28dp"
-                android:text="아직 참여한 그룹이 없어요.
-그룹을 만들거나 초대 코드로 참여해 보세요."
-                android:textColor="@color/ink_secondary"
-                android:textSize="15sp" />
+                android:paddingVertical="@dimen/space_8"
+                android:text="아직 참여한 그룹이 없어요.\n그룹을 만들거나 초대 코드로 참여해 보세요."
+                android:textAppearance="@style/TextAppearance.JupJup.Body"
+                android:textColor="@color/ink_secondary" />
 
             <LinearLayout
                 android:id="@+id/groupListContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:clipChildren="false"
                 android:orientation="vertical">
 
                 <include
@@ -92,41 +79,22 @@
                     android:visibility="gone"
                     tools:visibility="visible" />
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/joinGroupButton"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_height_large"
+                android:background="@drawable/bg_dashed_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="초대 코드로 참여하기"
+                android:textAppearance="@style/TextAppearance.JupJup.Headline"
+                android:textColor="@color/ink_secondary" />
         </LinearLayout>
     </ScrollView>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="@color/surface_white"
-        android:orientation="horizontal">
-
-        <Button
-            android:id="@+id/navMapButton"
-            style="?attr/borderlessButtonStyle"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="지도"
-            android:textColor="@color/ink_secondary" />
-
-        <Button
-            android:id="@+id/navAlbumButton"
-            style="?attr/borderlessButtonStyle"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="앨범"
-            android:textColor="@color/ink_secondary" />
-
-        <Button
-            android:id="@+id/navGroupButton"
-            style="?attr/borderlessButtonStyle"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="그룹"
-            android:textColor="@color/brand_primary"
-            android:textStyle="bold" />
-    </LinearLayout>
+    <include
+        android:id="@+id/bottomNav"
+        layout="@layout/view_bottom_nav" />
 </LinearLayout>
