@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 엽서 디자인: 클래식 우편엽서 (기본값). 시안: 캔버스 PostcardsA "classic" -->
+<com.jupjup.app.postcard.PostcardCardLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="@dimen/space_1"
+    app:cardBackgroundColor="@color/postcard_card_paper"
+    app:cardCornerRadius="6dp"
+    app:cardElevation="@dimen/postcard_elevation"
+    app:strokeWidth="0dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/classicDivider"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintGuide_percent="0.545" />
+
+        <ImageView
+            android:id="@+id/postcardPhoto"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_margin="10dp"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/classicDivider"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:src="@drawable/postcard_hongje_falls" />
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="0dp"
+            android:layout_marginVertical="@dimen/space_4"
+            android:background="@color/divider"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="@id/classicDivider"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- 우표: 장소 사진 -->
+        <com.jupjup.app.postcard.PerforatedStampView
+            android:id="@+id/classicStamp"
+            android:layout_width="52dp"
+            android:layout_height="62dp"
+            android:layout_marginTop="@dimen/space_3"
+            android:layout_marginEnd="14dp"
+            android:padding="5dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/postcardStampPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                tools:src="@drawable/postcard_hongje_falls" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|start"
+                android:layout_marginStart="3dp"
+                android:fontFamily="@font/jalnan_gothic"
+                android:importantForAccessibility="no"
+                android:shadowColor="@color/postcard_text_shadow"
+                android:shadowRadius="3"
+                android:text="줍"
+                android:textColor="@color/white"
+                android:textSize="9sp" />
+        </com.jupjup.app.postcard.PerforatedStampView>
+
+        <!-- 소인: 동네 · 날짜 · 줍줍 -->
+        <LinearLayout
+            android:id="@+id/classicPostmark"
+            android:layout_width="74dp"
+            android:layout_height="74dp"
+            android:layout_marginTop="30dp"
+            android:layout_marginEnd="42dp"
+            android:alpha="0.88"
+            android:background="@drawable/bg_postmark"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:rotation="-12"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/jalnan_gothic"
+                android:includeFontPadding="false"
+                android:text="@string/postcard_postmark_area"
+                android:textColor="@color/stamp_red"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/postcardDate"
+                android:layout_width="58dp"
+                android:layout_height="16dp"
+                android:layout_marginVertical="2dp"
+                android:background="@drawable/bg_postmark_rule"
+                android:fontFeatureSettings="tnum"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:textColor="@color/stamp_red"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                tools:text="2026.12.03" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/jalnan_gothic"
+                android:includeFontPadding="false"
+                android:text="@string/app_name"
+                android:textColor="@color/stamp_red"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <com.jupjup.app.postcard.LinedTextView
+            android:id="@+id/postcardMessage"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="@dimen/space_3"
+            android:layout_marginEnd="14dp"
+            android:layout_marginBottom="6dp"
+            android:ellipsize="end"
+            android:gravity="top|start"
+            android:maxLines="5"
+            android:textColor="@color/ink"
+            android:textSize="13sp"
+            app:layout_constraintBottom_toTopOf="@id/postcardPlace"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="@id/classicDivider"
+            app:layout_constraintTop_toBottomOf="@id/classicStamp"
+            app:lineHeight="22sp"
+            tools:text="물소리 엄청 커! 다음엔 같이 오자" />
+
+        <!-- 장소 이름이 길면(남가좌새롬어린이도서관) 글자를 줄여 한 줄에 맞춘다 -->
+        <TextView
+            android:id="@+id/postcardPlace"
+            android:layout_width="0dp"
+            android:layout_height="20dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="14dp"
+            android:layout_marginBottom="@dimen/space_3"
+            android:fontFamily="@font/jalnan_gothic"
+            android:gravity="bottom|start"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/ink"
+            app:autoSizeMaxTextSize="15sp"
+            app:autoSizeMinTextSize="10sp"
+            app:autoSizeTextType="uniform"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="@id/classicDivider"
+            tools:text="남가좌새롬어린이도서관" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.jupjup.app.postcard.PostcardCardLayout>

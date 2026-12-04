@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 엽서 디자인: 필드 노트. 시안: 캔버스 PostcardsB "fieldmap" -->
+<com.jupjup.app.postcard.PostcardCardLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="@dimen/space_1"
+    app:cardBackgroundColor="@color/postcard_field_paper"
+    app:cardCornerRadius="@dimen/radius_xsmall"
+    app:cardElevation="@dimen/postcard_elevation"
+    app:strokeWidth="0dp">
+
+    <com.jupjup.app.postcard.FieldMapView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <ImageView
+            android:id="@+id/postcardPhoto"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginStart="14dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_postcard_photo_border"
+            android:contentDescription="@null"
+            android:elevation="1dp"
+            android:padding="3dp"
+            android:scaleType="centerCrop"
+            app:layout_constraintDimensionRatio="1:1"
+            app:layout_constraintHeight_percent="0.5"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:src="@drawable/postcard_hongje_falls" />
+
+        <TextView
+            android:id="@+id/postcardCategory"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_marginTop="10dp"
+            android:letterSpacing="0.16"
+            android:textColor="@color/postcard_field_label"
+            android:textSize="9sp"
+            android:textStyle="bold"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/postcardPhoto"
+            tools:text="FIELD NOTE · 관광 명소" />
+
+        <TextView
+            android:id="@+id/postcardPlace"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/jalnan_gothic"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/postcard_field_ink"
+            android:textSize="22sp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/postcardCategory"
+            app:layout_constraintWidth_percent="0.6"
+            tools:text="홍제폭포" />
+
+        <TextView
+            android:id="@+id/postcardMessage"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginStart="14dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="@dimen/space_3"
+            android:ellipsize="end"
+            android:maxLines="3"
+            android:textColor="@color/postcard_field_ink"
+            android:textSize="11sp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/postcardPlace"
+            app:layout_constraintWidth_percent="0.55"
+            app:lineHeight="15sp"
+            tools:text="물소리 엄청 커! 다음엔 같이 오자" />
+
+        <TextView
+            android:id="@+id/postcardCoords"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_3"
+            android:layout_marginEnd="@dimen/space_3"
+            android:background="@color/postcard_field_tag"
+            android:fontFamily="monospace"
+            android:gravity="end"
+            android:paddingHorizontal="@dimen/space_2"
+            android:paddingVertical="6dp"
+            android:textColor="@color/postcard_field_ink"
+            android:textSize="10sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:lineHeight="14sp"
+            tools:text="37.5805° N\n126.9373° E" />
+
+        <!-- 축척 막대 + 날짜 -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/space_3"
+            android:layout_marginBottom="@dimen/space_3"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <View
+                android:layout_width="20dp"
+                android:layout_height="4dp"
+                android:background="@color/postcard_field_ink" />
+
+            <View
+                android:layout_width="20dp"
+                android:layout_height="4dp"
+                android:background="@drawable/bg_field_scale_white" />
+
+            <TextView
+                android:id="@+id/postcardDate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:fontFamily="monospace"
+                android:textColor="@color/postcard_field_ink"
+                android:textSize="9sp"
+                tools:text="100m · 2026.12.03" />
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.jupjup.app.postcard.PostcardCardLayout>

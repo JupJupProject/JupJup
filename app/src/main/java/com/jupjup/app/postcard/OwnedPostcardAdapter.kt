@@ -41,7 +41,10 @@ class OwnedPostcardAdapter(
                 cardPhoto.setImageDrawable(null)
                 cardImageLabel.text = "${postcard.category} 엽서"
             }
-            cardCount.text = "보유 ${postcard.count}장"
+            cardCount.text = "${postcard.count}장"
+            cardCount.contentDescription = "보유 ${postcard.count}장"
+            // 엽서 액자를 번갈아 ±1.5° 기울인다(DESIGN.md "6. 엽서 카드")
+            cardFrame.rotation = if (position % 2 == 0) -1.5f else 1.5f
             cardPlaceName.text = postcard.placeName
             cardDate.text = postcard.lastCollectedAt?.let { dateFormat.format(it) }.orEmpty()
             root.setOnClickListener { onClick(postcard) }

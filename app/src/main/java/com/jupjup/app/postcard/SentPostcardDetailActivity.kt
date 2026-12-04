@@ -40,6 +40,8 @@ class SentPostcardDetailActivity : AppCompatActivity() {
 
     private fun show(postcard: SentPostcard) {
         PostcardRenderer.show(binding.detailPostcardContainer, postcard)
+        binding.detailPlaceName.text = postcard.placeName
+        binding.detailSummary.text = "To. ${targetSummary(postcard)} · ${formatPostcardShortDate(postcard.sentAt)}"
 
         binding.detailGroup.text = postcard.groupName
         binding.detailTarget.text = targetDetail(postcard)

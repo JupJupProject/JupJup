@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 엽서 디자인: 항공우편. 시안: 캔버스 PostcardsA "airmail" -->
+<com.jupjup.app.postcard.PostcardCardLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="@dimen/space_1"
+    app:cardBackgroundColor="@color/surface"
+    app:cardCornerRadius="6dp"
+    app:cardElevation="@dimen/postcard_elevation"
+    app:strokeWidth="0dp">
+
+    <com.jupjup.app.postcard.AirmailStripeView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_margin="10dp"
+        android:background="@color/postcard_card_paper">
+
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/airmailColumn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintGuide_percent="0.5" />
+
+        <ImageView
+            android:id="@+id/postcardPhoto"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="@dimen/space_3"
+            android:background="@color/divider"
+            android:contentDescription="@null"
+            android:padding="1dp"
+            android:scaleType="centerCrop"
+            app:layout_constraintBottom_toTopOf="@id/postcardPlace"
+            app:layout_constraintEnd_toStartOf="@id/airmailColumn"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:src="@drawable/postcard_hongje_falls" />
+
+        <TextView
+            android:id="@+id/postcardPlace"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="10dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/jalnan_gothic"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/ink"
+            android:textSize="18sp"
+            app:layout_constraintBottom_toTopOf="@id/airmailParAvion"
+            app:layout_constraintEnd_toStartOf="@id/airmailColumn"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/postcardPhoto"
+            tools:text="홍제폭포" />
+
+        <TextView
+            android:id="@+id/airmailParAvion"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="10dp"
+            android:letterSpacing="0.14"
+            android:text="PAR AVION · 항공우편"
+            android:textColor="@color/postcard_airmail_navy"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/postcardPlace" />
+
+        <TextView
+            android:id="@+id/airmailLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_airmail_label"
+            android:importantForAccessibility="no"
+            android:letterSpacing="0.1"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="2dp"
+            android:rotation="-4"
+            android:text="BY AIR MAIL"
+            android:textColor="@color/postcard_airmail_navy"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            app:layout_constraintStart_toStartOf="@id/airmailColumn"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <com.jupjup.app.postcard.PerforatedStampView
+            android:id="@+id/airmailStamp"
+            android:layout_width="52dp"
+            android:layout_height="60dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="@dimen/space_3"
+            android:padding="5dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/postcardStampPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                tools:src="@drawable/postcard_hongje_falls" />
+        </com.jupjup.app.postcard.PerforatedStampView>
+
+        <com.jupjup.app.postcard.LinedTextView
+            android:id="@+id/postcardMessage"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/space_3"
+            android:layout_marginEnd="@dimen/space_3"
+            android:layout_marginBottom="@dimen/space_3"
+            android:ellipsize="end"
+            android:gravity="top|start"
+            android:maxLines="5"
+            android:textColor="@color/ink"
+            android:textSize="13sp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="@id/airmailColumn"
+            app:layout_constraintTop_toBottomOf="@id/airmailStamp"
+            app:lineHeight="22sp"
+            tools:text="물소리 엄청 커! 다음엔 같이 오자" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.jupjup.app.postcard.PostcardCardLayout>

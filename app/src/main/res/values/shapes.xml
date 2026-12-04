@@ -21,6 +21,17 @@
         <item name="cornerSize">@dimen/radius_small</item>
     </style>
 
+    <style name="ShapeAppearance.JupJup.XSmall" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/radius_xsmall</item>
+    </style>
+
+    <!-- 지도 마커 썸네일 -->
+    <style name="ShapeAppearance.JupJup.Marker" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/radius_marker</item>
+    </style>
+
     <style name="ShapeAppearance.JupJup.Kakao" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">@dimen/radius_kakao</item>

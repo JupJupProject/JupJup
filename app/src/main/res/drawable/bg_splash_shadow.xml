@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 스플래시 도장 바닥 그림자. 뷰 크기에 맞춰 늘어나 타원이 된다 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="190dp"
+    android:height="64dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path android:pathData="M0,50 a50,50 0 1,0 100,0 a50,50 0 1,0 -100,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="50"
+                android:centerY="50"
+                android:gradientRadius="50"
+                android:type="radial">
+                <item android:color="#802B1714" android:offset="0" />
+                <item android:color="#002B1714" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 종이색 바 + 위 1dp 구분선(채팅 입력줄) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><solid android:color="@color/divider" /></shape></item>
+    <item android:top="1dp"><shape><solid android:color="@color/paper" /></shape></item>
+</layer-list>

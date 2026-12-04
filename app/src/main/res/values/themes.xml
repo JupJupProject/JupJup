@@ -40,6 +40,17 @@
 
     <style name="Theme.JupJup" parent="Base.Theme.JupJup" />
 
+    <!--
+        첫 화면(스플래시). 시스템 스플래시(Android 12+)는 종이색 바탕만 보이고 아이콘은 숨긴다.
+        바로 이어서 SplashActivity가 같은 바탕 위에 도장 애니메이션을 그린다.
+    -->
+    <style name="Theme.JupJup.Splash">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="s">@color/paper</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="s">@android:color/transparent</item>
+        <item name="android:windowSplashScreenIconBackgroundColor" tools:targetApi="s">@color/paper</item>
+    </style>
+
     <!-- 버튼. DESIGN.md "5. 버튼과 누르는 영역" -->
     <style name="Widget.JupJup.Button.Primary" parent="Widget.Material3.Button">
         <item name="backgroundTint">@color/ink</item>
@@ -72,11 +83,35 @@
         <item name="android:minHeight">@dimen/button_height</item>
     </style>
 
+    <!-- 보조 강조 버튼(시작 화면 "이메일로 로그인"): 복숭아 면, 56dp -->
+    <style name="Widget.JupJup.Button.Tonal" parent="Widget.JupJup.Button.Primary">
+        <item name="backgroundTint">@color/peach</item>
+        <item name="android:textColor">@color/on_peach</item>
+    </style>
+
     <!-- 글자 링크(회원 탈퇴) -->
     <style name="Widget.JupJup.Button.TextLink" parent="Widget.Material3.Button.TextButton">
         <item name="android:textColor">@color/ink_secondary</item>
         <item name="android:textAppearance">@style/TextAppearance.JupJup.BodySmall</item>
         <item name="android:minHeight">@dimen/touch_target</item>
+    </style>
+
+    <!-- 목록 한 줄(내 정보 설정 항목): 왼쪽 글자, 오른쪽 꺾쇠, 52dp -->
+    <style name="Widget.JupJup.Button.ListRow" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textAppearance">@style/TextAppearance.JupJup.Body</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">@dimen/space_4</item>
+        <item name="android:paddingEnd">@dimen/space_3</item>
+        <item name="icon">@drawable/ic_chevron_right</item>
+        <item name="iconGravity">end</item>
+        <item name="iconSize">20dp</item>
+        <item name="iconTint">@color/ink_muted</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.None</item>
+        <item name="rippleColor">@color/divider</item>
     </style>
 
     <!-- 아이콘 버튼: 아이콘 22–24dp, 누르는 영역 48dp -->
@@ -96,5 +131,63 @@
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="shapeAppearance">@style/ShapeAppearance.JupJup.Kakao</item>
+    </style>
+
+    <!-- 분할 탭(앨범 모은/받은/보낸): 움푹한 알약 안에 흰 알약이 선택을 표시 -->
+    <style name="Widget.JupJup.SegmentedTabs" parent="Widget.Material3.TabLayout">
+        <item name="android:background">@drawable/bg_pill_sunken</item>
+        <item name="android:padding">@dimen/space_1</item>
+        <item name="tabIndicator">@drawable/bg_tab_indicator</item>
+        <item name="tabIndicatorColor">@color/surface</item>
+        <item name="tabIndicatorGravity">stretch</item>
+        <item name="tabIndicatorFullWidth">true</item>
+        <item name="tabIndicatorAnimationMode">elastic</item>
+        <item name="tabRippleColor">@null</item>
+        <item name="tabMode">fixed</item>
+        <item name="tabGravity">fill</item>
+        <item name="tabTextAppearance">@style/TextAppearance.JupJup.Label</item>
+        <item name="tabTextColor">@color/ink_secondary</item>
+        <item name="tabSelectedTextColor">@color/ink</item>
+        <item name="tabMinWidth">0dp</item>
+        <item name="tabPaddingStart">0dp</item>
+        <item name="tabPaddingEnd">0dp</item>
+    </style>
+
+    <!-- 묶음 제목(내 정보 "계정", "설정") -->
+    <style name="Widget.JupJup.SectionTitle" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">@dimen/space_6</item>
+        <item name="android:layout_marginBottom">@dimen/space_2</item>
+        <item name="android:paddingStart">@dimen/space_1</item>
+        <item name="android:accessibilityHeading" tools:targetApi="p">true</item>
+        <item name="android:textAppearance">@style/TextAppearance.JupJup.Label</item>
+        <item name="android:textColor">@color/ink_secondary</item>
+    </style>
+
+    <!-- 엽서 액자: 흰 테두리 + 그림자. 사진은 안쪽 ShapeableImageView(Small)로 깎는다 -->
+    <style name="Widget.JupJup.PostcardFrame" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">@color/surface</item>
+        <item name="cardCornerRadius">@dimen/radius_marker</item>
+        <item name="cardElevation">4dp</item>
+        <item name="contentPadding">7dp</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
+    <!--
+        입력칸: 흰 면, 모서리 16dp, 기본 1dp 선(line) → 포커스 2dp 잉크.
+        선 색은 Material 기본값(colorOutline → colorPrimary)이 그대로 맞는다.
+        라벨은 입력칸 위에 따로 둔다(hintEnabled=false, 안내 문구는 EditText hint).
+    -->
+    <style name="Widget.JupJup.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/surface</item>
+        <item name="boxCornerRadiusTopStart">@dimen/radius_medium</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/radius_medium</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/radius_medium</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/radius_medium</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="hintEnabled">false</item>
+        <item name="endIconTint">@color/ink_secondary</item>
     </style>
 </resources>

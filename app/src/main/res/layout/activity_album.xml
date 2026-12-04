@@ -1,91 +1,140 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    앨범. 시안: 캔버스 AlbumA.
+    내 정보는 따로 탭을 두지 않고 여기에 합쳤다(12/04): 상단 프로필 줄(아바타·닉네임·모은/보낸 엽서 수)
+    + 오른쪽 위 설정 → ProfileActivity(설정 화면).
+    12/04: "서대문구 엽서 모으기 N / 10" 카드는 팀 상의 전까지 뺐다. 원래 코드: 커밋 c26e87a
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".AlbumActivity"
-    android:orientation="vertical">
-    
-    <TextView
+    android:background="@color/paper"
+    android:orientation="vertical"
+    tools:context=".AlbumActivity">
+
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:text="앨범"
-        android:gravity="center"
-        android:textSize="20sp"
-        android:textStyle="bold"/>
-    <com.google.android.material.tabs.TabLayout
-        android:id="@+id/albumTabs"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        app:tabMode="fixed"
-        app:tabGravity="fill"
-        app:tabTextColor="#737373"
-        app:tabSelectedTextColor="@color/brand_primary"
-        app:tabIndicatorColor="@color/brand_primary"
-        app:tabIndicatorGravity="bottom"
-        app:tabIndicatorFullWidth="true">
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/screen_margin"
+        android:paddingTop="@dimen/space_4">
 
-        <com.google.android.material.tabs.TabItem
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="획득한 엽서" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <com.google.android.material.tabs.TabItem
-            android:layout_width="wrap_content"
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:text="앨범"
+                android:textAppearance="@style/TextAppearance.JupJup.Display"
+                tools:targetApi="p" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/albumSettingsButton"
+                style="@style/Widget.JupJup.Button.Icon"
+                android:layout_width="@dimen/touch_target"
+                android:layout_height="@dimen/touch_target"
+                android:layout_marginEnd="-12dp"
+                android:contentDescription="설정"
+                app:icon="@drawable/ic_settings" />
+        </LinearLayout>
+
+        <!-- 프로필 줄 -->
+        <LinearLayout
+            android:id="@+id/albumProfileRow"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="받은 엽서" />
+            android:layout_marginTop="@dimen/space_3"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <com.google.android.material.tabs.TabItem
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="보낸 엽서" />
+            <TextView
+                android:id="@+id/albumAvatar"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_avatar"
+                android:backgroundTint="@color/peach"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:text="줍"
+                android:textAppearance="@style/TextAppearance.JupJup.Title2"
+                android:textColor="@color/on_peach" />
 
-    </com.google.android.material.tabs.TabLayout>
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_3"
+                android:layout_weight="1"
+                android:importantForAccessibility="no"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/albumNickname"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="불러오는 중…"
+                    android:textAppearance="@style/TextAppearance.JupJup.Title2"
+                    tools:text="나" />
+
+                <TextView
+                    android:id="@+id/albumStats"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.JupJup.BodySmall"
+                    tools:text="모은 엽서 12장 · 보낸 엽서 3장" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/albumTabs"
+            style="@style/Widget.JupJup.SegmentedTabs"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="@dimen/space_4">
+
+            <com.google.android.material.tabs.TabItem
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="모은 엽서" />
+
+            <com.google.android.material.tabs.TabItem
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="받은 엽서" />
+
+            <com.google.android.material.tabs.TabItem
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="보낸 엽서" />
+        </com.google.android.material.tabs.TabLayout>
+    </LinearLayout>
+
     <ViewFlipper
         android:id="@+id/albumPages"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <include layout="@layout/tab_album_acquired"/>
-        <include layout="@layout/tab_album_received"/>
-        <include layout="@layout/tab_album_sent"/>
+        <include layout="@layout/tab_album_acquired" />
+        <include layout="@layout/tab_album_received" />
+        <include layout="@layout/tab_album_sent" />
 
     </ViewFlipper>
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:orientation="horizontal"
-        android:background="#F8F8F8">
 
-        <Button
-            android:id="@+id/navMapButton"
-            style="?attr/borderlessButtonStyle"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="지도"
-            android:textColor="#737373" />
-
-        <Button
-            android:id="@+id/navAlbumButton"
-            style="?attr/borderlessButtonStyle"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="앨범"
-            android:textColor="@color/brand_primary"
-            android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/navGroupButton"
-            style="?attr/borderlessButtonStyle"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="그룹"
-            android:textColor="#737373" />
-    </LinearLayout>
+    <include
+        android:id="@+id/bottomNav"
+        layout="@layout/view_bottom_nav" />
 </LinearLayout>

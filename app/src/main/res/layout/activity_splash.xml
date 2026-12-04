@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    스플래시: 나무 도장이 위에서 떨어져 쾅 찍히고 들려 나가면 도장 자국이 남는다.
+    기준선(52%) = 도장 바닥이 닿는 점 = 자국 중심. 움직임은 SplashActivity에서 1.1초, 자국까지 보여 주는 전체는 2.5초(테스트용, 원래 1.6초).
+-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/splashRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/paper"
+    android:clipChildren="false"
+    tools:context=".SplashActivity">
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/splashContactLine"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent="0.52" />
+
+    <!-- 도장 자국: 앱 아이콘과 같은 모양에 마른 잉크 질감(또렷한 울퉁불퉁 테두리, 빈 점, 가는 결)을 입힌 이미지 -->
+    <ImageView
+        android:id="@+id/splashPrint"
+        android:layout_width="286dp"
+        android:layout_height="286dp"
+        android:alpha="0"
+        android:contentDescription="줍줍"
+        android:src="@drawable/splash_imprint"
+        app:layout_constraintBottom_toBottomOf="@id/splashContactLine"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/splashContactLine" />
+
+    <!-- 도장 바닥 그림자 -->
+    <View
+        android:id="@+id/splashShadow"
+        android:layout_width="247dp"
+        android:layout_height="83dp"
+        android:alpha="0"
+        android:background="@drawable/bg_splash_shadow"
+        android:importantForAccessibility="no"
+        android:translationX="21dp"
+        android:translationY="8dp"
+        app:layout_constraintBottom_toBottomOf="@id/splashContactLine"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/splashContactLine" />
+
+    <!-- 3D 나무 도장. 이미지 세로 75.5% 지점이 고무면 중심이라 그만큼 위로 올린다 -->
+    <ImageView
+        android:id="@+id/splashStamp"
+        android:layout_width="338dp"
+        android:layout_height="390dp"
+        android:alpha="0"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/splash_stamp"
+        android:translationY="-294.45dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/splashContactLine" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

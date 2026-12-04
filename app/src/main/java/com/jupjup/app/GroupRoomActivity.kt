@@ -37,7 +37,8 @@ class GroupRoomActivity : AppCompatActivity() {
         setContentView(binding.root)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            // 아래 여백은 하단 내비가 제스처 영역까지 채운다(BottomNav.applyBottomInset)
+            view.setPadding(bars.left, bars.top, bars.right, 0)
             insets
         }
 
@@ -65,15 +66,18 @@ class GroupRoomActivity : AppCompatActivity() {
         }
         binding.groupRoomMenuButton.setOnClickListener { showGroupInfo() }
         binding.groupRoomSendPostcardButton.setOnClickListener { pickPostcardToSend() }
-        binding.roomNavMapButton.setOnClickListener {
+        // 그룹 목록에서 들어온 화면이라 그룹 탭이 선택된 채로 둔다(알약 펴짐 효과 없이)
+        BottomNav.applyBottomInset(binding.bottomNav.root)
+        BottomNav.select(binding.bottomNav.root, BottomNav.Tab.GROUP, animate = false)
+        binding.bottomNav.navMapButton.setOnClickListener {
             startActivity(Intent(this, MainActivity::class.java))
             finish()
         }
-        binding.roomNavAlbumButton.setOnClickListener {
+        binding.bottomNav.navAlbumButton.setOnClickListener {
             startActivity(Intent(this, AlbumActivity::class.java))
             finish()
         }
-        binding.roomNavGroupButton.setOnClickListener { finish() }
+        binding.bottomNav.navGroupButton.setOnClickListener { finish() }
 
         loadGroup()
     }
@@ -185,11 +189,11 @@ class GroupRoomActivity : AppCompatActivity() {
         val avatar = TextView(this).apply {
             text = avatarLabel
             gravity = Gravity.CENTER
-            setTextColor(Color.rgb(103, 75, 159))
+            setTextColor(getColor(R.color.ink))
             textSize = 15f
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(Color.rgb(238, 232, 247))
+                setColor(getColor(R.color.avatar_sand))
             }
         }
         chip.addView(avatar, LinearLayout.LayoutParams(dp(36), dp(36)))
@@ -198,8 +202,8 @@ class GroupRoomActivity : AppCompatActivity() {
             gravity = Gravity.CENTER
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
-            setTextColor(Color.rgb(64, 59, 70))
-            textSize = 11f
+            setTextColor(getColor(R.color.ink_secondary))
+            textSize = 12f
         }
         chip.addView(label, LinearLayout.LayoutParams(dp(68), LinearLayout.LayoutParams.WRAP_CONTENT).apply {
             topMargin = dp(6)

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 홈 장소 시트: 바로 아래 하단 내비와 같은 흰 면(surface). 둘 사이는 내비 위 1dp 구분선만 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/surface" />
+    <corners android:topLeftRadius="@dimen/radius_large" android:topRightRadius="@dimen/radius_large" />
+</shape>

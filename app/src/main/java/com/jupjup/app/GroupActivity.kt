@@ -52,8 +52,9 @@ class GroupActivity : AppCompatActivity() {
             return
         }
 
-        binding.navMapButton.setOnClickListener { finish() }
-        binding.navAlbumButton.setOnClickListener {
+        BottomNav.select(binding.bottomNav.root, BottomNav.Tab.GROUP)
+        binding.bottomNav.navMapButton.setOnClickListener { finish() }
+        binding.bottomNav.navAlbumButton.setOnClickListener {
             startActivity(Intent(this, AlbumActivity::class.java))
             finish()
         }
@@ -220,6 +221,11 @@ class GroupActivity : AppCompatActivity() {
             val item = layoutInflater.inflate(R.layout.item_group, binding.groupListContainer, false)
             item.findViewById<TextView>(R.id.groupAvatarTextView).text =
                 group.name.firstOrNull()?.toString() ?: "✉"
+            // 아바타 톤은 순서대로 돌려 쓴다(DESIGN.md "4. 색" 아바타)
+            item.findViewById<TextView>(R.id.groupAvatarTextView).backgroundTintList =
+                androidx.core.content.ContextCompat.getColorStateList(
+                    this, AVATAR_TONES[binding.groupListContainer.childCount % AVATAR_TONES.size]
+                )
             item.findViewById<TextView>(R.id.groupNameTextView).text = group.name
             item.findViewById<TextView>(R.id.groupMemberCountTextView).text =
                 "멤버 ${group.memberCount}/${MAX_GROUP_MEMBERS}명"
@@ -282,6 +288,9 @@ class GroupActivity : AppCompatActivity() {
     }
 
     companion object {
+        private val AVATAR_TONES = intArrayOf(
+            R.color.avatar_mint, R.color.avatar_sky, R.color.avatar_butter, R.color.avatar_sand
+        )
         const val GROUPS_COLLECTION = "groups"
         const val USERS_COLLECTION = "users"
         const val MAX_GROUP_MEMBERS = 4

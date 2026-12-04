@@ -1,54 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 모은 엽서 1장: 흰 액자(±1.5° 기울임은 어댑터에서) + 장수 칩 + 장소 이름 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
     android:orientation="vertical"
     android:padding="6dp">
 
-    <FrameLayout
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardFrame"
+        style="@style/Widget.JupJup.PostcardFrame"
         android:layout_width="match_parent"
-        android:layout_height="120dp"
-        android:background="#EEEEEE">
+        android:layout_height="118dp"
+        app:cardCornerRadius="@dimen/radius_medium"
+        app:cardElevation="@dimen/postcard_elevation"
+        app:contentPadding="@dimen/postcard_frame">
 
-        <ImageView
-            android:id="@+id/cardPhoto"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:scaleType="centerCrop"
-            android:contentDescription="@null"
-            android:visibility="gone" />
-        <TextView
-            android:id="@+id/cardImageLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:textColor="#666666"
-            android:textSize="14sp" />
+            android:layout_height="match_parent">
 
-        <TextView
-            android:id="@+id/cardCount"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="bottom|end"
-            android:layout_margin="8dp"
-            android:textColor="@color/brand_primary_dark"
-            android:textSize="13sp" />
-    </FrameLayout>
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/cardPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                android:visibility="gone"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.JupJup.Small" />
+
+            <TextView
+                android:id="@+id/cardImageLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:textAppearance="@style/TextAppearance.JupJup.BodySmall" />
+
+            <TextView
+                android:id="@+id/cardCount"
+                android:layout_width="wrap_content"
+                android:layout_height="24dp"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="@dimen/space_1"
+                android:background="@drawable/bg_pill_ink"
+                android:fontFeatureSettings="tnum"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/space_2"
+                android:textAppearance="@style/TextAppearance.JupJup.Label"
+                android:textColor="@color/paper" />
+        </FrameLayout>
+    </com.google.android.material.card.MaterialCardView>
 
     <TextView
         android:id="@+id/cardPlaceName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
-        android:textColor="#222222"
-        android:textSize="15sp"
-        android:textStyle="bold" />
+        android:layout_marginTop="@dimen/space_2"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:paddingHorizontal="@dimen/space_1"
+        android:textAppearance="@style/TextAppearance.JupJup.Headline" />
 
     <TextView
         android:id="@+id/cardDate"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="#666666"
-        android:textSize="12sp" />
+        android:fontFeatureSettings="tnum"
+        android:paddingHorizontal="@dimen/space_1"
+        android:textAppearance="@style/TextAppearance.JupJup.Caption" />
 
 </LinearLayout>

@@ -46,6 +46,9 @@
     <!--
         레거시 이름 (2026-12-03). 화면 XML을 A 스타일로 옮기면서 하나씩 위 토큰으로 바꾸고 지운다.
         뜻이 같은 것은 새 토큰을 가리키고, 아직 뜻이 정리되지 않은 것(brand_*)은 이전 값을 그대로 둔다.
+        → 2026-12-03 화면 이전: 시안 없는 화면(그룹 방·회원가입 등)도 같은 톤이 되도록 brand_*를 뜻에 맞는 토큰에 연결.
+          brand_primary = 주된 행동(잉크), brand_primary_dark = 강조 글자(on_peach),
+          brand_tint = 움푹한 면(surface_sunken), new_badge_pink = 새 소식(잉크)
     -->
     <color name="paper_background">@color/paper</color>
     <color name="ink_primary">@color/ink</color>
@@ -55,31 +58,44 @@
     <color name="chat_outgoing">@color/peach</color>
     <color name="success_green">@color/success</color>
     <color name="error_red">@color/error</color>
-    <color name="brand_primary">@color/stamp_red</color>
-    <color name="brand_primary_dark">#8E2F22</color>
-    <color name="brand_tint">#FBE9E3</color>
-    <color name="disabled_fill">#DDDDDD</color>
-    <color name="new_badge_pink">#C94EC9</color>
+    <color name="brand_primary">@color/ink</color>
+    <color name="brand_primary_dark">@color/on_peach</color>
+    <color name="brand_tint">@color/surface_sunken</color>
+    <color name="disabled_fill">@color/surface_sunken</color>
+    <color name="new_badge_pink">@color/ink</color>
 
     <!-- 엽서 공통 -->
     <color name="postcard_text_shadow">#AA000000</color>
 
-    <!-- 엽서: 포스터 -->
-    <color name="postcard_poster_background">#413B49</color>
-    <color name="postcard_poster_shade">#EE171321</color>
-    <color name="postcard_poster_shade_clear">#00171321</color>
+    <!-- 엽서 카드 종이 (클래식·항공우편 안쪽) -->
+    <color name="postcard_card_paper">#FFFDFB</color>
 
-    <!-- 엽서: 스크랩 -->
-    <color name="postcard_scrap_paper">#F4EBDD</color>
-    <color name="postcard_scrap_photo_frame">#FFFCF7</color>
-    <color name="postcard_scrap_ink">#463C34</color>
-    <color name="postcard_scrap_tag">#E7DBCB</color>
-    <color name="postcard_scrap_tag_text">#614F44</color>
-    <color name="postcard_scrap_tape_yellow">#D9D7BA78</color>
-    <color name="postcard_scrap_tape_rose">#D9E3B5A8</color>
+    <!-- 엽서: 스크랩. 시안 PostcardsA -->
+    <color name="postcard_scrap_paper">@color/surface_sunken</color>
+    <color name="postcard_scrap_photo_frame">@color/surface</color>
+    <color name="postcard_scrap_memo">#FFFDE8</color>
+    <color name="postcard_scrap_tape_peach">#BFFFC4B5</color>
+    <color name="postcard_scrap_tape_green">#D9DCEBD2</color>
 
-    <!-- 엽서: 티켓 -->
-    <color name="postcard_ticket_paper">#F8F5EE</color>
-    <color name="postcard_ticket_photo_placeholder">#DAD4C8</color>
-    <color name="postcard_ticket_perforation">#B8A89F</color>
+    <!-- 엽서: 항공우편. 빨강은 stamp_red -->
+    <color name="postcard_airmail_navy">#2F4A7A</color>
+
+    <!-- 엽서: 크리스마스. 레퍼런스(velog postcard-design) 사선 테두리 + 리본 -->
+    <color name="postcard_xmas_outer">#F4ECDC</color>
+    <color name="postcard_xmas_paper">#FBF6EC</color>
+    <color name="postcard_xmas_red">#B8322A</color>
+    <color name="postcard_xmas_red_dark">#8E241E</color>
+    <color name="postcard_xmas_olive">#9A9150</color>
+    <color name="postcard_xmas_green">#5E7A4A</color>
+    <color name="postcard_xmas_ink">#6B5A48</color>
+
+    <!-- 엽서: 필드 노트. 시안 PostcardsB -->
+    <color name="postcard_field_paper">#ECEADF</color>
+    <color name="postcard_field_ink">#26301F</color>
+    <color name="postcard_field_label">#4D6040</color>
+    <color name="postcard_field_grid">#1A26301F</color>
+    <color name="postcard_field_contour">#594D6040</color>
+    <color name="postcard_field_route">#C4552F</color>
+    <color name="postcard_field_tag">#BFFFFFFF</color>
+
 </resources>

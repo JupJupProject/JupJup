@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 소인 가운데 날짜 칸: 위아래 빨강 줄 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:gravity="top" android:height="1.5dp">
+        <shape><solid android:color="@color/stamp_red" /></shape>
+    </item>
+    <item android:gravity="bottom" android:height="1.5dp">
+        <shape><solid android:color="@color/stamp_red" /></shape>
+    </item>
+</layer-list>

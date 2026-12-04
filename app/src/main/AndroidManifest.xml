@@ -19,17 +19,21 @@
             android:name="com.naver.maps.map.NCP_KEY_ID"
             android:value="${NAVER_MAP_KEY_ID}" />
 
+        <!-- 첫 화면: 도장 스플래시 → 홈 또는 시작 화면 -->
         <activity
-            android:name=".CreditsActivity"
+            android:name=".SplashActivity"
             android:exported="true"
-            android:theme="@style/Theme.JupJup"
-            android:windowSoftInputMode="adjustResize">
+            android:theme="@style/Theme.JupJup.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- 만든 사람: 내 정보에서 연다 -->
+        <activity
+            android:name=".CreditsActivity"
+            android:exported="false" />
         <activity
             android:name=".LoginActivity"
             android:exported="false"

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 크리스마스 엽서 소인: 올리브 두 겹 원 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <stroke android:width="1.5dp" android:color="@color/postcard_xmas_olive" />
+        </shape>
+    </item>
+    <item android:bottom="4dp" android:left="4dp" android:right="4dp" android:top="4dp">
+        <shape android:shape="oval">
+            <stroke android:width="0.8dp" android:color="@color/postcard_xmas_olive" />
+        </shape>
+    </item>
+</layer-list>

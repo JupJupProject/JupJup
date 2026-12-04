@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 안내 상자: 오목한 면 + 16dp 모서리 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/surface_sunken" />
+    <corners android:radius="@dimen/radius_medium" />
+</shape>
