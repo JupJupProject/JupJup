@@ -72,6 +72,7 @@ class ProfileActivity : AppCompatActivity() {
             openLegalDocument(LegalDocumentActivity.TYPE_TERMS)
         }
         findViewById<android.widget.Button>(R.id.profileLogoutButton).setOnClickListener {
+            com.jupjup.app.postcard.IncomingPostcardNotifier.stop()
             auth.signOut()
             getSharedPreferences(LoginActivity.AUTH_PREFERENCES, MODE_PRIVATE)
                 .edit().putBoolean(LoginActivity.AUTO_LOGIN_KEY, false).apply()
@@ -527,6 +528,7 @@ class ProfileActivity : AppCompatActivity() {
     private fun deleteAuthUser(user: FirebaseUser) {
         user.delete()
             .addOnSuccessListener {
+                com.jupjup.app.postcard.IncomingPostcardNotifier.stop()
                 auth.signOut()
                 getSharedPreferences(LoginActivity.AUTH_PREFERENCES, MODE_PRIVATE)
                     .edit().putBoolean(LoginActivity.AUTO_LOGIN_KEY, false).apply()

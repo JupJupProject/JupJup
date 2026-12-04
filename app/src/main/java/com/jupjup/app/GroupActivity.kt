@@ -65,6 +65,7 @@ class GroupActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         if (::binding.isInitialized && auth.currentUser != null) {
+            com.jupjup.app.postcard.IncomingPostcardNotifier.start(this)
             loadGroups()
         }
     }
