@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 크리스마스 엽서 리본. 레퍼런스(velog postcard-design 2번) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="48dp"
+    android:viewportWidth="64"
+    android:viewportHeight="48">
+    <!-- 꼬리 -->
+    <path android:fillColor="@color/postcard_xmas_red_dark"
+        android:pathData="M29.5,20 L19,45 L24.5,41.5 L27.5,47 L34,22 Z" />
+    <path android:fillColor="@color/postcard_xmas_red_dark"
+        android:pathData="M34.5,20 L45,45 L39.5,41.5 L36.5,47 L30,22 Z" />
+    <!-- 고리 -->
+    <path android:fillColor="@color/postcard_xmas_red"
+        android:pathData="M32,18 C23,3 4,2 4,13 C4,24 22,25 32,18 Z" />
+    <path android:fillColor="@color/postcard_xmas_red"
+        android:pathData="M32,18 C41,3 60,2 60,13 C60,24 42,25 32,18 Z" />
+    <!-- 주름 -->
+    <path android:strokeColor="@color/postcard_xmas_red_dark" android:strokeWidth="1"
+        android:strokeLineCap="round"
+        android:pathData="M30,17 C24,10 13,8 9,12 M30,19 C23,21 14,21 10,18 M34,17 C40,10 51,8 55,12 M34,19 C41,21 50,21 54,18" />
+    <!-- 매듭 -->
+    <path android:fillColor="@color/postcard_xmas_red_dark"
+        android:pathData="M28.5,13 h7 a2.5,2.5 0 0 1 2.5,2.5 v5 a2.5,2.5 0 0 1 -2.5,2.5 h-7 a2.5,2.5 0 0 1 -2.5,-2.5 v-5 a2.5,2.5 0 0 1 2.5,-2.5 Z" />
+</vector>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 분할 탭의 선택 알약(흰 면). 색은 tabIndicatorColor로 칠한다 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/surface" />
+    <corners android:radius="20dp" />
+</shape>

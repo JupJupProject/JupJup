@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 엽서 뒤에 겹쳐 놓은 복숭아색 카드 (엽서 보기 화면) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/peach" />
+    <corners android:radius="6dp" />
+</shape>

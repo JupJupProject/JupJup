@@ -1,26 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 받은/보낸 엽서 목록의 항목 1개 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="?attr/selectableItemBackground"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="16dp"
-    android:paddingVertical="12dp">
+    android:minHeight="@dimen/touch_target"
+    android:paddingHorizontal="@dimen/screen_margin"
+    android:paddingVertical="@dimen/space_3">
 
-    <ImageView
+    <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/postcardThumbnail"
         android:layout_width="72dp"
         android:layout_height="54dp"
         android:scaleType="centerCrop"
         android:contentDescription="@string/postcard_image_description"
-        android:src="@drawable/postcard_placeholder" />
+        android:src="@drawable/postcard_placeholder"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.JupJup.Small" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
+        android:layout_marginStart="@dimen/space_4"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -30,7 +33,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
+            android:textAppearance="@style/TextAppearance.JupJup.Headline" />
 
         <TextView
             android:id="@+id/itemSubText"
@@ -39,15 +42,15 @@
             android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textAppearance="?attr/textAppearanceBodyMedium" />
+            android:textAppearance="@style/TextAppearance.JupJup.BodySmall" />
 
         <TextView
             android:id="@+id/itemDateText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="?attr/colorOnSurfaceVariant" />
+            android:fontFeatureSettings="tnum"
+            android:textAppearance="@style/TextAppearance.JupJup.Caption" />
     </LinearLayout>
 
 </LinearLayout>

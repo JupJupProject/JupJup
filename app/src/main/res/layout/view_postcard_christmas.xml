@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    엽서 디자인: 크리스마스. 레퍼런스: velog postcard-design 2번(빨강·올리브 사선 테두리, 액자 속 필기체 제목,
+    리본, 넝쿨 구분선, 물결 소인 + 우표 칸, To./점선). 장소 사진은 우표 칸에 들어간다.
+-->
+<com.jupjup.app.postcard.PostcardCardLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="@dimen/space_1"
+    app:cardBackgroundColor="@color/postcard_xmas_outer"
+    app:cardCornerRadius="@dimen/radius_xsmall"
+    app:cardElevation="@dimen/postcard_elevation"
+    app:strokeWidth="0dp">
+
+    <com.jupjup.app.postcard.ChristmasStripeView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_margin="6dp" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_margin="14dp"
+        android:background="@color/postcard_xmas_paper">
+
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/xmasColumn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintGuide_percent="0.5" />
+
+        <!-- 왼쪽: 액자 속 제목 + 리본 -->
+        <LinearLayout
+            android:id="@+id/xmasFrame"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginStart="@dimen/space_3"
+            android:layout_marginTop="@dimen/space_3"
+            android:layout_marginEnd="@dimen/space_3"
+            android:layout_marginBottom="@dimen/space_6"
+            android:background="@drawable/bg_xmas_frame"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/space_2"
+            android:paddingBottom="@dimen/space_3"
+            app:layout_constraintBottom_toTopOf="@id/xmasFromPlace"
+            app:layout_constraintEnd_toStartOf="@id/xmasColumn"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="cursive"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:lineSpacingMultiplier="0.85"
+                android:text="Merry\nChristmas"
+                android:textColor="@color/postcard_xmas_red"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/postcardYear"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="serif"
+                android:fontFeatureSettings="tnum"
+                android:textColor="@color/postcard_xmas_red"
+                android:textSize="11sp"
+                android:textStyle="italic"
+                tools:text="2026" />
+        </LinearLayout>
+
+        <ImageView
+            android:layout_width="56dp"
+            android:layout_height="42dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_xmas_bow"
+            android:translationY="-20dp"
+            app:layout_constraintEnd_toEndOf="@id/xmasFrame"
+            app:layout_constraintStart_toStartOf="@id/xmasFrame"
+            app:layout_constraintTop_toBottomOf="@id/xmasFrame" />
+
+        <LinearLayout
+            android:id="@+id/xmasFromPlace"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="@id/xmasFrame"
+            app:layout_constraintStart_toStartOf="@id/xmasFrame">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="serif"
+                android:text="from "
+                android:textColor="@color/postcard_xmas_olive"
+                android:textSize="11sp"
+                android:textStyle="italic" />
+
+            <TextView
+                android:id="@+id/postcardPlace"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="@font/jalnan_gothic"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:maxWidth="110dp"
+                android:textColor="@color/postcard_xmas_green"
+                android:textSize="12sp"
+                tools:text="홍제폭포" />
+        </LinearLayout>
+
+        <!-- 가운데 넝쿨 -->
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="0dp"
+            android:layout_marginVertical="10dp"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_xmas_vine"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="@id/xmasColumn"
+            app:layout_constraintStart_toStartOf="@id/xmasColumn"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- 오른쪽 위: 물결 소인 + 우표 칸(장소 사진) -->
+        <FrameLayout
+            android:id="@+id/xmasStamp"
+            android:layout_width="40dp"
+            android:layout_height="46dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/bg_xmas_stamp"
+            android:padding="6dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/postcardStampPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                tools:src="@drawable/postcard_hongje_falls" />
+        </FrameLayout>
+
+        <com.jupjup.app.postcard.WavyLinesView
+            android:layout_width="60dp"
+            android:layout_height="20dp"
+            android:layout_marginTop="@dimen/space_5"
+            android:layout_marginEnd="34dp"
+            app:layout_constraintEnd_toEndOf="@id/xmasPostmark"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <LinearLayout
+            android:id="@+id/xmasPostmark"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_marginTop="@dimen/space_3"
+            android:layout_marginEnd="44dp"
+            android:background="@drawable/bg_xmas_postmark"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:rotation="-10"
+            app:layout_constraintEnd_toEndOf="@id/xmasStamp"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="serif"
+                android:includeFontPadding="false"
+                android:text="XMAS"
+                android:textColor="@color/postcard_xmas_olive"
+                android:textSize="8sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/postcardDate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="serif"
+                android:fontFeatureSettings="tnum"
+                android:includeFontPadding="false"
+                android:textColor="@color/postcard_xmas_olive"
+                android:textSize="7sp"
+                tools:text="26.12.04" />
+        </LinearLayout>
+
+        <!-- To. / 메시지 / From. 점선 칸 -->
+        <TextView
+            android:id="@+id/xmasToLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="20dp"
+            android:layout_marginStart="@dimen/space_4"
+            android:layout_marginTop="@dimen/space_2"
+            android:fontFamily="serif"
+            android:gravity="bottom"
+            android:text="To."
+            android:textColor="@color/postcard_xmas_ink"
+            android:textSize="12sp"
+            android:textStyle="italic"
+            app:layout_constraintStart_toStartOf="@id/xmasColumn"
+            app:layout_constraintTop_toBottomOf="@id/xmasStamp" />
+
+        <com.jupjup.app.postcard.DottedLinedTextView
+            android:id="@+id/postcardTo"
+            android:layout_width="0dp"
+            android:layout_height="20dp"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="10dp"
+            android:ellipsize="end"
+            android:gravity="bottom"
+            android:maxLines="1"
+            android:textColor="@color/ink"
+            android:textSize="12sp"
+            app:layout_constraintBaseline_toBaselineOf="@id/xmasToLabel"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/xmasToLabel"
+            app:lineHeight="20sp"
+            tools:text="하은" />
+
+        <com.jupjup.app.postcard.DottedLinedTextView
+            android:id="@+id/postcardMessage"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginStart="@dimen/space_4"
+            android:layout_marginTop="2dp"
+            android:layout_marginEnd="10dp"
+            android:ellipsize="end"
+            android:gravity="top|start"
+            android:maxLines="5"
+            android:textColor="@color/ink"
+            android:textSize="11sp"
+            app:layout_constraintBottom_toTopOf="@id/xmasFromLabel"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="@id/xmasColumn"
+            app:layout_constraintTop_toBottomOf="@id/xmasToLabel"
+            app:lineHeight="17sp"
+            tools:text="물소리 엄청 커! 다음엔 같이 오자" />
+
+        <TextView
+            android:id="@+id/xmasFromLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="20dp"
+            android:layout_marginStart="@dimen/space_4"
+            android:layout_marginBottom="10dp"
+            android:fontFamily="serif"
+            android:gravity="bottom"
+            android:text="From."
+            android:textColor="@color/postcard_xmas_ink"
+            android:textSize="12sp"
+            android:textStyle="italic"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="@id/xmasColumn" />
+
+        <com.jupjup.app.postcard.DottedLinedTextView
+            android:id="@+id/postcardFrom"
+            android:layout_width="0dp"
+            android:layout_height="20dp"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="10dp"
+            android:ellipsize="end"
+            android:gravity="bottom"
+            android:maxLines="1"
+            android:textColor="@color/ink"
+            android:textSize="12sp"
+            app:layout_constraintBaseline_toBaselineOf="@id/xmasFromLabel"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/xmasFromLabel"
+            app:lineHeight="20sp"
+            tools:text="나" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.jupjup.app.postcard.PostcardCardLayout>

@@ -1,18 +1,101 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- 색 하나에 뜻 하나. 이유와 쓰는 곳은 DESIGN.md "디자인 기준 (A 스타일) > 4. 색" -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="paper_background">#FFF9F0</color>
-    <color name="ink_primary">#272331</color>
-    <color name="ink_secondary">#625B68</color>
-    <color name="brand_primary">#8963C7</color>
-    <color name="brand_primary_dark">#674B9F</color>
-    <color name="brand_lilac">#EEE8F7</color>
-    <color name="surface_white">#FFFFFFFF</color>
-    <color name="border_soft">#DDD6E5</color>
-    <color name="success_green">#286A50</color>
-    <color name="error_red">#A33A32</color>
-    <color name="new_badge_pink">#C94EC9</color>
-    <color name="chat_background">#F1F2F3</color>
-    <color name="chat_outgoing">#F6E6A5</color>
+
+    <!-- 면 -->
+    <color name="paper">#FFF8F5</color>
+    <color name="paper_dim">#F7F3F0</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_sunken">#F3E7E2</color>
+
+    <!-- 글자 (paper 대비: ink 16:1, ink_secondary 7.9:1, ink_muted 4.9:1). ink_muted보다 연한 글자 금지 -->
+    <color name="ink">#2B1714</color>
+    <color name="ink_secondary">#5C4A46</color>
+    <color name="ink_muted">#7A6A65</color>
+
+    <!-- 경계 -->
+    <color name="line">#EAD9D3</color>
+    <color name="divider">#EFE4DF</color>
+    <color name="line_dashed">#D9C5BE</color>
+
+    <!-- 선택됨·내 것 (on_peach 대비 7.0:1) -->
+    <color name="peach">#FFDAD3</color>
+    <color name="on_peach">#8C1D10</color>
+
+    <!-- 장식 전용: 버튼·글자·상태에 쓰지 않는다 -->
+    <color name="title_shadow">#FFC4B5</color>
+    <color name="stamp_red">#B5442F</color>
+
+    <!-- 상태 -->
+    <color name="success">#286A50</color>
+    <color name="success_container">#E3F1EA</color>
+    <color name="error">#A33A32</color>
+
+    <!-- 그룹 멤버 아바타 4톤 (장식) -->
+    <color name="avatar_mint">#E3F1EA</color>
+    <color name="avatar_sky">#E4EEFA</color>
+    <color name="avatar_butter">#FFF1C2</color>
+    <color name="avatar_sand">#F3E7E2</color>
+
+    <!-- 카카오 로그인 가이드 고정값 -->
+    <color name="kakao_container">#FEE500</color>
+    <color name="kakao_label">#D9000000</color>
+
+    <!--
+        레거시 이름 (2026-12-03). 화면 XML을 A 스타일로 옮기면서 하나씩 위 토큰으로 바꾸고 지운다.
+        뜻이 같은 것은 새 토큰을 가리키고, 아직 뜻이 정리되지 않은 것(brand_*)은 이전 값을 그대로 둔다.
+        → 2026-12-03 화면 이전: 시안 없는 화면(그룹 방·회원가입 등)도 같은 톤이 되도록 brand_*를 뜻에 맞는 토큰에 연결.
+          brand_primary = 주된 행동(잉크), brand_primary_dark = 강조 글자(on_peach),
+          brand_tint = 움푹한 면(surface_sunken), new_badge_pink = 새 소식(잉크)
+    -->
+    <color name="paper_background">@color/paper</color>
+    <color name="ink_primary">@color/ink</color>
+    <color name="surface_white">@color/surface</color>
+    <color name="border_soft">@color/line</color>
+    <color name="chat_background">@color/paper_dim</color>
+    <color name="chat_outgoing">@color/peach</color>
+    <color name="success_green">@color/success</color>
+    <color name="error_red">@color/error</color>
+    <color name="brand_primary">@color/ink</color>
+    <color name="brand_primary_dark">@color/on_peach</color>
+    <color name="brand_tint">@color/surface_sunken</color>
+    <color name="disabled_fill">@color/surface_sunken</color>
+    <color name="new_badge_pink">@color/ink</color>
+
+    <!-- 엽서 공통 -->
+    <color name="postcard_text_shadow">#AA000000</color>
+
+    <!-- 엽서 카드 종이 (클래식·항공우편 안쪽) -->
+    <color name="postcard_card_paper">#FFFDFB</color>
+
+    <!-- 엽서: 스크랩. 시안 PostcardsA -->
+    <color name="postcard_scrap_paper">@color/surface_sunken</color>
+    <color name="postcard_scrap_photo_frame">@color/surface</color>
+    <color name="postcard_scrap_memo">#FFFDE8</color>
+    <color name="postcard_scrap_tape_peach">#BFFFC4B5</color>
+    <color name="postcard_scrap_tape_green">#D9DCEBD2</color>
+
+    <!-- 엽서: 항공우편. 빨강은 stamp_red -->
+    <color name="postcard_airmail_navy">#2F4A7A</color>
+
+    <!-- 엽서: 크리스마스. 레퍼런스(velog postcard-design) 사선 테두리 + 리본 -->
+    <color name="postcard_xmas_outer">#F4ECDC</color>
+    <color name="postcard_xmas_paper">#FBF6EC</color>
+    <color name="postcard_xmas_red">#B8322A</color>
+    <color name="postcard_xmas_red_dark">#8E241E</color>
+    <color name="postcard_xmas_olive">#9A9150</color>
+    <color name="postcard_xmas_green">#5E7A4A</color>
+    <color name="postcard_xmas_ink">#6B5A48</color>
+
+    <!-- 엽서: 필드 노트. 시안 PostcardsB -->
+    <color name="postcard_field_paper">#ECEADF</color>
+    <color name="postcard_field_ink">#26301F</color>
+    <color name="postcard_field_label">#4D6040</color>
+    <color name="postcard_field_grid">#1A26301F</color>
+    <color name="postcard_field_contour">#594D6040</color>
+    <color name="postcard_field_route">#C4552F</color>
+    <color name="postcard_field_tag">#BFFFFFFF</color>
+
 </resources>

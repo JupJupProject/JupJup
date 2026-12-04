@@ -7,6 +7,10 @@
         android:id="@+id/acquiredList"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingHorizontal="14dp"
+        android:paddingTop="@dimen/space_3"
+        android:paddingBottom="@dimen/space_6"
         android:visibility="gone" />
 
     <TextView
@@ -15,7 +19,9 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:gravity="center"
+        android:paddingHorizontal="@dimen/screen_margin"
         android:text="엽서를 불러오는 중이에요."
-        android:textSize="16sp" />
+        android:textAppearance="@style/TextAppearance.JupJup.Body"
+        android:textColor="@color/ink_secondary" />
 
 </FrameLayout>

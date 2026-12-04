@@ -38,7 +38,9 @@ class GroupChatActivity : AppCompatActivity() {
         setContentView(binding.root)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            // 키보드가 올라오면 입력줄이 키보드 위로 올라오도록 IME 높이도 반영
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            view.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
             insets
         }
 
@@ -187,9 +189,9 @@ class GroupChatActivity : AppCompatActivity() {
     private fun addDateDivider(day: String) {
         val divider = TextView(this).apply {
             text = day
+            setTextAppearance(R.style.TextAppearance_JupJup_Caption)
             setTextColor(getColor(R.color.ink_secondary))
-            textSize = 12f
-            setPadding(dp(12), dp(6), dp(12), dp(6))
+            setPadding(dp(12), dp(4), dp(12), dp(4))
             setBackgroundResource(R.drawable.bg_chat_day_label)
         }
         val params = LinearLayout.LayoutParams(
@@ -197,7 +199,7 @@ class GroupChatActivity : AppCompatActivity() {
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply {
             gravity = Gravity.CENTER_HORIZONTAL
-            bottomMargin = dp(20)
+            bottomMargin = dp(12)
         }
         binding.groupChatMessageList.addView(divider, params)
     }
@@ -212,7 +214,7 @@ class GroupChatActivity : AppCompatActivity() {
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply {
-            bottomMargin = dp(14)
+            bottomMargin = dp(12)
         }
 
         val nickname = memberNicknames[senderUid] ?: "알 수 없는 사용자"
@@ -220,11 +222,12 @@ class GroupChatActivity : AppCompatActivity() {
             val avatar = TextView(this).apply {
                 this.text = nickname.firstOrNull()?.toString() ?: "?"
                 gravity = Gravity.CENTER
-                setTextColor(getColor(R.color.brand_primary_dark))
-                textSize = 14f
-                setBackgroundResource(R.drawable.bg_group_avatar)
+                setTextAppearance(R.style.TextAppearance_JupJup_Label)
+                setBackgroundResource(R.drawable.bg_avatar)
+                backgroundTintList = getColorStateList(avatarTone(senderUid))
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
-            row.addView(avatar, LinearLayout.LayoutParams(dp(34), dp(34)).apply {
+            row.addView(avatar, LinearLayout.LayoutParams(dp(36), dp(36)).apply {
                 setMarginEnd(dp(8))
             })
         }
@@ -236,37 +239,58 @@ class GroupChatActivity : AppCompatActivity() {
         if (!isMine) {
             val sender = TextView(this).apply {
                 this.text = nickname
-                setTextColor(getColor(R.color.ink_secondary))
-                textSize = 11f
-                setPadding(dp(2), 0, 0, dp(4))
+                setTextAppearance(R.style.TextAppearance_JupJup_BodySmall)
+                setPadding(0, 0, 0, dp(4))
             }
             content.addView(sender)
         }
 
+        // 말풍선 옆에 보낸 시각(내 것은 왼쪽, 받은 것은 오른쪽)
+        val line = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.BOTTOM
+        }
         val bubble = TextView(this).apply {
             this.text = text
-            maxWidth = dp(272)
-            setTextColor(getColor(R.color.ink_primary))
-            textSize = 14f
-            setPadding(dp(13), dp(10), dp(13), dp(10))
+            maxWidth = dp(if (isMine) 240 else 250)
+            setTextAppearance(R.style.TextAppearance_JupJup_Body)
+            setPadding(
+                resources.getDimensionPixelSize(R.dimen.bubble_padding_horizontal),
+                resources.getDimensionPixelSize(R.dimen.bubble_padding_vertical),
+                resources.getDimensionPixelSize(R.dimen.bubble_padding_horizontal),
+                resources.getDimensionPixelSize(R.dimen.bubble_padding_vertical)
+            )
             setBackgroundResource(
                 if (isMine) R.drawable.bg_chat_bubble_outgoing else R.drawable.bg_chat_bubble
             )
         }
-        content.addView(bubble)
-
         val time = TextView(this).apply {
             this.text = sentAt?.let {
                 SimpleDateFormat(TIME_FORMAT, Locale.KOREA).format(it)
             } ?: "전송 중"
-            setTextColor(getColor(R.color.ink_secondary))
-            textSize = 10f
-            gravity = if (isMine) Gravity.END else Gravity.START
-            setPadding(0, dp(3), 0, 0)
+            setTextAppearance(R.style.TextAppearance_JupJup_Caption)
+            maxLines = 1
         }
-        content.addView(time)
+        val timeParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        if (isMine) {
+            line.addView(time, timeParams.apply { marginEnd = dp(6) })
+            line.addView(bubble)
+        } else {
+            line.addView(bubble)
+            line.addView(time, timeParams.apply { marginStart = dp(6) })
+        }
+        content.addView(line)
         row.addView(content)
         binding.groupChatMessageList.addView(row, rowParams)
+    }
+
+    /** 보낸 사람마다 같은 아바타 톤. 복숭아는 '내 것'이라 쓰지 않는다. */
+    private fun avatarTone(uid: String): Int {
+        val tones = intArrayOf(R.color.avatar_mint, R.color.avatar_sky, R.color.avatar_butter, R.color.avatar_sand)
+        return tones[Math.floorMod(uid.hashCode(), tones.size)]
     }
 
     private fun scrollToLatestMessage() {

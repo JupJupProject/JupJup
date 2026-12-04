@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 간격: 4dp 단위에서 아래 값만. DESIGN.md "2. 간격" -->
+    <dimen name="space_1">4dp</dimen>
+    <dimen name="space_2">8dp</dimen>
+    <dimen name="space_3">12dp</dimen>
+    <dimen name="space_4">16dp</dimen>
+    <dimen name="space_5">20dp</dimen>
+    <dimen name="space_6">24dp</dimen>
+    <dimen name="space_8">32dp</dimen>
+    <dimen name="space_12">48dp</dimen>
+    <dimen name="screen_margin">@dimen/space_5</dimen>
+
+    <!-- 말풍선 안쪽 (예외: 8/12로 하면 한 줄 말풍선이 납작하거나 커진다) -->
+    <dimen name="bubble_padding_vertical">10dp</dimen>
+    <dimen name="bubble_padding_horizontal">14dp</dimen>
+
+    <!-- 모서리. DESIGN.md "3. 모서리" -->
+    <dimen name="radius_large">24dp</dimen>
+    <dimen name="radius_medium">16dp</dimen>
+    <dimen name="radius_marker">12dp</dimen>
+    <dimen name="radius_small">8dp</dimen>
+    <dimen name="radius_xsmall">4dp</dimen>
+    <dimen name="radius_kakao">12dp</dimen>
+
+    <!-- 누르는 영역·높이. DESIGN.md "5. 버튼과 누르는 영역" -->
+    <dimen name="touch_target">48dp</dimen>
+    <dimen name="button_height_large">56dp</dimen>
+    <dimen name="button_height">48dp</dimen>
+    <!-- 12/04: 80 → 88dp. 활성 칸이 아이콘+글자를 함께 감싸서(88×56) 위아래 여백이 필요 -->
+    <dimen name="bottom_nav_height">88dp</dimen>
+    <dimen name="bottom_nav_indicator_width">88dp</dimen>
+    <dimen name="bottom_nav_indicator_height">56dp</dimen>
+
+    <!-- 엽서 카드 (촉각). DESIGN.md "6. 엽서 카드" -->
+    <dimen name="postcard_frame">@dimen/space_2</dimen>
+    <dimen name="postcard_elevation">3dp</dimen>
+    <dimen name="card_elevation">1dp</dimen>
+    <dimen name="dashed_stroke">2dp</dimen>
+    <!-- 약관 화면 운영 정보 상자: 운영자/문의/시행일 이름 칸 -->
+    <dimen name="legal_meta_label_width">56dp</dimen>
+</resources>

@@ -6,8 +6,10 @@ import android.util.Patterns
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.view.View
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.gms.tasks.Task
 import com.google.firebase.auth.AuthResult
@@ -15,6 +17,9 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.firestore.FirebaseFirestore
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class LoginActivity : AppCompatActivity() {
     private lateinit var auth: FirebaseAuth
@@ -22,11 +27,25 @@ class LoginActivity : AppCompatActivity() {
     private val authPreferences by lazy {
         getSharedPreferences(AUTH_PREFERENCES, MODE_PRIVATE)
     }
+    private lateinit var startPanel: View
+    private lateinit var emailPanel: View
+
+    // 이메일 로그인 화면에서 뒤로 가기 → 시작 화면
+    private val backToStart = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = showStartPanel()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         auth = FirebaseAuth.getInstance()
         setContentView(R.layout.activity_login)
+        // 시스템 바·키보드 높이만큼 여백(targetSdk 35+는 화면이 바 아래까지 그려진다)
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.loginRoot)) { v, insets ->
+            val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            val ime = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime())
+            v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+            insets
+        }
 
         val emailInput = findViewById<EditText>(R.id.loginEmailEditText)
         val passwordInput = findViewById<EditText>(R.id.loginPasswordEditText)
@@ -34,6 +53,19 @@ class LoginActivity : AppCompatActivity() {
         val kakaoLoginButton = findViewById<Button>(R.id.loginKakaoButton)
         val autoLoginCheckBox = findViewById<CheckBox>(R.id.autoLoginCheckBox)
         autoLoginCheckBox.isChecked = authPreferences.getBoolean(AUTO_LOGIN_KEY, false)
+
+        startPanel = findViewById(R.id.loginStartPanel)
+        emailPanel = findViewById(R.id.loginEmailPanel)
+        onBackPressedDispatcher.addCallback(this, backToStart)
+        if (savedInstanceState?.getBoolean(STATE_EMAIL_PANEL) == true) showEmailPanel()
+        findViewById<TextView>(R.id.startPostmarkDate).text =
+            SimpleDateFormat("yyyy.MM.dd", Locale.KOREA).format(Date())
+        findViewById<View>(R.id.startEmailLoginButton).setOnClickListener { showEmailPanel() }
+        findViewById<View>(R.id.loginBackButton).setOnClickListener { showStartPanel() }
+        findViewById<View>(R.id.goToSignupFromStart).setOnClickListener { openSignup() }
+        findViewById<View>(R.id.forgotPasswordTextView).setOnClickListener {
+            sendPasswordReset(emailInput)
+        }
 
         val pendingKakaoResult = auth.pendingAuthResult
         if (pendingKakaoResult != null) {
@@ -130,10 +162,41 @@ class LoginActivity : AppCompatActivity() {
             completeKakaoSignIn(task, autoLoginCheckBox.isChecked, kakaoLoginButton)
         }
 
-        findViewById<TextView>(R.id.goToSignupTextView).setOnClickListener {
-            startActivity(Intent(this, SignupActivity::class.java))
-            finish()
+        findViewById<View>(R.id.goToSignupTextView).setOnClickListener { openSignup() }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_EMAIL_PANEL, emailPanel.visibility == View.VISIBLE)
+    }
+
+    private fun showEmailPanel() {
+        startPanel.visibility = View.GONE
+        emailPanel.visibility = View.VISIBLE
+        backToStart.isEnabled = true
+    }
+
+    private fun showStartPanel() {
+        emailPanel.visibility = View.GONE
+        startPanel.visibility = View.VISIBLE
+        backToStart.isEnabled = false
+    }
+
+    private fun openSignup() {
+        startActivity(Intent(this, SignupActivity::class.java))
+        finish()
+    }
+
+    private fun sendPasswordReset(emailInput: EditText) {
+        val email = emailInput.text.toString().trim()
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            emailInput.error = "비밀번호를 바꿀 이메일을 먼저 입력해 주세요."
+            emailInput.requestFocus()
+            return
         }
+        auth.sendPasswordResetEmail(email)
+            .addOnSuccessListener { showMessage("비밀번호 재설정 메일을 보냈습니다. 메일함을 확인해 주세요.") }
+            .addOnFailureListener { showMessage("메일을 보내지 못했습니다. 이메일 주소를 확인해 주세요.") }
     }
 
     private fun completeKakaoSignIn(
@@ -214,5 +277,6 @@ class LoginActivity : AppCompatActivity() {
         const val AUTH_PREFERENCES = "auth_preferences"
         const val AUTO_LOGIN_KEY = "auto_login"
         private const val USERS_COLLECTION = "users"
+        private const val STATE_EMAIL_PANEL = "email_panel"
     }
 }

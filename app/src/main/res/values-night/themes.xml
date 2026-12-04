@@ -1,7 +1,6 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.JupJup" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
-    </style>
+<resources>
+    <!--
+        다크 모드는 나중에 지원한다(DESIGN.md Open questions).
+        지금은 values/themes.xml의 라이트 테마를 그대로 쓴다. 다크를 만들 때 여기에 Base.Theme.JupJup을 다시 정의한다.
+    -->
 </resources>

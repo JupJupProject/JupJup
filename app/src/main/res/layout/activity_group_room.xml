@@ -3,7 +3,7 @@
     android:id="@+id/groupRoomRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFF9F0"
+    android:background="@color/paper"
     android:orientation="vertical">
 
     <LinearLayout
@@ -30,7 +30,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="그룹 방"
-            android:textColor="@color/ink_primary"
+            android:textColor="@color/ink"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -73,7 +73,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:background="#FFFFFFFF"
+                android:background="@color/surface"
                 android:elevation="2dp"
                 android:orientation="vertical"
                 android:padding="12dp">
@@ -83,7 +83,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="그룹 이름"
-                    android:textColor="@color/ink_primary"
+                    android:textColor="@color/ink"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
@@ -100,13 +100,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="8dp"
-                    android:background="@color/brand_lilac" />
+                    android:background="@color/brand_tint" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="초대 코드"
-                    android:textColor="#766F7D"
+                    android:textColor="@color/ink_muted"
                     android:textSize="12sp" />
 
                 <LinearLayout
@@ -123,7 +123,7 @@
                         android:layout_weight="1"
                         android:letterSpacing="0.08"
                         android:text="ABCD2345EFGH"
-                        android:textColor="@color/ink_primary"
+                        android:textColor="@color/ink"
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
@@ -149,7 +149,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="그룹 멤버"
-                    android:textColor="@color/ink_primary"
+                    android:textColor="@color/ink"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -187,7 +187,7 @@
                             android:id="@+id/groupRoomMemberAvatarPreview"
                             android:layout_width="36dp"
                             android:layout_height="36dp"
-                            android:background="@color/brand_lilac"
+                            android:background="@color/brand_tint"
                             android:gravity="center"
                             android:text="나"
                             android:textColor="@color/brand_primary_dark"
@@ -203,7 +203,7 @@
                             android:gravity="center"
                             android:maxLines="1"
                             android:text="내 닉네임"
-                            android:textColor="#403B46"
+                            android:textColor="@color/ink"
                             android:textSize="11sp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -214,7 +214,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:text="함께 받은 엽서"
-                android:textColor="@color/ink_primary"
+                android:textColor="@color/ink"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -230,7 +230,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="260dp"
-                android:background="#FFFFFFFF"
+                android:background="@color/surface"
                 android:elevation="1dp"
                 android:gravity="center"
                 android:orientation="vertical"
@@ -239,7 +239,7 @@
                 <TextView
                     android:layout_width="56dp"
                     android:layout_height="56dp"
-                    android:background="@color/brand_lilac"
+                    android:background="@color/brand_tint"
                     android:gravity="center"
                     android:text="✉"
                     android:textColor="@color/brand_primary"
@@ -251,7 +251,7 @@
                     android:layout_marginTop="14dp"
                     android:gravity="center"
                     android:text="아직 공유된 엽서가 없어요"
-                    android:textColor="@color/ink_primary"
+                    android:textColor="@color/ink"
                     android:textSize="17sp"
                     android:textStyle="bold" />
 
@@ -271,44 +271,15 @@
                     android:layout_marginTop="18dp"
                     android:backgroundTint="@color/brand_primary"
                     android:text="엽서 보내기"
-                    android:textColor="#FFFFFFFF" />
+                    android:textColor="@color/white" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
 
-    <LinearLayout
-        android:id="@+id/groupRoomBottomNav"
+    <!-- 공용 하단 내비 (지도·앨범·그룹). 그룹 탭이 선택된 상태 -->
+    <include
+        android:id="@+id/bottomNav"
+        layout="@layout/view_bottom_nav"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="#FFFFFFFF"
-        android:orientation="horizontal">
-
-        <Button
-            android:id="@+id/roomNavMapButton"
-            style="?attr/borderlessButtonStyle"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="지도"
-            android:textColor="#737373" />
-
-        <Button
-            android:id="@+id/roomNavAlbumButton"
-            style="?attr/borderlessButtonStyle"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="앨범"
-            android:textColor="#737373" />
-
-        <Button
-            android:id="@+id/roomNavGroupButton"
-            style="?attr/borderlessButtonStyle"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="그룹"
-            android:textColor="@color/brand_primary"
-            android:textStyle="bold" />
-    </LinearLayout>
+        android:layout_height="@dimen/bottom_nav_height" />
 </LinearLayout>

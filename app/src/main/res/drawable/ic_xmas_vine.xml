@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 크리스마스 엽서 가운데 넝쿨 구분선. 레퍼런스(velog postcard-design 2번) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="200dp"
+    android:viewportWidth="20"
+    android:viewportHeight="200">
+    <path android:strokeColor="@color/postcard_xmas_green" android:strokeWidth="1.2"
+        android:pathData="M10,0 C11.5,40 8.5,80 10,120 C11,160 9,180 10,200" />
+    <path android:fillColor="@color/postcard_xmas_green"
+        android:pathData="M10,12 q-8,-1 -9,-8 q7,0 9,8 Z M10,28 q8,-1 9,-8 q-7,0 -9,8 Z M10,44 q-8,-1 -9,-8 q7,0 9,8 Z M10,60 q8,-1 9,-8 q-7,0 -9,8 Z M10,76 q-8,-1 -9,-8 q7,0 9,8 Z M10,92 q8,-1 9,-8 q-7,0 -9,8 Z M10,108 q-8,-1 -9,-8 q7,0 9,8 Z M10,124 q8,-1 9,-8 q-7,0 -9,8 Z M10,140 q-8,-1 -9,-8 q7,0 9,8 Z M10,156 q8,-1 9,-8 q-7,0 -9,8 Z M10,172 q-8,-1 -9,-8 q7,0 9,8 Z M10,188 q8,-1 9,-8 q-7,0 -9,8 Z" />
+    <path android:fillColor="@color/postcard_xmas_red"
+        android:pathData="M5.2,44 a1.8,1.8 0 1 0 3.6,0 a1.8,1.8 0 1 0 -3.6,0 Z M11.2,47 a1.8,1.8 0 1 0 3.6,0 a1.8,1.8 0 1 0 -3.6,0 Z M6.2,108 a1.8,1.8 0 1 0 3.6,0 a1.8,1.8 0 1 0 -3.6,0 Z M10.2,111 a1.8,1.8 0 1 0 3.6,0 a1.8,1.8 0 1 0 -3.6,0 Z M5.2,170 a1.8,1.8 0 1 0 3.6,0 a1.8,1.8 0 1 0 -3.6,0 Z M11.2,173 a1.8,1.8 0 1 0 3.6,0 a1.8,1.8 0 1 0 -3.6,0 Z" />
+</vector>

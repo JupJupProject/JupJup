@@ -1,88 +1,166 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 엽서 보기 (장소 상세). 시안: 캔버스 PostcardDetailA. 엽서는 PostcardRenderer가 기본 디자인으로 그린다 -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".PlaceDetailActivity"
+    android:background="@color/paper"
     android:fillViewport="true"
-    android:background="#FFFFFF">
+    tools:context=".PlaceDetailActivity">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
-        <FrameLayout
+        android:orientation="vertical">
+
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="56dp">
+            android:layout_height="64dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/space_2">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/backButton"
+                style="@style/Widget.JupJup.Button.Icon"
+                android:layout_width="@dimen/touch_target"
+                android:layout_height="@dimen/touch_target"
+                android:contentDescription="이전 화면으로"
+                app:icon="@drawable/ic_arrow_back" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_1"
+                android:accessibilityHeading="true"
+                android:text="엽서 보기"
+                android:textAppearance="@style/TextAppearance.JupJup.Title2" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_2"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/space_4">
+
+            <TextView
+                android:id="@+id/detailCategory"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.JupJup.Label"
+                android:textColor="@color/ink_secondary"
+                tools:text="관광 명소" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:importantForAccessibility="no"
+                android:text=" · "
+                android:textAppearance="@style/TextAppearance.JupJup.Label"
+                android:textColor="@color/ink_secondary" />
+
+            <TextView
+                android:id="@+id/detailDistance"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:textAppearance="@style/TextAppearance.JupJup.Label"
+                android:textColor="@color/ink_secondary"
+                tools:text="64m" />
+        </LinearLayout>
+
         <TextView
             android:id="@+id/detailPlaceName"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_marginStart="48dp"
-            android:layout_marginEnd="48dp"
-            android:gravity="center"
-            android:textColor="#222222"
-            android:textStyle="bold"
-            android:textSize="20sp"/>
-        <TextView
-            android:id="@+id/backButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_gravity="start|center_vertical"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="이전 화면으로"
-            android:gravity="center"
-            android:text="&lt;"
-            android:textColor="#222222"
-            android:textSize="24sp"/>
-        </FrameLayout>
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_1"
+            android:paddingHorizontal="@dimen/space_4"
+            android:textAppearance="@style/TextAppearance.JupJup.Display"
+            tools:text="홍제폭포" />
 
-        <ImageView
-            android:id="@+id/postcardImageLabel"
+        <!--
+            엽서: 뒤에 같은 크기의 복숭아색 카드를 3° 틀어 겹친다(엽서 두 장을 포갠 모양).
+            뒤 카드는 엽서 칸(detailPostcardContainer)의 네 변에 묶고, 엽서 카드의 바깥 여백(space_1)만큼 들여서 크기를 맞춘다.
+            (FrameLayout + match_parent로 두면 스크롤 안에서 높이가 화면 끝까지 늘어났다)
+        -->
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="180dp"
-            android:scaleType="centerCrop"
-            android:contentDescription="@string/postcard_image_description"
-            android:src="@drawable/postcard_placeholder" />
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/space_6"
+            android:layout_marginVertical="@dimen/space_6">
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_margin="@dimen/space_1"
+                android:background="@drawable/bg_postcard_back"
+                android:importantForAccessibility="no"
+                android:rotation="3"
+                android:translationX="6dp"
+                android:translationY="6dp"
+                app:layout_constraintBottom_toBottomOf="@id/detailPostcardContainer"
+                app:layout_constraintEnd_toEndOf="@id/detailPostcardContainer"
+                app:layout_constraintStart_toStartOf="@id/detailPostcardContainer"
+                app:layout_constraintTop_toTopOf="@id/detailPostcardContainer" />
+
+            <FrameLayout
+                android:id="@+id/detailPostcardContainer"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:rotation="-1.5"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:id="@+id/detailCategory"
-            android:textColor="#444444"
-            android:textSize="15sp"/>
-        <TextView
-            android:id="@+id/detailDistance"
+            android:layout_marginHorizontal="@dimen/space_4"
+            android:background="@drawable/bg_box_sunken"
+            android:paddingHorizontal="@dimen/space_4"
+            android:paddingVertical="14dp"
+            android:text="@string/place_detail_postcard_hint"
+            android:textAppearance="@style/TextAppearance.JupJup.BodySmall"
+            android:textColor="@color/ink_secondary" />
+
+        <View
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="#444444"
-            android:textSize="20sp"
-            android:textStyle="bold"/>
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:minHeight="@dimen/space_6" />
+
         <TextView
             android:id="@+id/collectGuide"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:textColor="#444444"
-            android:textSize="14sp"/>
-        <Button
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/space_4"
+            android:textAppearance="@style/TextAppearance.JupJup.Label"
+            android:textColor="@color/ink_secondary"
+            tools:text="엽서를 주울 수 있어요." />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/collectButton"
+            style="@style/Widget.JupJup.Button.Primary"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="8dp"
-            android:text="엽서 줍기"
-            android:textColor="#FFFFFF"/>
+            android:layout_height="@dimen/button_height_large"
+            android:layout_marginHorizontal="@dimen/space_4"
+            android:layout_marginTop="@dimen/space_3"
+            android:text="엽서 줍기" />
+
         <TextView
             android:id="@+id/collctLimitText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/space_3"
+            android:layout_marginBottom="@dimen/space_6"
             android:gravity="center"
+            android:paddingHorizontal="@dimen/space_4"
             android:text="같은 장소의 엽서는 하루에 한 번 주울 수 있어요."
-            android:textColor="#666666"
-            android:textSize="13sp"/>
+            android:textAppearance="@style/TextAppearance.JupJup.Caption" />
     </LinearLayout>
 </ScrollView>

@@ -26,7 +26,9 @@ import java.util.Calendar
 import java.util.Date
 import java.util.TimeZone
 import com.google.firebase.firestore.Source
-import com.jupjup.app.postcard.PostcardImages
+import com.jupjup.app.postcard.PostcardContent
+import com.jupjup.app.postcard.PostcardDesign
+import com.jupjup.app.postcard.PostcardRenderer
 class PlaceDetailActivity : AppCompatActivity() {
     private lateinit var binding: ActivityPlaceDetailBinding
     private var collecting = false
@@ -54,9 +56,13 @@ class PlaceDetailActivity : AppCompatActivity() {
         binding.backButton.setOnClickListener { finish() }
         binding.detailPlaceName.text = placeName
         val placeId = intent.getStringExtra("placeId").orEmpty()
-        binding.postcardImageLabel.setImageResource(PostcardImages.forPlace(placeId) ?: R.drawable.postcard_placeholder)
-        binding.postcardImageLabel.contentDescription = "$placeName 엽서 사진"
-        binding.detailCategory.text = "카테고리 · $category"
+        // 기본 디자인(클래식) 엽서. 메시지 칸은 비워 두고 소인에는 오늘 날짜
+        PostcardRenderer.show(
+            binding.detailPostcardContainer,
+            PostcardDesign.DEFAULT,
+            PostcardContent(placeId = placeId, placeName = placeName, message = ""),
+        )
+        binding.detailCategory.text = category
         binding.collectButton.setOnClickListener { collectPostCard() }
     }
     private fun updateDistanceUi(meters: Double?){//거리, 획득 진행 여부, 당일 획득 여부에 따라 버튼과 안내 문구 갱신
@@ -65,9 +71,9 @@ class PlaceDetailActivity : AppCompatActivity() {
         val buttonEnabled = collectionStatusLoaded && isNearby && !collecting && !collectedToday
 
         binding.detailDistance.text = if(meters == null){
-            "현재 거리 확인 중"
+            "거리 확인 중"
         }else{
-            "현재 거리 ${Math.round(meters)}m"
+            "${Math.round(meters)}m"
         }
 
         binding.collectGuide.text = when{
@@ -85,10 +91,10 @@ class PlaceDetailActivity : AppCompatActivity() {
         }
         binding.collectButton.isEnabled = buttonEnabled
 
-        val buttonColor = if(buttonEnabled) "#9675D5" else "#DDDDDD"
-        val textColor = if(buttonEnabled) "#FFFFFF" else "#666666"
-        binding.collectButton.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor(buttonColor))
-        binding.collectButton.setTextColor(android.graphics.Color.parseColor(textColor))
+        val buttonColor = ContextCompat.getColor(this, if(buttonEnabled) R.color.brand_primary else R.color.disabled_fill)
+        val textColor = ContextCompat.getColor(this, if(buttonEnabled) R.color.white else R.color.ink_secondary)
+        binding.collectButton.backgroundTintList = android.content.res.ColorStateList.valueOf(buttonColor)
+        binding.collectButton.setTextColor(textColor)
         binding.collctLimitText.text = if(collectedToday){
             "오늘은 이 장소의 엽서를 획득했어요.\n내일 다시 방문해 주세요."
         }else{

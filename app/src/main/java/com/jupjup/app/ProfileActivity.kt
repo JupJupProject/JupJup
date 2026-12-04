@@ -7,7 +7,7 @@ import android.view.View
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.Switch
+import android.widget.CompoundButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -31,7 +31,7 @@ class ProfileActivity : AppCompatActivity() {
     private var profileLoaded = false
     private var storedLocationConsent = false
     private var savedNicknameClaimKey: String? = null
-    private lateinit var locationConsentSwitch: Switch
+    private lateinit var locationConsentSwitch: CompoundButton
     private lateinit var deleteAccountButton: android.widget.Button
     private lateinit var authMethodsStatus: TextView
     private lateinit var kakaoLinkButton: android.widget.Button
@@ -41,6 +41,12 @@ class ProfileActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_profile)
+        // targetSdk 35+는 화면이 시스템 바 아래까지 그려진다 → 바 높이만큼 여백
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.profileRoot)) { v, insets ->
+            val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
 
         val user = auth.currentUser
         if (user == null) {
@@ -56,6 +62,9 @@ class ProfileActivity : AppCompatActivity() {
         emailLinkButton = findViewById(R.id.profileEmailLinkButton)
 
         findViewById<android.widget.Button>(R.id.profileBackButton).setOnClickListener { finish() }
+        findViewById<android.widget.Button>(R.id.creditsButton).setOnClickListener {
+            startActivity(Intent(this, CreditsActivity::class.java))
+        }
         findViewById<android.widget.Button>(R.id.privacyPolicyButton).setOnClickListener {
             openLegalDocument(LegalDocumentActivity.TYPE_PRIVACY)
         }
@@ -229,6 +238,8 @@ class ProfileActivity : AppCompatActivity() {
             .addOnSuccessListener { profile ->
                 val nickname = profile.getString("nickname")
                 nicknameView.text = nickname ?: "닉네임 정보 없음"
+                findViewById<TextView>(R.id.profileAvatarTextView).text =
+                    nickname?.trim()?.firstOrNull()?.toString() ?: "줍"
                 savedNicknameClaimKey = profile.getString("nicknameClaimKey")
                     ?: nickname?.trim()?.lowercase()
                 emailView.text = profile.getString("email") ?: user.email ?: "이메일 정보 없음"

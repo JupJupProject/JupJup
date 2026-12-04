@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 모양 토큰. DESIGN.md "3. 모서리". 스쿼클은 MaterialShapeDrawable이 그리지 못해 쓰지 않는다 -->
+    <style name="ShapeAppearance.JupJup.Pill" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="ShapeAppearance.JupJup.Large" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/radius_large</item>
+    </style>
+
+    <style name="ShapeAppearance.JupJup.Medium" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/radius_medium</item>
+    </style>
+
+    <style name="ShapeAppearance.JupJup.Small" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/radius_small</item>
+    </style>
+
+    <style name="ShapeAppearance.JupJup.XSmall" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/radius_xsmall</item>
+    </style>
+
+    <!-- 지도 마커 썸네일 -->
+    <style name="ShapeAppearance.JupJup.Marker" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/radius_marker</item>
+    </style>
+
+    <style name="ShapeAppearance.JupJup.Kakao" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/radius_kakao</item>
+    </style>
+</resources>

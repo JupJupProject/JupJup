@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 하단 내비 활성 칸: 아이콘+글자를 함께 감싸는 88×56 복숭아 둥근 사각형(모서리 20dp) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/peach" />
+    <corners android:radius="20dp" />
+</shape>

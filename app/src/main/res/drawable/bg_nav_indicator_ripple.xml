@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 하단 내비 누름 효과: 탭 전체 대신 88×56 활성 칸 안에서만 퍼진다 (M3 내비게이션 바와 같은 방식) -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#1F2B1714">
+    <item android:id="@android:id/mask">
+        <shape>
+            <solid android:color="@color/ink" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+</ripple>
