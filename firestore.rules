@@ -339,7 +339,7 @@ service cloud.firestore {
                  'senderUid', 'senderNickname', 'receiverUids', 'receiverNicknames',
                  'groupId', 'groupName', 'placeId', 'placeName', 'message', 'targetType', 'sentAt'
                ])
-            && data.get('designId', 'ticket') in ['ticket', 'scrap', 'poster']
+            && data.get('designId', 'classic') in ['classic', 'scrap', 'airmail', 'fieldmap', 'christmas']
             && data.senderUid == request.auth.uid
             && data.senderNickname
                == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.nickname

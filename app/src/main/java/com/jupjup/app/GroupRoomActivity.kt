@@ -82,6 +82,10 @@ class GroupRoomActivity : AppCompatActivity() {
         loadGroup()
     }
 
+    override fun onStart() {
+        super.onStart()
+        com.jupjup.app.postcard.IncomingPostcardNotifier.start(this)
+    }
     private fun loadGroup() {
         val user = auth.currentUser ?: return
         db.collection(GROUPS_COLLECTION).document(inviteCode).get()
