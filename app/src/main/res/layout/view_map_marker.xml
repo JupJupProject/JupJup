@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     지도 마커: 엽서 썸네일 + 아래 꼭지. MainActivity에서 비트맵으로 만들어 쓴다.
-    주운 적 있는 곳 = 컬러, 아직 = 흑백 60% (12/06 초록 체크 뺌, 보유 수량 대신 주운 기록 기준), 선택 = 72dp + 잉크 테두리
+    오늘 주울 수 있는 곳 = 컬러, 오늘 이미 주운 곳 = 흑백 60% (12/06 초록 체크 뺌), 선택 = 72dp + 잉크 테두리
     그룹 장소 = 그룹 색 3dp 테두리 + 그룹 색 꼭지 (선택하면 4dp, 그룹 색 유지). 색은 GroupColors
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"

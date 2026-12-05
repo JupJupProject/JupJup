@@ -244,8 +244,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun markerIcon(placeId: String): OverlayImage {
         val selected = placeId == selectedPlaceId
-        // 사진 색 = 한 번이라도 주운 곳, 흑백 = 아직 안 주운 곳 (12/06 체크 표시는 뺐다)
-        val collected = placeId in lastCollectedByPlace
+        // 12/06: 컬러 = 오늘 주울 수 있는 곳, 흑백 = 오늘 이미 주운 곳(내일 다시 컬러).
+        // 지도는 "어디 가서 주울까"를 찾는 화면이라 지금 주울 수 있는 곳이 눈에 띄게 한다. 초록 체크는 뺐다
+        val collectedToday = lastCollectedByPlace[placeId]?.let { koreanDay(it) == koreanDay(Date()) } == true
         val density = resources.displayMetrics.density
         val view = LayoutInflater.from(this).inflate(R.layout.view_map_marker, null, false)
         val frame = view.findViewById<View>(R.id.markerFrame)
@@ -253,7 +254,7 @@ class MainActivity : AppCompatActivity() {
 
         val photo = RoundedBitmapDrawableFactory.create(resources, markerPhoto(placeId)).apply {
             cornerRadius = 8 * density
-            if (!collected && !selected) {
+            if (collectedToday && !selected) {
                 colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) })
                 alpha = 153 // 60%
             }
