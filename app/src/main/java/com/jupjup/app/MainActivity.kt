@@ -3,6 +3,7 @@ package com.jupjup.app
 import android.content.Intent
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -21,8 +22,6 @@ import com.naver.maps.map.MapFragment
 import com.naver.maps.map.NaverMap
 import com.naver.maps.map.util.FusedLocationSource
 import com.jupjup.app.databinding.ActivityMainBinding
-import com.jupjup.app.postcard.OwnedPostcard
-import com.jupjup.app.postcard.OwnedPostcardRepository
 import java.util.Calendar
 import java.util.Date
 import java.util.TimeZone
@@ -40,8 +39,8 @@ class MainActivity : AppCompatActivity() {
 
     // 마커 모양: 모은 곳(컬러+체크) / 아직(흑백) / 선택(크게+잉크 테두리)
     private val markers = mutableMapOf<String, Marker>()
-    private var collectedPlaceIds: Set<String> = emptySet()
-    private var ownedByPlace: Map<String, OwnedPostcard> = emptyMap()
+    /** 장소별 마지막으로 주운 시각(users/{uid}/inventory의 lastCollectedAt). 보내서 0장이 된 곳도 들어 있다 */
+    private var lastCollectedByPlace: Map<String, Date> = emptyMap()
     private var selectedPlaceId: String? = null
     private var statusBarTop = 0
     private val markerPhotos = mutableMapOf<String, Bitmap>()
@@ -166,12 +165,20 @@ class MainActivity : AppCompatActivity() {
 
     // ---------- 모은 곳 / 마커 ----------
 
+    /**
+     * 12/06: 보유 수량(1장 이상) 대신 주운 기록으로 판단한다.
+     * 보유 수량 기준이면 주운 엽서를 보내서 0장이 되는 순간 "안 주운 곳"처럼 흑백이 되고 체크도 사라졌다.
+     */
     private fun loadCollectedPlaces() {
-        if (FirebaseAuth.getInstance().currentUser == null) return
-        OwnedPostcardRepository.loadOwnedPostcards()
-            .addOnSuccessListener(this) { owned ->
-                collectedPlaceIds = owned.map { it.placeId }.toSet()
-                ownedByPlace = owned.associateBy { it.placeId }
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        FirebaseFirestore.getInstance()
+            .collection("users").document(uid)
+            .collection("inventory")
+            .get()
+            .addOnSuccessListener(this) { snaps ->
+                lastCollectedByPlace = snaps.documents.mapNotNull { doc ->
+                    doc.getTimestamp("lastCollectedAt")?.toDate()?.let { doc.id to it }
+                }.toMap()
                 selectedPlaceId?.let { updatePlaceLimitText(it) }
                 markers.forEach { (id, marker) -> marker.icon = markerIcon(id) }
             }
@@ -182,15 +189,13 @@ class MainActivity : AppCompatActivity() {
      * 하루 기준은 PlaceDetailActivity와 같은 한국 시간 날짜.
      */
     private fun updatePlaceLimitText(placeId: String) {
-        val owned = ownedByPlace[placeId]
-        val last = owned?.lastCollectedAt
+        val last = lastCollectedByPlace[placeId]
         binding.placeLimitText.text = when {
-            owned == null -> "같은 장소의 엽서는 하루에 한 장"
-            last != null && koreanDay(last) == koreanDay(Date()) ->
+            last == null -> "같은 장소의 엽서는 하루에 한 장"
+            koreanDay(last) == koreanDay(Date()) ->
                 "오늘 이미 주운 엽서예요. 내일 또 주울 수 있어요."
             // 하루 한 장 = 같은 장소에서 날마다 한 장. 마지막으로 주운 날을 보여줘서 "오늘 또"가 규칙 안이라는 걸 읽히게 한다
-            last != null -> "${lastDayFormat.format(last)}에 주웠어요 · 오늘도 주울 수 있어요"
-            else -> "오늘도 주울 수 있어요"
+            else -> "${lastDayFormat.format(last)}에 주웠어요 · 오늘도 주울 수 있어요"
         }
     }
 
@@ -232,7 +237,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun markerIcon(placeId: String): OverlayImage {
         val selected = placeId == selectedPlaceId
-        val collected = placeId in collectedPlaceIds
+        // 사진 색 = 한 번이라도 주운 곳, 흑백 = 아직 안 주운 곳 (12/06 체크 표시는 뺐다)
+        val collected = placeId in lastCollectedByPlace
         val density = resources.displayMetrics.density
         val view = LayoutInflater.from(this).inflate(R.layout.view_map_marker, null, false)
         val frame = view.findViewById<View>(R.id.markerFrame)
@@ -250,11 +256,27 @@ class MainActivity : AppCompatActivity() {
         if (selected) {
             val size = (72 * density).toInt()
             frame.layoutParams = frame.layoutParams.apply { width = size; height = size }
-            frame.setBackgroundResource(R.drawable.bg_marker_frame_selected)
             frame.rotation = -4f
-            tip.setBackgroundColor(ContextCompat.getColor(this, R.color.ink))
         }
-        view.findViewById<View>(R.id.markerCheck).isVisible = collected
+        // 그룹 장소: 그룹 색 테두리 + 꼭지(그룹 목록 아바타와 같은 색). 선택해도 그룹 색은 유지하고 크기·굵기만 키운다
+        val groupId = Places.find(placeId)?.groupId
+        when {
+            groupId != null -> {
+                val groupColor = ContextCompat.getColor(this, GroupColors.of(groupId).strong)
+                frame.background = GradientDrawable().apply {
+                    setColor(ContextCompat.getColor(this@MainActivity, R.color.surface))
+                    setStroke(((if (selected) 4 else 3) * density).toInt(), groupColor)
+                    cornerRadius = resources.getDimension(
+                        if (selected) R.dimen.radius_medium else R.dimen.radius_marker
+                    )
+                }
+                tip.setBackgroundColor(groupColor)
+            }
+            selected -> {
+                frame.setBackgroundResource(R.drawable.bg_marker_frame_selected)
+                tip.setBackgroundColor(ContextCompat.getColor(this, R.color.ink))
+            }
+        }
         return OverlayImage.fromView(view)
     }
 

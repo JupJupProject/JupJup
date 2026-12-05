@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     지도 마커: 엽서 썸네일 + 아래 꼭지. MainActivity에서 비트맵으로 만들어 쓴다.
-    모은 곳 = 컬러 + 초록 체크, 아직 = 흑백 60%, 선택 = 72dp + 잉크 테두리
+    주운 적 있는 곳 = 컬러, 아직 = 흑백 60% (12/06 초록 체크 뺌, 보유 수량 대신 주운 기록 기준), 선택 = 72dp + 잉크 테두리
+    그룹 장소 = 그룹 색 3dp 테두리 + 그룹 색 꼭지 (선택하면 4dp, 그룹 색 유지). 색은 GroupColors
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -35,23 +36,6 @@
                 android:layout_height="match_parent"
                 android:importantForAccessibility="no"
                 android:scaleType="fitXY" />
-        </FrameLayout>
-
-        <FrameLayout
-            android:id="@+id/markerCheck"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_gravity="top|end"
-            android:layout_marginTop="-6dp"
-            android:layout_marginEnd="-6dp"
-            android:background="@drawable/bg_marker_check"
-            android:visibility="gone">
-
-            <ImageView
-                android:layout_width="10dp"
-                android:layout_height="10dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_check_small" />
         </FrameLayout>
     </FrameLayout>
 
