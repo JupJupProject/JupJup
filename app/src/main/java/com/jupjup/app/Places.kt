@@ -9,7 +9,9 @@ data class PostcardPlace(
     val position: LatLng,
     val category: String,
     val designId: String? = null,
-    val groupId: String? = null
+    val groupId: String? = null,
+    /** 그룹 장소 엽서 그림 id (PostcardArt). 사진이 있는 기본 10곳은 null */
+    val artId: String? = null
 )
 
 /** 엽서를 주울 수 있는 장소 10곳. 지도(MainActivity)와 엽서 디자인(필드 노트 좌표 등)이 같이 쓴다. */

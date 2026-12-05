@@ -60,7 +60,8 @@ object OwnedPostcardRepository {
                                             position = LatLng(lat, lng),
                                             category = "그룹 장소 · $groupName",
                                             designId = doc.getString("designId") ?: "classic",
-                                            groupId = inviteCode
+                                            groupId = inviteCode,
+                                            artId = doc.getString("art")
                                         )
                                     )
                                 }

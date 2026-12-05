@@ -16,6 +16,13 @@ import androidx.core.view.isVisible
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.widget.ImageView
+import android.graphics.Outline
+import android.view.Gravity
+import android.view.ViewOutlineProvider
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.jupjup.app.postcard.PostcardArt
 import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
 import com.naver.maps.map.LocationTrackingMode
 import com.naver.maps.map.MapFragment
@@ -390,7 +397,8 @@ class MainActivity : AppCompatActivity() {
                         position = LatLng(lat, lng),
                         category = "그룹 장소 · $groupName",
                         designId = doc.getString("designId") ?: "classic",
-                        groupId = inviteCode
+                        groupId = inviteCode,
+                        artId = doc.getString("art")
                     )
                     Places.putGroupPlace(place)
                     bindPlaceMarker(map, place)
@@ -449,6 +457,10 @@ class MainActivity : AppCompatActivity() {
         }
         container.addView(etName)
 
+        // 그룹 장소는 사진이 없어서 엽서·지도 핀에 보일 그림을 고른다
+        var selectedArt = PostcardArt.DEFAULT
+        buildArtPicker { selectedArt = it }.forEach(container::addView)
+
         val singleGroupNotice = if (joinedGroups.size == 1) {
             "'${joinedGroups[0].second}' 그룹원만 볼 수 있는 엽서 장소를 등록합니다."
         } else {
@@ -486,6 +498,7 @@ class MainActivity : AppCompatActivity() {
                     "latitude" to coord.latitude,
                     "longitude" to coord.longitude,
                     "designId" to "classic",
+                    "art" to selectedArt.id,
                     "createdBy" to uid,
                     "createdAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()
                 )
@@ -507,6 +520,82 @@ class MainActivity : AppCompatActivity() {
             }
             .setNegativeButton("취소", null)
             .show()
+    }
+
+    /**
+     * 등록 다이얼로그의 그림 고르기: 안내 한 줄 + 꽃·고양이·강아지 썸네일 3칸.
+     * 고른 칸만 선택 마커와 같은 잉크 테두리. 처음엔 PostcardArt.DEFAULT가 골라져 있다.
+     */
+    private fun buildArtPicker(onSelect: (PostcardArt) -> Unit): List<View> {
+        val density = resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+
+        val label = TextView(this).apply {
+            text = "엽서와 지도 핀에 보일 그림"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink_secondary))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(16) }
+        }
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(8) }
+        }
+
+        val arts = PostcardArt.entries
+        val frames = mutableListOf<FrameLayout>()
+        val names = mutableListOf<TextView>()
+        fun select(art: PostcardArt) {
+            arts.forEachIndexed { i, each ->
+                val selected = each == art
+                frames[i].setBackgroundResource(
+                    if (selected) R.drawable.bg_marker_frame_selected else R.drawable.bg_marker_frame
+                )
+                names[i].setTextColor(
+                    ContextCompat.getColor(this, if (selected) R.color.ink else R.color.ink_muted)
+                )
+                (frames[i].parent as View).isSelected = selected
+            }
+            onSelect(art)
+        }
+
+        for (art in arts) {
+            val frame = FrameLayout(this).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(64), dp(64))
+                setPadding(dp(4), dp(4), dp(4), dp(4))
+                addView(ImageView(this@MainActivity).apply {
+                    setImageResource(art.drawable)
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                    outlineProvider = object : ViewOutlineProvider() {
+                        override fun getOutline(view: View, outline: Outline) {
+                            outline.setRoundRect(0, 0, view.width, view.height, 8 * density)
+                        }
+                    }
+                    clipToOutline = true
+                })
+            }
+            val name = TextView(this).apply {
+                text = art.label
+                gravity = Gravity.CENTER
+                setPadding(0, dp(4), 0, 0)
+            }
+            frames += frame
+            names += name
+            row.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                contentDescription = "${art.label} 그림"
+                setOnClickListener { select(art) }
+                addView(frame)
+                addView(name)
+            })
+        }
+        select(PostcardArt.DEFAULT)
+        return listOf(label, row)
     }
 
     override fun onDestroy() {
