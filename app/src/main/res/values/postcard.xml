@@ -53,11 +53,10 @@
     <string name="postcard_design_airmail">항공우편</string>
     <string name="postcard_design_fieldmap">필드 노트</string>
     <string name="postcard_design_christmas">크리스마스</string>
-    <string name="postcard_postmark_area">서대문</string>
     <string name="postcard_field_note_label">FIELD NOTE · %1$s</string>
     <string name="postcard_field_scale">100m · %1$s</string>
     <string name="postcard_scrap_date">%1$s 줍줍</string>
-    <string name="place_detail_postcard_hint">줍고 나면 소인에 오늘 날짜가 찍혀요. 친구한테 보낼 땐 디자인을 고를 수 있어요.</string>
+    <string name="place_detail_postcard_hint">줍고 나면 엽서 도장에 오늘 날짜가 찍혀요.\n친구한테 보낼 땐 디자인을 고를 수 있어요.</string>
 
     <!-- 개발용 진입 화면 (기능 통합 시 삭제) -->
 </resources>

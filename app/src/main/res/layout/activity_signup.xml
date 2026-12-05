@@ -125,6 +125,17 @@
             android:textColor="@color/ink"
             android:textColorHint="@color/ink_secondary" />
 
+        <!-- 한글을 치면 보이는 안내 (EnglishOnlyInput) -->
+        <TextView
+            android:id="@+id/signupEmailGuideTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/ink_secondary"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
         <EditText
             android:id="@+id/signupPasswordEditText"
             android:layout_width="match_parent"
@@ -138,6 +149,17 @@
             android:singleLine="true"
             android:textColor="@color/ink"
             android:textColorHint="@color/ink_secondary" />
+
+        <!-- 한글을 치면 보이는 안내 (EnglishOnlyInput) -->
+        <TextView
+            android:id="@+id/signupPasswordGuideTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/ink_secondary"
+            android:textSize="13sp"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/signupPasswordRequirementTextView"
@@ -162,6 +184,17 @@
             android:singleLine="true"
             android:textColor="@color/ink"
             android:textColorHint="@color/ink_secondary" />
+
+        <!-- 한글을 치면 보이는 안내 (EnglishOnlyInput) -->
+        <TextView
+            android:id="@+id/signupConfirmPasswordGuideTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/ink_secondary"
+            android:textSize="13sp"
+            android:visibility="gone" />
 
         <TextView
             android:layout_width="match_parent"

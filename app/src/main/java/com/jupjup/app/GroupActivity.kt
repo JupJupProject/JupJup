@@ -9,6 +9,7 @@ import android.text.InputType
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -79,7 +80,7 @@ class GroupActivity : AppCompatActivity() {
         val dialog = AlertDialog.Builder(this)
             .setTitle("그룹 만들기")
             .setMessage("그룹 이름을 입력하세요. 초대 코드는 자동으로 발급됩니다.")
-            .setView(nameInput)
+            .setView(dialogInputContainer(nameInput))
             .setNegativeButton("취소", null)
             .setPositiveButton("만들기", null)
             .create()
@@ -109,7 +110,7 @@ class GroupActivity : AppCompatActivity() {
         val dialog = AlertDialog.Builder(this)
             .setTitle("그룹 참여하기")
             .setMessage("초대 코드를 입력하세요.")
-            .setView(codeInput)
+            .setView(dialogInputContainer(codeInput))
             .setNegativeButton("취소", null)
             .setPositiveButton("참여", null)
             .create()
@@ -284,8 +285,23 @@ class GroupActivity : AppCompatActivity() {
         showMessage(message)
     }
 
+    /** AlertDialog에 입력 칸을 넣을 때 제목·안내 문구와 같은 좌우 여백(24dp)을 준다 */
+    private fun dialogInputContainer(input: EditText): FrameLayout {
+        val horizontal = (24 * resources.displayMetrics.density).toInt()
+        return FrameLayout(this).apply {
+            setPadding(horizontal, 0, horizontal, 0)
+            addView(
+                input,
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                ),
+            )
+        }
+    }
+
     private fun showMessage(message: String) {
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        JupToast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
     companion object {

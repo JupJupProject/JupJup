@@ -40,11 +40,12 @@
                 android:importantForAccessibility="noHideDescendants"
                 android:minHeight="408dp">
 
+                <!-- 12/06: 330 → 420dp. 엽서에 거의 다 가려져서 엽서 바깥으로 넉넉히 보이게 키웠다 -->
                 <ImageView
-                    android:layout_width="330dp"
-                    android:layout_height="330dp"
-                    android:layout_marginStart="6dp"
-                    android:layout_marginTop="58dp"
+                    android:layout_width="420dp"
+                    android:layout_height="420dp"
+                    android:layout_marginStart="-39dp"
+                    android:layout_marginTop="16dp"
                     android:src="@drawable/bg_cookie_peach"
                     tools:ignore="ContentDescription" />
 
@@ -144,25 +145,23 @@
                     </LinearLayout>
                 </FrameLayout>
 
-                <!-- 우표 -->
-                <FrameLayout
+                <!-- 우표: 12/06 "줍" 글자 우표 → 에어메일 엽서와 같은 톱니 우표 + 장소 사진 -->
+                <com.jupjup.app.postcard.PerforatedStampView
                     android:layout_width="64dp"
-                    android:layout_height="78dp"
+                    android:layout_height="76dp"
                     android:layout_marginStart="262dp"
                     android:layout_marginTop="22dp"
-                    android:background="@drawable/bg_postage_stamp"
                     android:elevation="3dp"
+                    android:padding="6dp"
                     android:rotation="8">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:fontFamily="@font/jalnan_gothic"
-                        android:text="줍"
-                        android:textColor="@color/paper"
-                        android:textSize="22sp" />
-                </FrameLayout>
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/postcard_gungdong_park"
+                        tools:ignore="ContentDescription" />
+                </com.jupjup.app.postcard.PerforatedStampView>
             </FrameLayout>
 
             <TextView
@@ -292,12 +291,14 @@
                     android:scaleType="center"
                     android:src="@drawable/ic_arrow_back" />
 
+                <!-- 12/06: TextAppearance의 lineHeight(36sp)가 두 줄 잘난체에서 적용되지 않아 줄이 겹쳤다. 뷰에 직접 준다 -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_8"
                     android:accessibilityHeading="true"
                     android:text="다시 만나서\n반가워요"
+                    app:lineHeight="44sp"
                     android:textAppearance="@style/TextAppearance.JupJup.Display"
                     tools:targetApi="p" />
 
@@ -319,6 +320,7 @@
                     android:textAppearance="@style/TextAppearance.JupJup.Label" />
 
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/loginEmailInputLayout"
                     style="@style/Widget.JupJup.TextInput"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -345,6 +347,7 @@
                     android:textAppearance="@style/TextAppearance.JupJup.Label" />
 
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/loginPasswordInputLayout"
                     style="@style/Widget.JupJup.TextInput"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

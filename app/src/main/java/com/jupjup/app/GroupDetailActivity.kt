@@ -175,7 +175,7 @@ class GroupDetailActivity : AppCompatActivity() {
     }
 
     private fun showMessage(message: String) {
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        JupToast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
     companion object {

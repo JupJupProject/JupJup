@@ -88,6 +88,18 @@ class SignupActivity : AppCompatActivity() {
         signupDescription = findViewById(R.id.signupDescriptionTextView)
         passwordRequirement = findViewById(R.id.signupPasswordRequirementTextView)
         signupEmailDivider = findViewById(R.id.signupEmailDivider)
+        // 이메일·비밀번호 칸에 한글을 치면 아래에 안내
+        listOf(
+            emailInput to R.id.signupEmailGuideTextView,
+            passwordInput to R.id.signupPasswordGuideTextView,
+            confirmPasswordInput to R.id.signupConfirmPasswordGuideTextView,
+        ).forEach { (input, guideId) ->
+            val guide = findViewById<TextView>(guideId)
+            guide.text = EnglishOnlyInput.GUIDE
+            EnglishOnlyInput.attach(input) { show ->
+                guide.visibility = if (show) View.VISIBLE else View.GONE
+            }
+        }
 
         if (waitingForEmailVerification) {
             showEmailVerificationStage()
@@ -564,7 +576,7 @@ class SignupActivity : AppCompatActivity() {
     }
 
     private fun showMessage(message: String) {
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        JupToast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
     private fun openMain() {

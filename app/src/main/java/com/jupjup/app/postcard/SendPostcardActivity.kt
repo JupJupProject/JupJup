@@ -1,5 +1,6 @@
 package com.jupjup.app.postcard
 
+import com.jupjup.app.JupToast
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
@@ -120,7 +121,7 @@ class SendPostcardActivity : AppCompatActivity() {
             }
             .addOnFailureListener {
                 if (isFinishing || isDestroyed) return@addOnFailureListener
-                Toast.makeText(this, "보유 엽서를 불러오지 못했어요.", Toast.LENGTH_SHORT).show()
+                JupToast.makeText(this, "보유 엽서를 불러오지 못했어요.", Toast.LENGTH_SHORT).show()
                 finish()
             }
     }
@@ -144,13 +145,13 @@ class SendPostcardActivity : AppCompatActivity() {
 
                     // A 그룹 채팅방에서 B 그룹 전용 엽서를 보내려고 연 경우 방어
                     if (fixedGroupId != null && placeGroupId != null && fixedGroupId != placeGroupId) {
-                        Toast.makeText(this, "다른 그룹의 장소 엽서는 보낼 수 없어요.", Toast.LENGTH_SHORT).show()
+                        JupToast.makeText(this, "다른 그룹의 장소 엽서는 보낼 수 없어요.", Toast.LENGTH_SHORT).show()
                         finish()
                         return@onSuccess
                     }
 
                     if (targetGroupId != null && groups.isEmpty()) {
-                        Toast.makeText(this, "이 그룹에 엽서를 보낼 수 없어요. 그룹 목록을 다시 확인해 주세요.", Toast.LENGTH_SHORT).show()
+                        JupToast.makeText(this, "이 그룹에 엽서를 보낼 수 없어요. 그룹 목록을 다시 확인해 주세요.", Toast.LENGTH_SHORT).show()
                         finish()
                         return@onSuccess
                     }
@@ -236,7 +237,7 @@ class SendPostcardActivity : AppCompatActivity() {
             isSending = false
             result
                 .onSuccess {
-                    Toast.makeText(this, R.string.postcard_send_done, Toast.LENGTH_SHORT).show()
+                    JupToast.makeText(this, R.string.postcard_send_done, Toast.LENGTH_SHORT).show()
                     setResult(RESULT_OK)
                     finish()
                 }
@@ -259,7 +260,7 @@ class SendPostcardActivity : AppCompatActivity() {
     }
 
     private fun closeWithNotFound() {
-        Toast.makeText(this, R.string.postcard_not_found, Toast.LENGTH_SHORT).show()
+        JupToast.makeText(this, R.string.postcard_not_found, Toast.LENGTH_SHORT).show()
         finish()
     }
 

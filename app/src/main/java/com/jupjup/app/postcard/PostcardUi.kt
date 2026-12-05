@@ -1,5 +1,6 @@
 package com.jupjup.app.postcard
 
+import com.jupjup.app.JupToast
 import android.content.Context
 import android.util.Log
 import android.view.View
@@ -78,5 +79,5 @@ internal fun Context.targetDetail(postcard: SentPostcard): String = when (postca
 
 internal fun Context.showPostcardError(@StringRes messageRes: Int, error: Throwable?) {
     Log.e(POSTCARD_LOG_TAG, getString(messageRes), error)
-    Toast.makeText(this, messageRes, Toast.LENGTH_SHORT).show()
+    JupToast.makeText(this, messageRes, Toast.LENGTH_SHORT).show()
 }

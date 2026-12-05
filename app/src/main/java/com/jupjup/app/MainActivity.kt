@@ -380,7 +380,7 @@ class MainActivity : AppCompatActivity() {
     private fun showAddGroupPlaceDialog(coord: LatLng) {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
         if (joinedGroups.isEmpty()) {
-            android.widget.Toast.makeText(
+            JupToast.makeText(
                 this,
                 "그룹에 먼저 참여해야 우리 그룹 장소를 등록할 수 있어요.",
                 android.widget.Toast.LENGTH_SHORT
@@ -440,7 +440,7 @@ class MainActivity : AppCompatActivity() {
             .setPositiveButton("등록") { _, _ ->
                 val placeName = etName.text.toString().trim()
                 if (placeName.isEmpty()) {
-                    android.widget.Toast.makeText(this, "장소명을 입력해주세요.", android.widget.Toast.LENGTH_SHORT).show()
+                    JupToast.makeText(this, "장소명을 입력해주세요.", android.widget.Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
 
@@ -451,7 +451,7 @@ class MainActivity : AppCompatActivity() {
                     place.groupId == targetInviteCode && place.name.equals(placeName, ignoreCase = true)
                 }
                 if (isDuplicateInGroup) {
-                    android.widget.Toast.makeText(
+                    JupToast.makeText(
                         this,
                         "'$targetGroupName'에 이미 같은 이름의 장소가 등록되어 있어요.",
                         android.widget.Toast.LENGTH_SHORT
@@ -473,14 +473,14 @@ class MainActivity : AppCompatActivity() {
                     .collection("places")
                     .add(placeData)
                     .addOnSuccessListener {
-                        android.widget.Toast.makeText(
+                        JupToast.makeText(
                             this,
                             "'$targetGroupName'에 '$placeName' 장소가 등록되었어요!",
                             android.widget.Toast.LENGTH_SHORT
                         ).show()
                     }
                     .addOnFailureListener { e ->
-                        android.widget.Toast.makeText(this, "등록 실패: ${e.message}", android.widget.Toast.LENGTH_SHORT).show()
+                        JupToast.makeText(this, "등록 실패: ${e.message}", android.widget.Toast.LENGTH_SHORT).show()
                     }
             }
             .setNegativeButton("취소", null)
