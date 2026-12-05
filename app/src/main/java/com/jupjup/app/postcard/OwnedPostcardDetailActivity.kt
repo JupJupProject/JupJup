@@ -40,7 +40,7 @@ class OwnedPostcardDetailActivity : AppCompatActivity() {
         binding.sendButton.isEnabled = false
         binding.sendButton.setOnClickListener {
             val intent = SendPostcardActivity.intent(this, placeId)
-                .putExtra(SendPostcardActivity.EXTRA_FROM_ALBUM,true)
+                .putExtra(SendPostcardActivity.EXTRA_FROM_ALBUM, true)
             startActivity(intent)
         }
     }
@@ -62,14 +62,10 @@ class OwnedPostcardDetailActivity : AppCompatActivity() {
                 }
 
                 binding.placeName.text = postcard.placeName
-                val photoRes = PostcardImages.forPlace(postcard.placeId)
-                binding.ownedPhoto.isVisible = photoRes != null
-                binding.imageLabel.isVisible = photoRes == null
-                if(photoRes != null){
-                    binding.ownedPhoto.setImageResource(photoRes)
-                }else{
-                    binding.imageLabel.text = "${postcard.category} 엽서 이미지"
-                }
+                val photoRes = PostcardImages.forPlace(postcard.placeId) ?: com.jupjup.app.R.drawable.postcard_placeholder
+                binding.ownedPhoto.isVisible = true
+                binding.imageLabel.isVisible = false
+                binding.ownedPhoto.setImageResource(photoRes)
                 binding.category.text = "카테고리 · ${postcard.category}"
                 binding.ownedCount.text = "보유 수량 ${postcard.count}장"
                 binding.sendButton.isEnabled = postcard.count > 0

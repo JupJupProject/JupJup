@@ -179,18 +179,18 @@ class GroupRoomActivity : AppCompatActivity() {
         sharedPostcardsListener = db.collection(SentPostcard.COLLECTION)
             .whereEqualTo(SentPostcard.FIELD_GROUP_ID, inviteCode)
             .whereEqualTo(SentPostcard.FIELD_TARGET_TYPE, TargetType.GROUP.name)
-            .whereGreaterThanOrEqualTo(SentPostcard.FIELD_SENT_AT, groupCreatedAt)
-            .orderBy(SentPostcard.FIELD_SENT_AT, Query.Direction.DESCENDING)
             .addSnapshotListener { snapshot, error ->
                 if (!isActivityStarted || isFinishing || isDestroyed) return@addSnapshotListener
                 if (error != null) {
                     renderSharedPostcards(emptyList())
-                    showMessage("함께 받은 엽서를 불러오지 못했습니다. Firestore 규칙을 확인해 주세요.")
+                    showMessage("함께 받은 엽서를 불러오지 못했습니다: ${error.code}")
                     return@addSnapshotListener
                 }
 
                 val postcards = snapshot?.documents.orEmpty()
                     .mapNotNull(SentPostcard::fromSnapshot)
+                    .filter { it.sentAt != null && it.sentAt >= groupCreatedAt.toDate() }
+                    .sortedByDescending { it.sentAt }
                 renderSharedPostcards(postcards)
             }
     }
@@ -268,15 +268,31 @@ class GroupRoomActivity : AppCompatActivity() {
             .addOnSuccessListener { postcards ->
                 if (isFinishing || isDestroyed) return@addOnSuccessListener
                 binding.groupRoomSendPostcardButton.isEnabled = true
-                if (postcards.isEmpty()) {
-                    showMessage("보낼 엽서가 없어요. 지도에서 엽서를 먼저 주워 주세요.")
+
+                // 공용 장소(groupId == null) 또는 현재 이 그룹(inviteCode)의 장소 엽서만 필터링
+                val sendable = postcards.filter { postcard ->
+                    val placeGroupId = Places.find(postcard.placeId)?.groupId
+                    placeGroupId == null || placeGroupId == inviteCode
+                }
+
+                if (sendable.isEmpty()) {
+                    showMessage("이 그룹에 보낼 수 있는 엽서가 없어요. 지도에서 엽서를 먼저 주워 주세요.")
                     return@addOnSuccessListener
                 }
-                val labels = postcards.map { "${it.placeName} (보유 ${it.count}장)" }.toTypedArray()
+
+                val labels = sendable.map { postcard ->
+                    val isGroupPlace = Places.find(postcard.placeId)?.groupId != null
+                    if (isGroupPlace) {
+                        "${postcard.placeName} [$groupName] (보유 ${postcard.count}장)"
+                    } else {
+                        "${postcard.placeName} (보유 ${postcard.count}장)"
+                    }
+                }.toTypedArray()
+
                 AlertDialog.Builder(this)
                     .setTitle("보낼 엽서 선택")
                     .setItems(labels) { _, which ->
-                        val postcard = postcards[which]
+                        val postcard = sendable[which]
                         startActivity(
                             SendPostcardActivity.intent(this, postcard.placeId)
                                 .putExtra(SendPostcardActivity.EXTRA_GROUP_ID, inviteCode)

@@ -19,6 +19,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.jupjup.app.R
+import com.jupjup.app.Places
 import com.google.android.material.chip.Chip
 import com.jupjup.app.databinding.ActivitySendPostcardBinding
 
@@ -98,76 +99,65 @@ class SendPostcardActivity : AppCompatActivity() {
     }
 
     private fun loadOwned(placeId: String, onLoaded: () -> Unit = {}) {
-        if (fromAlbum) {
-            OwnedPostcardRepository.loadOwnedPostcards()
-                .addOnSuccessListener { postcards ->
-                    if (isFinishing || isDestroyed) return@addOnSuccessListener
+        OwnedPostcardRepository.loadOwnedPostcards()
+            .addOnSuccessListener { postcards ->
+                if (isFinishing || isDestroyed) return@addOnSuccessListener
 
-                    val postcard = postcards.firstOrNull { it.placeId == placeId }
-                    if (postcard == null) {
-                        closeWithNotFound()
-                        return@addOnSuccessListener
-                    }
+                val postcard = postcards.firstOrNull { it.placeId == placeId }
+                if (postcard == null) {
+                    closeWithNotFound()
+                    return@addOnSuccessListener
+                }
 
-                    owned = postcard
-                    placeNameText.text = postcard.placeName
-                    binding.sendPlaceThumbnail.setImageResource(
-                        PostcardImages.forPlace(postcard.placeId) ?: R.drawable.postcard_placeholder
-                    )
-                    showPostcardDesign(selectedDesign)
-                    updateState()
-                    onLoaded()
-                }
-                .addOnFailureListener {
-                    if (isFinishing || isDestroyed) return@addOnFailureListener
-                    Toast.makeText(this, "보유 엽서를 불러오지 못했어요.", Toast.LENGTH_SHORT).show()
-                    finish()
-                }
-            return
-        }
-        repository.loadOwnedPostcard(placeId) { result ->
-            if (isDestroyed) return@loadOwnedPostcard
-            result
-                .onSuccess { postcard ->
-                    if (postcard == null) {
-                        closeWithNotFound()
-                    } else {
-                        owned = postcard
-                        placeNameText.text = postcard.placeName
-                        binding.sendPlaceThumbnail.setImageResource(
-                            PostcardImages.forPlace(postcard.placeId) ?: R.drawable.postcard_placeholder
-                        )
-                        showPostcardDesign(selectedDesign)
-                        updateState()
-                        onLoaded()
-                    }
-                }
-                .onFailure {
-                    showPostcardError(R.string.postcard_not_found, it)
-                    finish()
-                }
-        }
+                owned = postcard
+                placeNameText.text = postcard.placeName
+                binding.sendPlaceThumbnail.setImageResource(
+                    PostcardImages.forPlace(postcard.placeId) ?: R.drawable.postcard_placeholder
+                )
+                showPostcardDesign(selectedDesign)
+                updateState()
+                onLoaded()
+            }
+            .addOnFailureListener {
+                if (isFinishing || isDestroyed) return@addOnFailureListener
+                Toast.makeText(this, "보유 엽서를 불러오지 못했어요.", Toast.LENGTH_SHORT).show()
+                finish()
+            }
     }
 
     private fun loadGroups() {
-        val groupId = fixedGroupId
-        groupSpinner.isEnabled = groupId == null
+        val placeGroupId = owned?.placeId?.let { Places.find(it)?.groupId }
+        val targetGroupId = fixedGroupId ?: placeGroupId
+
+        // 특정 그룹방에서 진입했거나, 그룹 전용 장소 엽서인 경우 드롭다운 선택을 해당 그룹으로 고정
+        groupSpinner.isEnabled = targetGroupId == null
+
         repository.loadGroups { result ->
             if (isDestroyed || isFinishing) return@loadGroups
             result
                 .onSuccess { list ->
-                    groups = if(groupId == null)
+                    groups = if (targetGroupId == null) {
                         list
-                    else
-                        list.filter { it.id == groupId}
-                    if(groupId != null && groups.isEmpty()){
-                        Toast.makeText(this,"이 그룹에 엽서를 보낼 수 없어요. 그룹 목록을 다시 확인해 주세요.", Toast.LENGTH_SHORT).show()
+                    } else {
+                        list.filter { it.id == targetGroupId }
+                    }
+
+                    // A 그룹 채팅방에서 B 그룹 전용 엽서를 보내려고 연 경우 방어
+                    if (fixedGroupId != null && placeGroupId != null && fixedGroupId != placeGroupId) {
+                        Toast.makeText(this, "다른 그룹의 장소 엽서는 보낼 수 없어요.", Toast.LENGTH_SHORT).show()
                         finish()
                         return@onSuccess
                     }
+
+                    if (targetGroupId != null && groups.isEmpty()) {
+                        Toast.makeText(this, "이 그룹에 엽서를 보낼 수 없어요. 그룹 목록을 다시 확인해 주세요.", Toast.LENGTH_SHORT).show()
+                        finish()
+                        return@onSuccess
+                    }
+
                     groupSpinner.adapter = spinnerAdapter(groups.map { it.name })
-                    if(groups.isNotEmpty()){
-                        groupSpinner.setSelection(0,false)
+                    if (groups.isNotEmpty()) {
+                        groupSpinner.setSelection(0, false)
                     }
                     onGroupSelected()
                 }
