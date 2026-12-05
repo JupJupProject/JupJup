@@ -12,6 +12,7 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.gms.tasks.Task
+import com.google.android.material.textfield.TextInputLayout
 import com.google.firebase.auth.AuthResult
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthException
@@ -49,6 +50,15 @@ class LoginActivity : AppCompatActivity() {
 
         val emailInput = findViewById<EditText>(R.id.loginEmailEditText)
         val passwordInput = findViewById<EditText>(R.id.loginPasswordEditText)
+        // 한글을 치면 칸 아래에 안내
+        val emailLayout = findViewById<TextInputLayout>(R.id.loginEmailInputLayout)
+        val passwordLayout = findViewById<TextInputLayout>(R.id.loginPasswordInputLayout)
+        EnglishOnlyInput.attach(emailInput) { show ->
+            emailLayout.helperText = if (show) EnglishOnlyInput.GUIDE else null
+        }
+        EnglishOnlyInput.attach(passwordInput) { show ->
+            passwordLayout.helperText = if (show) EnglishOnlyInput.GUIDE else null
+        }
         val loginButton = findViewById<Button>(R.id.loginButton)
         val kakaoLoginButton = findViewById<Button>(R.id.loginKakaoButton)
         val autoLoginCheckBox = findViewById<CheckBox>(R.id.autoLoginCheckBox)
@@ -265,7 +275,7 @@ class LoginActivity : AppCompatActivity() {
         }
 
     private fun showMessage(message: String) {
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        JupToast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
     private fun openMain() {

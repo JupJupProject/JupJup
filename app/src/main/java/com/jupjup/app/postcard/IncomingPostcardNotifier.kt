@@ -1,5 +1,6 @@
 package com.jupjup.app.postcard
 
+import com.jupjup.app.JupToast
 import android.content.Context
 import android.widget.Toast
 import com.google.firebase.auth.FirebaseAuth
@@ -57,6 +58,6 @@ object IncomingPostcardNotifier {
 
     private fun showPostcardToast(context: Context, postcard: SentPostcard) {
         val message = "${postcard.senderNickname}님이 엽서를 보냈어요!\n[${postcard.placeName}]"
-        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        JupToast.makeText(context, message, Toast.LENGTH_LONG).show()
     }
 }

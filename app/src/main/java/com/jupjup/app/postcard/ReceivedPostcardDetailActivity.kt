@@ -1,5 +1,6 @@
 package com.jupjup.app.postcard
 
+import com.jupjup.app.JupToast
 import android.os.Bundle
 import android.widget.TextView
 import android.widget.Toast
@@ -51,7 +52,7 @@ class ReceivedPostcardDetailActivity : AppCompatActivity() {
     }
 
     private fun closeWithNotFound() {
-        Toast.makeText(this, R.string.postcard_not_found, Toast.LENGTH_SHORT).show()
+        JupToast.makeText(this, R.string.postcard_not_found, Toast.LENGTH_SHORT).show()
         finish()
     }
 }

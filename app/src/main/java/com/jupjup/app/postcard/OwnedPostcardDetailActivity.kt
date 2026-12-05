@@ -1,5 +1,6 @@
 package com.jupjup.app.postcard
 
+import com.jupjup.app.JupToast
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -56,7 +57,7 @@ class OwnedPostcardDetailActivity : AppCompatActivity() {
             .addOnSuccessListener(this) { postcards ->
                 val postcard = postcards.firstOrNull { it.placeId == placeId }
                 if (postcard == null) {
-                    Toast.makeText(this, "보유 중인 엽서가 없어요.", Toast.LENGTH_SHORT).show()
+                    JupToast.makeText(this, "보유 중인 엽서가 없어요.", Toast.LENGTH_SHORT).show()
                     finish()
                     return@addOnSuccessListener
                 }

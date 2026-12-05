@@ -77,7 +77,7 @@
                 android:textSize="9sp" />
         </com.jupjup.app.postcard.PerforatedStampView>
 
-        <!-- 소인: 동네 · 날짜 · 줍줍 -->
+        <!-- 소인: 날짜 · 줍줍 (12/06 동네 이름 "서대문" 뺌: 특정 지역 서비스가 아님) -->
         <LinearLayout
             android:id="@+id/classicPostmark"
             android:layout_width="74dp"
@@ -91,15 +91,6 @@
             android:rotation="-12"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/jalnan_gothic"
-                android:includeFontPadding="false"
-                android:text="@string/postcard_postmark_area"
-                android:textColor="@color/stamp_red"
-                android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/postcardDate"

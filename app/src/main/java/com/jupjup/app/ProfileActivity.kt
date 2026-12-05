@@ -168,12 +168,24 @@ class ProfileActivity : AppCompatActivity() {
             hint = "비밀번호 확인"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         }
+        // 비밀번호 칸에 한글을 치면 아래에 안내
+        val guide = TextView(this).apply {
+            text = EnglishOnlyInput.GUIDE
+            setTextAppearance(R.style.TextAppearance_JupJup_BodySmall)
+            visibility = View.GONE
+        }
+        val showGuide = { show: Boolean ->
+            guide.visibility = if (show) View.VISIBLE else View.GONE
+        }
+        EnglishOnlyInput.attach(passwordInput, showGuide)
+        EnglishOnlyInput.attach(confirmationInput, showGuide)
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             val margin = (20 * resources.displayMetrics.density).toInt()
             setPadding(margin, 0, margin, 0)
             addView(passwordInput)
             addView(confirmationInput)
+            addView(guide)
         }
         val dialog = AlertDialog.Builder(this)
             .setTitle("이메일 로그인 연결")
@@ -560,7 +572,7 @@ class ProfileActivity : AppCompatActivity() {
     }
 
     private fun showMessage(message: String) {
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        JupToast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
     private fun openLogin() {

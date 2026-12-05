@@ -98,10 +98,13 @@
                 android:orientation="vertical"
                 android:paddingVertical="@dimen/space_1">
 
+                <!-- 메시지도 아래 정보 줄처럼 라벨 왼쪽, 내용 오른쪽 -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
+                    android:baselineAligned="true"
+                    android:minHeight="52dp"
+                    android:orientation="horizontal"
                     android:paddingHorizontal="@dimen/space_4"
                     android:paddingVertical="@dimen/space_3">
 
@@ -114,9 +117,11 @@
 
                     <TextView
                         android:id="@+id/detailMessage"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_1"
+                        android:layout_marginStart="@dimen/space_4"
+                        android:layout_weight="1"
+                        android:gravity="end"
                         android:textAppearance="@style/TextAppearance.JupJup.Body"
                         android:textIsSelectable="true"
                         tools:text="물소리 엄청 커! 다음엔 같이 오자" />

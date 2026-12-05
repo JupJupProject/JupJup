@@ -31,6 +31,8 @@
     <dimen name="bottom_nav_height">88dp</dimen>
     <dimen name="bottom_nav_indicator_width">88dp</dimen>
     <dimen name="bottom_nav_indicator_height">56dp</dimen>
+    <!-- 토스트(JupToast)는 하단 내비(88dp) 위에 뜬다 -->
+    <dimen name="toast_bottom_offset">104dp</dimen>
 
     <!-- 엽서 카드 (촉각). DESIGN.md "6. 엽서 카드" -->
     <dimen name="postcard_frame">@dimen/space_2</dimen>

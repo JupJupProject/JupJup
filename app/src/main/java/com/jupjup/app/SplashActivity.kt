@@ -13,7 +13,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
 
 /**
- * 앱 첫 화면. 도장이 쾅 찍히고 자국이 남는 2.5초(테스트용, 원래 1.6초) 동안 로그인 상태를 확인하고
+ * 앱 첫 화면. 도장이 쾅 찍히고 자국이 남는 2.9초(테스트용, 원래 2.0초) 동안 로그인 상태를 확인하고
  * 자동 로그인이 되면 홈(MainActivity), 아니면 시작 화면(LoginActivity)으로 간다.
  * 움직임 값은 DESIGN.md "7. 움직임"과 캔버스 SplashA 시안을 따른다.
  */
@@ -176,8 +176,11 @@ class SplashActivity : AppCompatActivity() {
     }
 
     private companion object {
-        const val DURATION_MS = 1_100L
-        // 모션 1.1초 뒤 자국을 보여 주는 시간. 합쳐서 스플래시 2.5초
+        // 12/06: 도장 모션 전체를 1.4배 느리게(손잡이가 보이는 시간 0.88 → 1.24초).
+        // 찍힌 채 멈추는 시간만 늘렸더니 자국이 보이는데 손잡이가 서 있어서 어색했다. 모션 속도로 조절한다
+        const val MOTION_SCALE = 1.4f
+        const val DURATION_MS = 1_540L // 1_100L × MOTION_SCALE
+        // 모션 1.54초 뒤 자국을 보여 주는 시간. 합쳐서 스플래시 2.9초
         // TODO(테스트): 자국 확인하려고 늘려 둠. 확정되면 원래 길이(1.6초 = 500L)로 되돌릴 것
         const val HOLD_AFTER_MS = 1_400L
         const val TOTAL_MS = DURATION_MS + HOLD_AFTER_MS
@@ -195,23 +198,27 @@ class SplashActivity : AppCompatActivity() {
         fun track(times: FloatArray, values: FloatArray, vararg eases: TimeInterpolator) =
             Track(times, values, arrayOf(*eases))
 
+        /** 시안 기준 시간(ms)에 MOTION_SCALE을 곱한다 */
+        fun ms(vararg times: Float) = FloatArray(times.size) { times[it] * MOTION_SCALE }
+
         // 시간(ms): 시안 2.6초 반복 중 앞 1.1초. 15% = 390ms, 17% = 442ms …
-        val STAMP_TIMES = floatArrayOf(0f, 390f, 442f, 546f, 624f, 884f)
+        val STAMP_TIMES = ms(0f, 390f, 442f, 546f, 624f, 884f)
         val STAMP_Y = track(STAMP_TIMES, floatArrayOf(-340f, 0f, 0f, 0f, 0f, -380f), EASE_IN, EASE_OUT, EASE, EASE, EASE_IN)
         val STAMP_SX = track(STAMP_TIMES, floatArrayOf(1.15f, 1f, 1.03f, 1f, 1f, 1.1f), EASE_IN, EASE_OUT, EASE, EASE, EASE_IN)
         val STAMP_SY = track(STAMP_TIMES, floatArrayOf(1.15f, 1f, 0.93f, 1f, 1f, 1.1f), EASE_IN, EASE_OUT, EASE, EASE, EASE_IN)
-        val STAMP_ALPHA = track(floatArrayOf(0f, 130f, 624f, 884f), floatArrayOf(0f, 1f, 1f, 0f), EASE_IN, LINEAR, EASE_IN)
+        val STAMP_ALPHA = track(ms(0f, 130f, 624f, 884f), floatArrayOf(0f, 1f, 1f, 0f), EASE_IN, LINEAR, EASE_IN)
 
-        val SHADOW_TIMES = floatArrayOf(0f, 390f, 624f, 832f)
+        val SHADOW_TIMES = ms(0f, 390f, 624f, 832f)
         val SHADOW_SCALE = track(SHADOW_TIMES, floatArrayOf(0.4f, 1f, 1f, 0.5f), EASE, EASE, EASE)
         val SHADOW_ALPHA = track(SHADOW_TIMES, floatArrayOf(0f, 0.55f, 0.55f, 0f), EASE, EASE, EASE)
 
-        // 자국: 찍힌 뒤 스플래시 끝까지 천천히 커지다가 멎는다
-        val PRINT_TIMES = floatArrayOf(572f, 676f, TOTAL_MS.toFloat())
+        // 자국: 도장이 들리기 시작할 때(624ms) 나타나서 스플래시 끝까지 천천히 커지다가 멎는다.
+        // 12/06: 원래는 572ms(도장이 아직 눌려 있을 때)부터 보였다
+        val PRINT_TIMES = floatArrayOf(624f * MOTION_SCALE, 728f * MOTION_SCALE, TOTAL_MS.toFloat())
         val PRINT_ALPHA = track(PRINT_TIMES, floatArrayOf(0f, 1f, 1f), EASE, EASE)
         val PRINT_SCALE = track(PRINT_TIMES, floatArrayOf(0.98f, 1f, PRINT_SETTLED_SCALE), EASE, EASE_OUT)
 
-        val SHAKE_TIMES = floatArrayOf(390f, 429f, 468f, 507f, 546f)
+        val SHAKE_TIMES = ms(390f, 429f, 468f, 507f, 546f)
         val SHAKE_X = track(SHAKE_TIMES, floatArrayOf(0f, 2f, -2f, 1f, 0f), EASE, EASE, EASE, EASE)
         val SHAKE_Y = track(SHAKE_TIMES, floatArrayOf(0f, 3f, -1f, 1f, 0f), EASE, EASE, EASE, EASE)
     }

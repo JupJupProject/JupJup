@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     스플래시: 나무 도장이 위에서 떨어져 쾅 찍히고 들려 나가면 도장 자국이 남는다.
-    기준선(52%) = 도장 바닥이 닿는 점 = 자국 중심. 움직임은 SplashActivity에서 1.1초, 자국까지 보여 주는 전체는 2.5초(테스트용, 원래 1.6초).
+    기준선(52%) = 도장 바닥이 닿는 점 = 자국 중심. 움직임은 SplashActivity에서 1.54초(시안의 1.4배 속도), 자국까지 보여 주는 전체는 2.9초(테스트용, 원래 2.0초).
 -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"

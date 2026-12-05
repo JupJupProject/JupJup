@@ -143,6 +143,7 @@
             android:textColor="@color/ink_secondary"
             tools:text="엽서를 주울 수 있어요." />
 
+        <!-- 12/06: 버튼 아래 "하루에 한 번" 문구는 뺐다. 지도 시트에 같은 안내가 있고 버튼 위 안내와도 겹친다 -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/collectButton"
             style="@style/Widget.JupJup.Button.Primary"
@@ -150,17 +151,7 @@
             android:layout_height="@dimen/button_height_large"
             android:layout_marginHorizontal="@dimen/space_4"
             android:layout_marginTop="@dimen/space_3"
-            android:text="엽서 줍기" />
-
-        <TextView
-            android:id="@+id/collctLimitText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_3"
             android:layout_marginBottom="@dimen/space_6"
-            android:gravity="center"
-            android:paddingHorizontal="@dimen/space_4"
-            android:text="같은 장소의 엽서는 하루에 한 번 주울 수 있어요."
-            android:textAppearance="@style/TextAppearance.JupJup.Caption" />
+            android:text="엽서 줍기" />
     </LinearLayout>
 </ScrollView>

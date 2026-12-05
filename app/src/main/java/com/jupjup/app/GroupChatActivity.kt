@@ -437,7 +437,7 @@ class GroupChatActivity : AppCompatActivity() {
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun showMessage(message: String) {
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        JupToast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
 
     companion object {

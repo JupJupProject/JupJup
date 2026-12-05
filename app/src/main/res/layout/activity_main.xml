@@ -120,6 +120,18 @@
                     android:text="@string/home_sheet_empty_body"
                     android:textAppearance="@style/TextAppearance.JupJup.BodySmall"
                     tools:text="관광 명소 · 64m" />
+
+                <!-- 12/06: 버튼 아래 → 장소 설명 아래로 올림. 정보는 위, 버튼은 시트 맨 아래 -->
+                <TextView
+                    android:id="@+id/placeLimitText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_1"
+                    android:text="같은 장소의 엽서는 하루에 한 장"
+                    android:textAppearance="@style/TextAppearance.JupJup.BodySmall"
+                    android:textColor="@color/ink_muted"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
             </LinearLayout>
         </LinearLayout>
 
@@ -130,18 +142,6 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_3"
             android:text="엽서 보기"
-            android:visibility="gone"
-            tools:visibility="visible" />
-
-        <TextView
-            android:id="@+id/placeLimitText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_3"
-            android:gravity="center"
-            android:text="같은 장소의 엽서는 하루에 한 장"
-            android:textAppearance="@style/TextAppearance.JupJup.BodySmall"
-            android:textColor="@color/ink_muted"
             android:visibility="gone"
             tools:visibility="visible" />
     </LinearLayout>
