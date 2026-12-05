@@ -44,11 +44,11 @@ class ReceivedPostcardDetailActivity : AppCompatActivity() {
     private fun show(postcard: SentPostcard) {
         PostcardRenderer.show(binding.detailPostcardContainer, postcard)
         binding.detailPlaceName.text = postcard.placeName
-        binding.detailSummary.text = "From. ${postcard.senderNickname} · ${formatPostcardShortDate(postcard.sentAt)}"
-        binding.detailSender.text = postcard.senderNickname
-        binding.detailGroup.text = postcard.groupName
-        binding.detailDate.text = formatPostcardDate(postcard.sentAt)
-        binding.detailMessage.text = postcard.message.ifBlank { getString(R.string.postcard_message_empty) }
+        showPostcardMessage(binding.detailMessage, postcard.message)
+        binding.detailSender.text = getString(R.string.postcard_from_format, postcard.senderNickname)
+        binding.detailMeta.text = getString(
+            R.string.postcard_item_sub, postcard.groupName, formatPostcardDate(postcard.sentAt)
+        )
     }
 
     private fun closeWithNotFound() {

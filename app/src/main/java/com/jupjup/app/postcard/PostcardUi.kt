@@ -4,6 +4,8 @@ import com.jupjup.app.JupToast
 import android.content.Context
 import android.util.Log
 import android.view.View
+import androidx.core.content.ContextCompat
+import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
@@ -52,15 +54,6 @@ internal fun formatPostcardDate(date: Date?): String {
     formatter.timeZone = TimeZone.getTimeZone("Asia/Seoul")
     return formatter.format(date)
 }
-/** 상세 화면 요약 줄용 짧은 날짜: "11.30" */
-internal fun formatPostcardShortDate(date: Date?): String {
-    if (date == null) return "-"
-
-    val formatter = SimpleDateFormat("M.d", Locale.KOREA)
-    formatter.timeZone = TimeZone.getTimeZone("Asia/Seoul")
-    return formatter.format(date)
-}
-
 /** 목록용 전송 대상 요약: 개인이면 닉네임, 그룹 전체면 "그룹 전체 (3명)" */
 internal fun Context.targetSummary(postcard: SentPostcard): String = when (postcard.targetType) {
     TargetType.INDIVIDUAL -> postcard.receiverNicknames.firstOrNull().orEmpty()
@@ -75,6 +68,13 @@ internal fun Context.targetDetail(postcard: SentPostcard): String = when (postca
         postcard.count,
         postcard.receiverNicknames.joinToString(", "),
     )
+}
+
+/** 상세 화면 메시지 카드: 비어 있으면 "(메시지 없음)"을 연한 글자로 */
+internal fun Context.showPostcardMessage(view: TextView, message: String) {
+    val empty = message.isBlank()
+    view.text = if (empty) getString(R.string.postcard_message_empty) else message
+    view.setTextColor(ContextCompat.getColor(this, if (empty) R.color.ink_muted else R.color.ink))
 }
 
 internal fun Context.showPostcardError(@StringRes messageRes: Int, error: Throwable?) {
