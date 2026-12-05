@@ -3,6 +3,7 @@
     받은 엽서 상세 (기획서 4-5). 재전송 불가이므로 '보내기' 버튼 없음.
     12/04 디자인 정리: 상단 잘난체 제목, 엽서는 엽서 보기 화면처럼 기울이고 뒤에 복숭아 카드,
     아래는 장소 이름 + To./From. 요약 줄, 흰 카드 안에 메시지(전체)와 정보 줄.
+    12/06: 보낸 엽서 상세와 같은 구조. 메시지만 흰 카드에 두고 보낸 사람 / 그룹 · 받은 일시는 카드 밖 보조 2줄.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -66,7 +67,7 @@
                     app:layout_constraintTop_toTopOf="parent" />
             </androidx.constraintlayout.widget.ConstraintLayout>
 
-            <!-- 장소 이름 + 요약 줄 -->
+            <!-- 장소 이름 -->
             <TextView
                 android:id="@+id/detailPlaceName"
                 android:layout_width="match_parent"
@@ -76,156 +77,43 @@
                 android:textAppearance="@style/TextAppearance.JupJup.Title1"
                 tools:text="홍제폭포" />
 
+            <!-- 메시지: 라벨 없이 전문. 엽서 그림 속 메시지는 3~5줄에서 잘려서 전문은 여기서만 읽힌다 -->
             <TextView
-                android:id="@+id/detailSummary"
+                android:id="@+id/detailMessage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/space_4"
+                android:layout_marginTop="@dimen/space_4"
+                android:background="@drawable/bg_card_large"
+                android:elevation="@dimen/card_elevation"
+                android:gravity="start"
+                android:paddingHorizontal="@dimen/space_5"
+                android:paddingVertical="@dimen/space_4"
+                android:textAppearance="@style/TextAppearance.JupJup.Body"
+                android:textIsSelectable="true"
+                tools:text="물소리 엄청 커! 다음엔 같이 오자" />
+
+            <!-- 보조 정보 2줄: 사람 / 그룹 · 일시 -->
+            <TextView
+                android:id="@+id/detailSender"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:paddingHorizontal="@dimen/screen_margin"
+                android:textAppearance="@style/TextAppearance.JupJup.Label"
+                android:textColor="@color/ink_secondary"
+                tools:text="From. 민지" />
+
+            <TextView
+                android:id="@+id/detailMeta"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_1"
                 android:fontFeatureSettings="tnum"
                 android:paddingHorizontal="@dimen/screen_margin"
-                android:textAppearance="@style/TextAppearance.JupJup.Label"
-                android:textColor="@color/ink_secondary"
-                tools:text="To. zup · 11.30" />
-
-            <!-- 메시지 + 정보 줄 -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/space_4"
-                android:layout_marginTop="@dimen/space_5"
-                android:background="@drawable/bg_card_large"
-                android:elevation="@dimen/card_elevation"
-                android:orientation="vertical"
-                android:paddingVertical="@dimen/space_1">
-
-                <!-- 메시지도 아래 정보 줄처럼 라벨 왼쪽, 내용 오른쪽 -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:baselineAligned="true"
-                    android:minHeight="52dp"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="@dimen/space_4"
-                    android:paddingVertical="@dimen/space_3">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/postcard_label_message"
-                        android:textAppearance="@style/TextAppearance.JupJup.BodySmall"
-                        android:textColor="@color/ink_secondary" />
-
-                    <TextView
-                        android:id="@+id/detailMessage"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_4"
-                        android:layout_weight="1"
-                        android:gravity="end"
-                        android:textAppearance="@style/TextAppearance.JupJup.Body"
-                        android:textIsSelectable="true"
-                        tools:text="물소리 엄청 커! 다음엔 같이 오자" />
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginStart="@dimen/space_4"
-                    android:background="@color/divider" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:minHeight="52dp"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="@dimen/space_4">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/postcard_label_sender"
-                        android:textAppearance="@style/TextAppearance.JupJup.BodySmall"
-                        android:textColor="@color/ink_secondary" />
-
-                    <TextView
-                        android:id="@+id/detailSender"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_4"
-                        android:layout_weight="1"
-                        android:fontFeatureSettings="tnum"
-                        android:gravity="end"
-                        android:textAppearance="@style/TextAppearance.JupJup.Body"
-                        tools:text="zup" />
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginStart="@dimen/space_4"
-                    android:background="@color/divider" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:minHeight="52dp"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="@dimen/space_4">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/postcard_label_group"
-                        android:textAppearance="@style/TextAppearance.JupJup.BodySmall"
-                        android:textColor="@color/ink_secondary" />
-
-                    <TextView
-                        android:id="@+id/detailGroup"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_4"
-                        android:layout_weight="1"
-                        android:fontFeatureSettings="tnum"
-                        android:gravity="end"
-                        android:textAppearance="@style/TextAppearance.JupJup.Body"
-                        tools:text="12" />
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginStart="@dimen/space_4"
-                    android:background="@color/divider" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:minHeight="52dp"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="@dimen/space_4">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/postcard_label_received_at"
-                        android:textAppearance="@style/TextAppearance.JupJup.BodySmall"
-                        android:textColor="@color/ink_secondary" />
-
-                    <TextView
-                        android:id="@+id/detailDate"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_4"
-                        android:layout_weight="1"
-                        android:fontFeatureSettings="tnum"
-                        android:gravity="end"
-                        android:textAppearance="@style/TextAppearance.JupJup.Body"
-                        tools:text="2026.11.30 11:03" />
-                </LinearLayout>
-            </LinearLayout>
+                android:textAppearance="@style/TextAppearance.JupJup.Caption"
+                android:textColor="@color/ink_muted"
+                tools:text="친구들 · 2026.11.30 11:03" />
 
             <TextView
                 android:layout_width="match_parent"

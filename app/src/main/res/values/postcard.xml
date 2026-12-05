@@ -7,18 +7,17 @@
     <!-- 공통 -->
     <string name="postcard_image_description">엽서 이미지</string>
     <string name="postcard_item_sub">%1$s · %2$s</string>
+    <!-- 상세 화면 보조 줄 (12/06) -->
+    <string name="postcard_to_format">To. %1$s</string>
+    <string name="postcard_from_format">From. %1$s</string>
     <string name="postcard_label_group">그룹</string>
     <string name="postcard_chat_visibility_notice">채팅에 첨부하는 엽서와 메시지는 이 그룹 채팅 구성원 모두에게 표시됩니다.</string>
-    <string name="postcard_label_message">메시지</string>
     <string name="postcard_message_empty">(메시지 없음)</string>
-    <string name="postcard_count_format">%1$d장</string>
     <string name="postcard_not_found">엽서 정보를 찾을 수 없습니다.</string>
 
     <!-- 받은 엽서 -->
     <string name="postcard_received_title">받은 엽서</string>
     <string name="postcard_received_empty">아직 받은 엽서가 없습니다.</string>
-    <string name="postcard_label_sender">보낸 사람</string>
-    <string name="postcard_label_received_at">받은 일시</string>
     <string name="postcard_received_notice">받은 엽서는 다른 사용자에게 다시 보낼 수 없습니다.</string>
 
     <!-- 보낸 엽서 -->
@@ -26,8 +25,6 @@
     <string name="postcard_sent_empty">아직 보낸 엽서가 없습니다.</string>
     <string name="postcard_sent_item_date">%1$d장 · %2$s</string>
     <string name="postcard_label_target">전송 대상</string>
-    <string name="postcard_label_count">전송 수량</string>
-    <string name="postcard_label_sent_at">전송 일시</string>
     <string name="postcard_target_group_wide">그룹 전체 (%1$d명)</string>
     <string name="postcard_target_group_wide_detail">그룹 전체 %1$d명 (%2$s)</string>
 

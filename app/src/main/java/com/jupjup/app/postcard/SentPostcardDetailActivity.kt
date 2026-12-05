@@ -42,15 +42,12 @@ class SentPostcardDetailActivity : AppCompatActivity() {
     private fun show(postcard: SentPostcard) {
         PostcardRenderer.show(binding.detailPostcardContainer, postcard)
         binding.detailPlaceName.text = postcard.placeName
-        binding.detailSummary.text = "To. ${targetSummary(postcard)} · ${formatPostcardShortDate(postcard.sentAt)}"
-
-        binding.detailGroup.text = postcard.groupName
-        binding.detailTarget.text = targetDetail(postcard)
-        binding.detailCount.text = getString(R.string.postcard_count_format, postcard.count)
-        binding.detailDate.text = formatPostcardDate(postcard.sentAt)
-        binding.detailMessage.text = postcard.message.ifBlank {
-            getString(R.string.postcard_message_empty)
-        }
+        showPostcardMessage(binding.detailMessage, postcard.message)
+        // 전송 수량은 따로 안 보인다: 개인 전송은 항상 1장, 그룹 전체는 "그룹 전체 N명"이 곧 수량
+        binding.detailTarget.text = getString(R.string.postcard_to_format, targetDetail(postcard))
+        binding.detailMeta.text = getString(
+            R.string.postcard_item_sub, postcard.groupName, formatPostcardDate(postcard.sentAt)
+        )
     }
 
     private fun closeWithNotFound() {
