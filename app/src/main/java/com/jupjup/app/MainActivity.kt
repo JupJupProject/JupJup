@@ -46,6 +46,10 @@ class MainActivity : AppCompatActivity() {
     private var statusBarTop = 0
     private val markerPhotos = mutableMapOf<String, Bitmap>()
 
+    private var joinedGroups: List<Pair<String, String>> = emptyList()
+    private var selectedPlace: PostcardPlace? = null
+    private var currentPosition: LatLng? = null
+    private val groupPlacesListeners = mutableListOf<com.google.firebase.firestore.ListenerRegistration>()
     private companion object {
         const val LOCATION_PERMISSION_REQUEST_CODE = 1000
     }
@@ -82,43 +86,32 @@ class MainActivity : AppCompatActivity() {
         locationSource = FusedLocationSource(this, LOCATION_PERMISSION_REQUEST_CODE)
 
         val mapFragment = supportFragmentManager.findFragmentById(R.id.map_fragment) as MapFragment
-        mapFragment.getMapAsync{ map->
-            var currentPosition : LatLng? = null
-            var selectedPlace: PostcardPlace? = null
-            binding.viewPostcardButton.setOnClickListener {//선택한 장소 정보를 전달하고 엽서 상세 화면 열기
+        mapFragment.getMapAsync { map ->
+            naverMap = map
+
+            binding.viewPostcardButton.setOnClickListener {
                 val place = selectedPlace ?: return@setOnClickListener
                 val distanceMeters = currentPosition?.distanceTo(place.position)
 
-                val detailIntent = Intent(this, PlaceDetailActivity::class.java).apply{
-                    putExtra("placeId",place.id)
-                    putExtra("placeLatitude",place.position.latitude)
-                    putExtra("placeLongitude",place.position.longitude)
-                    putExtra("placeName",place.name)
-                    putExtra("category",place.category)
-                    if(distanceMeters != null){
-                        putExtra("distanceMeters",distanceMeters)
+                val detailIntent = Intent(this, PlaceDetailActivity::class.java).apply {
+                    putExtra("placeId", place.id)
+                    putExtra("placeLatitude", place.position.latitude)
+                    putExtra("placeLongitude", place.position.longitude)
+                    putExtra("placeName", place.name)
+                    putExtra("category", place.category)
+                    place.designId?.let { putExtra("designId", it) }
+                    if (distanceMeters != null) {
+                        putExtra("distanceMeters", distanceMeters)
                     }
                 }
                 startActivity(detailIntent)
             }
 
-            fun updatePlaceTitle(){//선택한 장소의 이름과 현재 위치에서의 거리 표시
-                val place = selectedPlace ?: return
-                val position = currentPosition
-                binding.placeTitleText.text = place.name
-                binding.placeDescriptionText.text = if(position == null){
-                    "${place.category} · 위치 확인 중"
-                }else{
-                    val meters = Math.round(position.distanceTo(place.position))
-                    "${place.category} · ${meters}m"
-                }
-            }
-            //사용자 위치가 바뀌면 선택한 장소까지의 거리 갱신
             map.addOnLocationChangeListener { location ->
-                currentPosition = LatLng(location.latitude,location.longitude)
+                currentPosition = LatLng(location.latitude, location.longitude)
                 updatePlaceTitle()
             }
-            naverMap = map
+
             map.locationSource = locationSource
             map.uiSettings.isLocationButtonEnabled = false
             map.locationTrackingMode = LocationTrackingMode.None
@@ -126,46 +119,38 @@ class MainActivity : AppCompatActivity() {
                 map.locationTrackingMode = LocationTrackingMode.Follow
             }
 
-            // 지도 로고·축척이 상태 표시줄과 장소 시트에 가리지 않도록 여백을 준다
             binding.placeCard.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
                 map.setContentPadding(0, statusBarTop, 0, binding.placeCard.height)
             }
 
-
-            // 핀이 없는 곳을 누르면 선택 취소 (핀을 누르면 마커가 먼저 받아서 여기로 오지 않는다)
             map.setOnMapClickListener { _, _ ->
                 if (selectedPlace == null) return@setOnMapClickListener
                 selectedPlace = null
                 clearPlaceSelection()
             }
 
-            loadLocationConsent(map)
-            for(place in Places.all){
-                val marker = Marker()
-                marker.position = place.position
-                marker.captionText = place.name
-                marker.isHideCollidedCaptions = true
-                marker.icon = markerIcon(place.id)
-                marker.map = map
-                markers[place.id] = marker
-
-                marker.setOnClickListener{
-                    selectedPlace = place
-                    selectPlaceMarker(place.id)
-                    updatePlaceTitle()
-                    val photo = PostcardImages.forPlace(place.id)
-                    binding.placeThumbnail.isVisible = photo != null
-                    photo?.let { binding.placeThumbnail.setImageResource(it) }
-                    binding.viewPostcardButton.visibility = View.VISIBLE
-                    updatePlaceLimitText(place.id)
-                    binding.placeLimitText.visibility = View.VISIBLE
-                    true
-                }
+            // 지도 길게 누르기 -> 누른 위치에 그룹 장소 등록
+            map.setOnMapLongClickListener { _, coord ->
+                showAddGroupPlaceDialog(coord)
             }
+
+            // '+' 버튼 누르기 -> 현재 지도 정중앙 위치에 그룹 장소 등록
+            binding.addPlaceButton.setOnClickListener {
+                showAddGroupPlaceDialog(map.cameraPosition.target)
+            }
+
+            loadLocationConsent(map)
+
+            // 1) 기존 공용 장소 10곳 마커 표시
+            for (place in Places.all) {
+                bindPlaceMarker(map, place)
+            }
+
+            // 2) 내 그룹(inviteCode)의 전용 장소 불러오기
+            loadCurrentGroupAndPlaces(map)
             loadCollectedPlaces()
         }
     }
-
     override fun onStart() {
         super.onStart()
         com.jupjup.app.postcard.IncomingPostcardNotifier.start(this)
@@ -310,6 +295,203 @@ class MainActivity : AppCompatActivity() {
             }
     }
 
+    private fun updatePlaceTitle() {
+        val place = selectedPlace ?: return
+        val position = currentPosition
+        binding.placeTitleText.text = place.name
+        binding.placeDescriptionText.text = if (position == null) {
+            "${place.category} · 위치 확인 중"
+        } else {
+            val meters = Math.round(position.distanceTo(place.position))
+            "${place.category} · ${meters}m"
+        }
+    }
+
+    private fun bindPlaceMarker(map: NaverMap, place: PostcardPlace) {
+        markers[place.id]?.map = null
+
+        val marker = Marker().apply {
+            position = place.position
+            captionText = place.name
+            isHideCollidedCaptions = true
+            icon = markerIcon(place.id)
+            this.map = map
+            setOnClickListener {
+                selectedPlace = place
+                selectPlaceMarker(place.id)
+                updatePlaceTitle()
+                val photo = PostcardImages.forPlace(place.id) ?: R.drawable.postcard_placeholder
+                binding.placeThumbnail.isVisible = true
+                binding.placeThumbnail.setImageResource(photo)
+                binding.viewPostcardButton.visibility = View.VISIBLE
+                updatePlaceLimitText(place.id)
+                binding.placeLimitText.visibility = View.VISIBLE
+                true
+            }
+        }
+        markers[place.id] = marker
+    }
+
+    private fun loadCurrentGroupAndPlaces(map: NaverMap) {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        FirebaseFirestore.getInstance().collection("groups")
+            .whereArrayContains("memberUids", uid)
+            .get()
+            .addOnSuccessListener(this) { snaps ->
+                val groups = snaps.documents.map { doc ->
+                    doc.id to (doc.getString("name") ?: "이름 없는 그룹")
+                }
+                joinedGroups = groups
+
+                groupPlacesListeners.forEach { it.remove() }
+                groupPlacesListeners.clear()
+
+                for ((inviteCode, groupName) in groups) {
+                    observeGroupPlaces(map, inviteCode, groupName)
+                }
+            }
+    }
+
+    private fun observeGroupPlaces(map: NaverMap, inviteCode: String, groupName: String) {
+        val listener = FirebaseFirestore.getInstance()
+            .collection("groups").document(inviteCode)
+            .collection("places")
+            .addSnapshotListener { snapshots, error ->
+                if (error != null || snapshots == null) return@addSnapshotListener
+
+                for (doc in snapshots.documents) {
+                    val lat = doc.getDouble("latitude") ?: continue
+                    val lng = doc.getDouble("longitude") ?: continue
+                    val place = PostcardPlace(
+                        id = doc.id,
+                        name = doc.getString("name") ?: "그룹 장소",
+                        position = LatLng(lat, lng),
+                        category = "그룹 장소 · $groupName",
+                        designId = doc.getString("designId") ?: "classic",
+                        groupId = inviteCode
+                    )
+                    Places.putGroupPlace(place)
+                    bindPlaceMarker(map, place)
+                }
+            }
+        groupPlacesListeners.add(listener)
+    }
+
+    private fun showAddGroupPlaceDialog(coord: LatLng) {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        if (joinedGroups.isEmpty()) {
+            android.widget.Toast.makeText(
+                this,
+                "그룹에 먼저 참여해야 우리 그룹 장소를 등록할 수 있어요.",
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+
+        val density = resources.displayMetrics.density
+        val pad = (20 * density).toInt()
+        val container = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(pad, pad / 2, pad, 0)
+        }
+
+        // 가입한 그룹이 2개 이상이면 그룹 선택 드롭다운을 먼저 표시
+        var groupSpinner: android.widget.Spinner? = null
+        if (joinedGroups.size >= 2) {
+            val tvGroupLabel = android.widget.TextView(this).apply {
+                text = "등록할 그룹 선택"
+                setPadding(0, 0, 0, (6 * density).toInt())
+            }
+            groupSpinner = android.widget.Spinner(this).apply {
+                adapter = android.widget.ArrayAdapter(
+                    this@MainActivity,
+                    android.R.layout.simple_spinner_dropdown_item,
+                    joinedGroups.map { it.second }
+                )
+            }
+            container.addView(tvGroupLabel)
+            container.addView(groupSpinner)
+        }
+
+        val etName = android.widget.EditText(this).apply {
+            hint = "장소명을 입력하세요 (최대 20자)"
+            filters = arrayOf(android.text.InputFilter.LengthFilter(20))
+            setSingleLine()
+            if (joinedGroups.size >= 2) {
+                val params = android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = (12 * density).toInt() }
+                layoutParams = params
+            }
+        }
+        container.addView(etName)
+
+        val singleGroupNotice = if (joinedGroups.size == 1) {
+            "'${joinedGroups[0].second}' 그룹원만 볼 수 있는 엽서 장소를 등록합니다."
+        } else {
+            "선택한 그룹의 멤버끼리만 공유되는 엽서 장소를 등록합니다."
+        }
+
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("우리 그룹 장소 등록")
+            .setMessage(singleGroupNotice)
+            .setView(container)
+            .setPositiveButton("등록") { _, _ ->
+                val placeName = etName.text.toString().trim()
+                if (placeName.isEmpty()) {
+                    android.widget.Toast.makeText(this, "장소명을 입력해주세요.", android.widget.Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+
+                val selectedIndex = groupSpinner?.selectedItemPosition ?: 0
+                val (targetInviteCode, targetGroupName) = joinedGroups[selectedIndex]
+
+                val isDuplicateInGroup = Places.all.any { place ->
+                    place.groupId == targetInviteCode && place.name.equals(placeName, ignoreCase = true)
+                }
+                if (isDuplicateInGroup) {
+                    android.widget.Toast.makeText(
+                        this,
+                        "'$targetGroupName'에 이미 같은 이름의 장소가 등록되어 있어요.",
+                        android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                    return@setPositiveButton
+                }
+
+                val placeData = hashMapOf(
+                    "name" to placeName,
+                    "latitude" to coord.latitude,
+                    "longitude" to coord.longitude,
+                    "designId" to "classic",
+                    "createdBy" to uid,
+                    "createdAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()
+                )
+
+                FirebaseFirestore.getInstance()
+                    .collection("groups").document(targetInviteCode)
+                    .collection("places")
+                    .add(placeData)
+                    .addOnSuccessListener {
+                        android.widget.Toast.makeText(
+                            this,
+                            "'$targetGroupName'에 '$placeName' 장소가 등록되었어요!",
+                            android.widget.Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                    .addOnFailureListener { e ->
+                        android.widget.Toast.makeText(this, "등록 실패: ${e.message}", android.widget.Toast.LENGTH_SHORT).show()
+                    }
+            }
+            .setNegativeButton("취소", null)
+            .show()
+    }
+
+    override fun onDestroy() {
+        groupPlacesListeners.forEach { it.remove() }
+        groupPlacesListeners.clear()
+        super.onDestroy()
+    }
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,

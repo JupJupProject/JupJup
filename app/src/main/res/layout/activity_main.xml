@@ -24,6 +24,24 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- 그룹 장소 등록 버튼 -->
+    <ImageButton
+        android:id="@+id/addPlaceButton"
+        android:layout_width="@dimen/touch_target"
+        android:layout_height="@dimen/touch_target"
+        android:layout_marginEnd="@dimen/space_4"
+        android:layout_marginBottom="@dimen/space_3"
+        android:background="@drawable/bg_pill_surface"
+        android:contentDescription="그룹 장소 등록"
+        android:elevation="4dp"
+        android:foreground="?attr/selectableItemBackgroundBorderless"
+        android:scaleType="center"
+        android:src="@android:drawable/ic_input_add"
+        app:layout_constraintBottom_toTopOf="@id/myLocationButton"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_goneMarginBottom="@dimen/space_4"
+        app:tint="@color/ink" />
+
     <!-- 내 위치로 이동: 위치 동의한 경우에만 보인다 -->
     <ImageButton
         android:id="@+id/myLocationButton"

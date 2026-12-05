@@ -7,7 +7,9 @@ data class PostcardPlace(
     val id: String,
     val name: String,
     val position: LatLng,
-    val category: String
+    val category: String,
+    val designId: String? = null,
+    val groupId: String? = null
 )
 
 /** 엽서를 주울 수 있는 장소 10곳. 지도(MainActivity)와 엽서 디자인(필드 노트 좌표 등)이 같이 쓴다. */
@@ -25,5 +27,12 @@ object Places {
         PostcardPlace("mju_campus", "명지대학교 인문캠퍼스", LatLng(37.580597, 126.923025), "학교"),
     )
 
-    fun find(id: String): PostcardPlace? = all.firstOrNull { it.id == id }
+    private val groupPlaces = mutableMapOf<String, PostcardPlace>()
+    fun putGroupPlace(place: PostcardPlace){
+        groupPlaces[place.id] = place
+    }
+    fun clearGroupPlace(){
+        groupPlaces.clear()
+    }
+    fun find(id: String): PostcardPlace? = all.firstOrNull { it.id == id } ?: groupPlaces[id]
 }

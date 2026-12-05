@@ -56,10 +56,19 @@ class PlaceDetailActivity : AppCompatActivity() {
         binding.backButton.setOnClickListener { finish() }
         binding.detailPlaceName.text = placeName
         val placeId = intent.getStringExtra("placeId").orEmpty()
+        val designId = intent.getStringExtra("designId")
+
+        val selectedDesign = if(!designId.isNullOrBlank()){
+            PostcardDesign.entries.firstOrNull{
+                it.name.equals(designId, ignoreCase = true) || it.id.equals(designId, ignoreCase = true)
+            } ?: PostcardDesign.DEFAULT
+        }else{
+            PostcardDesign.DEFAULT
+        }
         // 기본 디자인(클래식) 엽서. 메시지 칸은 비워 두고 소인에는 오늘 날짜
         PostcardRenderer.show(
             binding.detailPostcardContainer,
-            PostcardDesign.DEFAULT,
+            selectedDesign,
             PostcardContent(placeId = placeId, placeName = placeName, message = ""),
         )
         binding.detailCategory.text = category

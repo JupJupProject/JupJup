@@ -38,6 +38,7 @@ class GroupChatActivity : AppCompatActivity() {
     private val auth by lazy { FirebaseAuth.getInstance() }
     private val db by lazy { FirebaseFirestore.getInstance() }
     private var groupCode = ""
+    private var groupName = ""
     private var currentUid = ""
     private var memberNicknames: Map<String, String> = emptyMap()
     private var messageListener: ListenerRegistration? = null
@@ -57,7 +58,8 @@ class GroupChatActivity : AppCompatActivity() {
         }
 
         groupCode = intent.getStringExtra(EXTRA_GROUP_CODE).orEmpty()
-        val groupName = intent.getStringExtra(EXTRA_GROUP_NAME).orEmpty()
+        groupName = intent.getStringExtra(EXTRA_GROUP_NAME).orEmpty()
+
         binding.groupChatTitle.text = groupName.ifBlank { "그룹 채팅" }
         binding.groupChatGroupAvatar.text = groupName.firstOrNull()?.toString() ?: "✉"
 
@@ -178,16 +180,32 @@ class GroupChatActivity : AppCompatActivity() {
             .addOnSuccessListener { postcards ->
                 if (isFinishing || isDestroyed) return@addOnSuccessListener
                 binding.groupChatAttachmentButton.isEnabled = true
-                if (postcards.isEmpty()) {
-                    showMessage("보낼 엽서가 없어요. 지도에서 엽서를 먼저 주워 주세요.")
+
+                // 공용 장소(groupId == null) 또는 현재 이 그룹(groupCode)의 장소 엽서만 필터링
+                val sendable = postcards.filter { postcard ->
+                    val placeGroupId = Places.find(postcard.placeId)?.groupId
+                    placeGroupId == null || placeGroupId == groupCode
+                }
+
+                if (sendable.isEmpty()) {
+                    showMessage("이 그룹에 보낼 수 있는 엽서가 없어요. 지도에서 엽서를 먼저 주워 주세요.")
                     return@addOnSuccessListener
                 }
 
-                val labels = postcards.map { "${it.placeName} (보유 ${it.count}장)" }.toTypedArray()
+                val displayGroupName = groupName.ifBlank { "우리 그룹" }
+                val labels = sendable.map { postcard ->
+                    val isGroupPlace = Places.find(postcard.placeId)?.groupId != null
+                    if (isGroupPlace) {
+                        "${postcard.placeName} [$displayGroupName] (보유 ${postcard.count}장)"
+                    } else {
+                        "${postcard.placeName} (보유 ${postcard.count}장)"
+                    }
+                }.toTypedArray()
+
                 AlertDialog.Builder(this)
                     .setTitle("보낼 엽서 선택")
                     .setItems(labels) { _, which ->
-                        val postcard = postcards[which]
+                        val postcard = sendable[which]
                         startActivity(
                             SendPostcardActivity.intent(this, postcard.placeId)
                                 .putExtra(SendPostcardActivity.EXTRA_GROUP_ID, groupCode)

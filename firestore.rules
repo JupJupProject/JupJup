@@ -4,18 +4,15 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     match /users/{userId} {
-      // 로그인한 사용자가 본인 사용자 문서에 접근하는지 확인합니다.
       function isOwner() {
         return request.auth != null && request.auth.uid == userId;
       }
 
-      // 닉네임이 비어 있지 않은 문자열인지 확인합니다.
       function validNickname() {
         return request.resource.data.nickname is string
             && request.resource.data.nickname.size() > 0;
       }
 
-      // 회원가입 시 필수 개인정보·약관·연령·위치 동의가 기록됐는지 확인합니다.
       function validSignupConsent() {
         return request.resource.data.personalDataConsent == true
             && request.resource.data.privacyPolicyVersion is string
@@ -29,11 +26,9 @@ service cloud.firestore {
             && request.resource.data.locationConsentUpdatedAt == request.time;
       }
 
-      // 본인 문서는 단건 조회만 허용하고 전체 사용자 목록 조회는 막습니다.
       allow get: if isOwner();
       allow list: if false;
 
-      // 필수 필드, 인증 이메일, 닉네임, 가입 동의가 모두 올바를 때만 계정을 만듭니다.
       allow create: if isOwner()
                     && request.resource.data.keys().hasOnly([
                          'uid', 'email', 'nickname', 'nicknameClaimKey', 'createdAt',
@@ -60,7 +55,6 @@ service cloud.firestore {
                     && request.resource.data.createdAt == request.time
                     && validSignupConsent();
 
-      // 본인이 허용된 프로필·동의 항목만 수정할 수 있게 합니다.
       allow update: if isOwner()
                     && request.resource.data.diff(resource.data)
                          .affectedKeys().hasOnly([
@@ -91,38 +85,28 @@ service cloud.firestore {
                       || validSignupConsent()
                     );
 
-      // 본인 사용자 문서 삭제만 허용합니다.
       allow delete: if isOwner();
 
-      // 사용자가 장소별로 획득한 엽서 보유함
+      // 사용자가 장소별로 획득한 엽서 보유함 (기본 10곳 + 그룹 커스텀 장소 모두 허용)
       match /inventory/{placeId} {
-        // 서버 시각을 한국 시간으로 바꿔 날짜별 획득 여부를 비교합니다.
         function koreanDate(t) {
           return (t + duration.value(9, 'h')).date();
         }
 
-        // 허용된 장소 ID, 수량, 획득 시각 형식인지 확인합니다.
         function validCollection() {
           let data = request.resource.data;
-          return placeId in [
-                   'mjc', 'hongje_falls', 'baengnyeon_market', 'saerom_library',
-                   'seodaemun_sports_center', 'baengnyeonsa', 'natural_history_museum',
-                   'gungdong_park', 'pobangteo_market', 'mju_campus'
-                 ]
+          return placeId.size() > 0
               && data.keys().hasOnly(['quantity', 'lastCollectedAt'])
               && data.quantity is int
               && data.lastCollectedAt == request.time;
         }
 
-        // 본인 엽서 보유함에서 단건 조회와 장소별 목록 조회를 허용합니다.
         allow get, list: if isOwner();
 
-        // 처음 획득할 때는 수량 1장으로만 문서를 만들 수 있습니다.
         allow create: if isOwner()
                       && validCollection()
                       && request.resource.data.quantity == 1;
 
-        // 전송할 때 획득 날짜는 유지하고 보유 수량만 줄일 수 있습니다.
         function validSendDecrement() {
           let data = request.resource.data;
           return data.diff(resource.data).affectedKeys().hasOnly(['quantity'])
@@ -131,7 +115,6 @@ service cloud.firestore {
               && data.quantity < resource.data.quantity;
         }
 
-        // 하루가 바뀌면 1장 획득하거나, 전송을 위해 보유 수량을 줄일 수 있습니다.
         allow update: if isOwner()
                       && (
                         (validCollection()
@@ -143,12 +126,9 @@ service cloud.firestore {
     }
 
     match /nicknameClaims/{nicknameKey} {
-      // 예약 문서에 UID는 넣지 않고, 정확한 닉네임 키 조회만 공개합니다.
       allow get: if true;
-      // 닉네임 예약 문서 전체 목록 조회는 차단합니다.
       allow list: if false;
 
-      // 가입 트랜잭션에서 본인 사용자 문서가 같은 닉네임 키를 소유할 때 예약을 만듭니다.
       allow create: if request.auth != null
                     && request.resource.data.keys().hasOnly([])
                     && getAfter(
@@ -158,7 +138,6 @@ service cloud.firestore {
                          /databases/$(database)/documents/users/$(request.auth.uid)
                        ).data.nicknameClaimKey == nicknameKey;
 
-      // 본인이 소유한 예약을 갱신하거나 본인의 새 닉네임 예약 흐름에서 갱신할 수 있습니다.
       allow update: if request.auth != null
                     && request.resource.data.keys().hasOnly([])
                     && (
@@ -168,7 +147,6 @@ service cloud.firestore {
                          ).data.nicknameClaimKey == nicknameKey
                     );
 
-      // 본인 예약 또는 본인 사용자 문서가 가리키는 예약만 삭제할 수 있습니다.
       allow delete: if request.auth != null
                     && (
                       resource.data.uid == request.auth.uid
@@ -179,41 +157,33 @@ service cloud.firestore {
     }
 
     match /groups/{inviteCode} {
-      // 본인 닉네임은 users 문서에서 확인하고, 그룹 문서의 memberNicknames로 공유합니다.
       function myNickname() {
         return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.nickname;
       }
 
-      // 그룹 생성 전에는 기존 문서가 없으므로 닉네임 맵을 빈 맵으로 처리합니다.
       function oldNicknames() {
         return resource == null ? {} : resource.data.get('memberNicknames', {});
       }
 
-      // 쓰기 요청에 포함된 새 닉네임 맵을 읽습니다.
       function newNicknames() {
         return request.resource.data.get('memberNicknames', {});
       }
 
-      // 닉네임 맵에서 현재 사용자 항목만 바뀌었는지 확인합니다.
       function onlyMyNicknameChanged() {
         return newNicknames().diff(oldNicknames()).affectedKeys()
                  .hasOnly([request.auth.uid]);
       }
 
-      // 현재 사용자의 그룹 닉네임이 본인 사용자 문서의 닉네임과 일치하는지 확인합니다.
       function setsMyNickname() {
         return onlyMyNicknameChanged()
             && newNicknames()[request.auth.uid] == myNickname();
       }
 
-      // 로그인한 사용자의 그룹 문서 단건 조회를 허용합니다.
       allow get: if request.auth != null;
 
-      // 그룹 구성원만 그룹 목록 쿼리에서 해당 그룹을 조회할 수 있습니다.
       allow list: if request.auth != null
                   && request.auth.uid in resource.data.memberUids;
 
-      // 그룹장은 본인을 첫 구성원으로 포함하고 필수 필드를 갖춘 그룹만 만들 수 있습니다.
       allow create: if request.auth != null
                     && request.resource.data.keys().hasOnly(
                          ['name', 'ownerUid', 'memberUids', 'memberNicknames', 'createdAt']
@@ -231,7 +201,6 @@ service cloud.firestore {
                     && request.resource.data.name.size() > 0
                     && request.resource.data.createdAt == request.time;
 
-      // 기존 구성원은 유지하면서 본인만 추가되고, 최대 인원과 닉네임 규칙을 지킬 때 참여를 허용합니다.
       function canJoinGroup() {
         return request.auth != null
             && !(request.auth.uid in resource.data.memberUids)
@@ -245,7 +214,6 @@ service cloud.firestore {
             && setsMyNickname();
       }
 
-      // 기존 그룹 구성원도 본인 닉네임 항목만 보완할 수 있습니다.
       function canSetOwnNickname() {
         return request.auth != null
             && request.auth.uid in resource.data.memberUids
@@ -254,7 +222,6 @@ service cloud.firestore {
             && setsMyNickname();
       }
 
-      // 구성원은 본인만 탈퇴시킬 수 있고, 방장 탈퇴 시 새 방장을 구성원 중에서 지정해야 합니다.
       function canLeaveGroup() {
         return request.auth != null
             && request.auth.uid in resource.data.memberUids
@@ -275,28 +242,22 @@ service cloud.firestore {
             );
       }
 
-      // 그룹 문서는 허용된 참여·탈퇴·본인 닉네임 보완 작업만 수정할 수 있습니다.
       allow update: if canJoinGroup() || canLeaveGroup() || canSetOwnNickname();
 
-      // 방장만 탈퇴 후 구성원이 0명인 그룹을 삭제할 수 있습니다.
       allow delete: if request.auth != null
                     && request.auth.uid == resource.data.ownerUid
                     && resource.data.memberUids.size() == 1;
 
-      // 그룹 구성원만 메시지를 읽고 새 메시지를 보낼 수 있습니다.
       match /messages/{messageId} {
-        // 현재 그룹 문서를 읽어 구성원 목록을 확인합니다.
         function groupData() {
           return get(/databases/$(database)/documents/groups/$(inviteCode)).data;
         }
 
-        // 로그인 사용자가 해당 그룹 구성원인지 확인합니다.
         function isGroupMember() {
           return request.auth != null
               && request.auth.uid in groupData().memberUids;
         }
 
-        // 일반 텍스트 메시지 필드, 발신자, 본문 길이, 서버 시각을 검증합니다.
         function isValidTextMessage() {
           let data = request.resource.data;
           return data.keys().hasOnly(['senderUid', 'text', 'sentAt', 'messageType'])
@@ -309,7 +270,6 @@ service cloud.firestore {
               && data.sentAt == request.time;
         }
 
-        // 엽서 메시지는 같은 ID의 전송 기록이 함께 생성되고 필드 내용이 일치해야 합니다.
         function isValidPostcardMessage(messageId) {
           let data = request.resource.data;
           let group = groupData();
@@ -351,26 +311,63 @@ service cloud.firestore {
               && getAfter(transferPath).data.sentAt == request.time;
         }
 
-        // 그룹 구성원에게만 메시지 단건 조회와 목록 읽기를 허용합니다.
         allow get, list: if isGroupMember();
-        // 그룹 구성원은 텍스트 메시지 또는 전송 기록과 연결된 엽서 메시지를 보낼 수 있습니다.
         allow create: if isGroupMember()
                      && (isValidTextMessage() || isValidPostcardMessage(messageId));
-        // 저장된 메시지는 수정하거나 삭제할 수 없습니다.
+        allow update, delete: if false;
+      }
+
+      // 그룹 구성원 전용 커스텀 장소 목록
+      match /places/{placeId} {
+        function groupData() {
+          return get(/databases/$(database)/documents/groups/$(inviteCode)).data;
+        }
+
+        function isGroupMember() {
+          return request.auth != null
+              && request.auth.uid in groupData().memberUids;
+        }
+
+        allow get, list: if isGroupMember();
+
+        allow create: if isGroupMember()
+                      && request.resource.data.keys().hasOnly([
+                           'name', 'latitude', 'longitude', 'designId', 'createdBy', 'createdAt'
+                         ])
+                      && request.resource.data.keys().hasAll([
+                           'name', 'latitude', 'longitude', 'designId', 'createdBy', 'createdAt'
+                         ])
+                      && request.resource.data.name is string
+                      && request.resource.data.name.size() > 0
+                      && request.resource.data.name.size() <= 20
+                      && request.resource.data.latitude is number
+                      && request.resource.data.longitude is number
+                      && request.resource.data.designId in [
+                           'ticket', 'poster', 'classic', 'scrap', 'airmail', 'fieldmap', 'christmas'
+                         ]
+                      && request.resource.data.createdBy == request.auth.uid
+                      && request.resource.data.createdAt == request.time;
+
         allow update, delete: if false;
       }
     }
 
-    // 엽서 전송 기록. 받은 엽서 = receiverUids에 내 uid가 있는 문서, 보낸 엽서 = senderUid가 나인 문서
+    // 엽서 전송 기록
     match /postcardTransfers/{transferId} {
-      // 발신자의 장소별 엽서 보유 문서 경로를 만듭니다.
       function inventoryPath(placeId) {
         return /databases/$(database)/documents/users/$(request.auth.uid)/inventory/$(placeId);
       }
 
-      // 같은 그룹 구성원에게만 보내고, 수신자 수만큼 엽서 수량이 함께 차감되는지 확인합니다.
       function validTransfer() {
         let data = request.resource.data;
+        let isDefaultPlace = data.placeId in [
+          'mjc', 'hongje_falls', 'baengnyeon_market', 'saerom_library',
+          'seodaemun_sports_center', 'baengnyeonsa', 'natural_history_museum',
+          'gungdong_park', 'pobangteo_market', 'mju_campus'
+        ];
+        let isPlaceInTargetGroup = exists(
+          /databases/$(database)/documents/groups/$(data.groupId)/places/$(data.placeId)
+        );
         let group = get(/databases/$(database)/documents/groups/$(data.groupId)).data;
         let receivers = data.receiverUids;
         let before = get(inventoryPath(data.placeId)).data.quantity;
@@ -383,6 +380,7 @@ service cloud.firestore {
                  'senderUid', 'senderNickname', 'receiverUids', 'receiverNicknames',
                  'groupId', 'groupName', 'placeId', 'placeName', 'message', 'targetType', 'sentAt'
                ])
+            && (isDefaultPlace || isPlaceInTargetGroup)
             && data.get('designId', 'ticket')
                in ['ticket', 'poster', 'classic', 'scrap', 'airmail', 'fieldmap', 'christmas']
             && data.senderUid == request.auth.uid
@@ -407,7 +405,6 @@ service cloud.firestore {
       }
 
       // 그룹 전체로 공유한 엽서는 해당 그룹 구성원 모두 읽을 수 있습니다.
-      // 개인 전송 기록은 발신자와 수신자만 읽을 수 있게 유지합니다.
       function canReadGroupSharedTransfer() {
         let group = get(
           /databases/$(database)/documents/groups/$(resource.data.groupId)
@@ -420,16 +417,13 @@ service cloud.firestore {
             && request.auth.uid in group.memberUids;
       }
 
-      // 발신자·수신자 또는 같은 그룹의 그룹 전체 전송 구성원만 읽을 수 있습니다.
       allow get, list: if request.auth != null
                        && (request.auth.uid == resource.data.senderUid
                          || request.auth.uid in resource.data.receiverUids
                          || canReadGroupSharedTransfer());
 
-      // 검증을 통과한 전송 기록 생성만 허용합니다.
       allow create: if request.auth != null && validTransfer();
 
-      // 전송 기록은 생성 후 수정하거나 삭제할 수 없습니다.
       allow update, delete: if false;
     }
   }
