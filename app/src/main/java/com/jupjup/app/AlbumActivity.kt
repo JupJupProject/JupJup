@@ -62,6 +62,11 @@ class AlbumActivity : AppCompatActivity() {
     private var collectedCount: Int? = null
     private var sentCount: Int? = null
 
+    override fun onStart() {
+        super.onStart()
+        com.jupjup.app.postcard.IncomingPostcardNotifier.start(this)
+    }
+
     override fun onResume() {
         super.onResume()
         updateStats()

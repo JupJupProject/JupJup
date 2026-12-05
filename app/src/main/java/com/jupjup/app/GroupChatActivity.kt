@@ -76,6 +76,7 @@ class GroupChatActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        com.jupjup.app.postcard.IncomingPostcardNotifier.start(this)
         isActivityStarted = true
         if (groupCode.isNotBlank() && currentUid.isNotBlank()) loadGroupAndListen()
     }

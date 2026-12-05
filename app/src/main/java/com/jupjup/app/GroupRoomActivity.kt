@@ -85,6 +85,7 @@ class GroupRoomActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        com.jupjup.app.postcard.IncomingPostcardNotifier.start(this)
         if (isFinishing || inviteCode.isBlank() || auth.currentUser == null) return
         listenToGroup()
     }
