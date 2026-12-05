@@ -219,50 +219,60 @@
                 android:textStyle="bold" />
 
             <LinearLayout
-                android:id="@+id/groupRoomPostcardList"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="vertical" />
-
-            <LinearLayout
                 android:id="@+id/groupRoomEmptyPostcards"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
                 android:minHeight="260dp"
                 android:background="@color/surface"
                 android:elevation="1dp"
-                android:gravity="center"
+                android:gravity="center_horizontal"
                 android:orientation="vertical"
                 android:padding="20dp">
 
-                <TextView
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
-                    android:background="@color/brand_tint"
+                <LinearLayout
+                    android:id="@+id/groupRoomEmptyPostcardState"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
                     android:gravity="center"
-                    android:text="✉"
-                    android:textColor="@color/brand_primary"
-                    android:textSize="28sp" />
+                    android:orientation="vertical">
 
-                <TextView
+                    <TextView
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:background="@color/brand_tint"
+                        android:gravity="center"
+                        android:text="✉"
+                        android:textColor="@color/brand_primary"
+                        android:textSize="28sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:gravity="center"
+                        android:text="아직 공유된 엽서가 없어요"
+                        android:textColor="@color/ink"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center"
+                        android:text="그룹에 엽서를 보내면 이곳에서 함께 볼 수 있어요."
+                        android:textColor="@color/ink_secondary"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/groupRoomPostcardList"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:gravity="center"
-                    android:text="아직 공유된 엽서가 없어요"
-                    android:textColor="@color/ink"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:gravity="center"
-                    android:text="그룹에 엽서를 보내면 이곳에서 함께 볼 수 있어요."
-                    android:textColor="@color/ink_secondary"
-                    android:textSize="14sp" />
+                    android:orientation="vertical"
+                    android:visibility="gone" />
 
                 <Button
                     android:id="@+id/groupRoomSendPostcardButton"

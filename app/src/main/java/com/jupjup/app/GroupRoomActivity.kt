@@ -7,6 +7,8 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -16,13 +18,22 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.MetadataChanges
+import com.google.firebase.firestore.Query
 import com.jupjup.app.databinding.ActivityGroupRoomBinding
+import com.jupjup.app.postcard.EXTRA_TRANSFER_ID
 import com.jupjup.app.postcard.OwnedPostcardRepository
+import com.jupjup.app.postcard.PostcardImages
+import com.jupjup.app.postcard.ReceivedPostcardDetailActivity
 import com.jupjup.app.postcard.SendPostcardActivity
+import com.jupjup.app.postcard.SentPostcard
+import com.jupjup.app.postcard.SentPostcardDetailActivity
+import com.jupjup.app.postcard.TargetType
+import com.jupjup.app.postcard.formatPostcardDate
 
 class GroupRoomActivity : AppCompatActivity() {
     private lateinit var binding: ActivityGroupRoomBinding
@@ -32,6 +43,9 @@ class GroupRoomActivity : AppCompatActivity() {
     private var inviteCode = ""
     private var nicknameBackfillTried = false
     private var groupListener: ListenerRegistration? = null
+    private var sharedPostcardsListener: ListenerRegistration? = null
+    private var sharedPostcardsGroupCreatedAt: Timestamp? = null
+    private var isActivityStarted = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -85,14 +99,20 @@ class GroupRoomActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        isActivityStarted = true
         com.jupjup.app.postcard.IncomingPostcardNotifier.start(this)
         if (isFinishing || inviteCode.isBlank() || auth.currentUser == null) return
         listenToGroup()
     }
 
     override fun onStop() {
+        isActivityStarted = false
         groupListener?.remove()
         groupListener = null
+        sharedPostcardsListener?.remove()
+        sharedPostcardsListener = null
+        sharedPostcardsGroupCreatedAt = null
+        renderSharedPostcards(emptyList())
         super.onStop()
     }
 
@@ -133,6 +153,12 @@ class GroupRoomActivity : AppCompatActivity() {
                 binding.groupRoomInviteCodeTextView.text = inviteCode
                 val memberNicknames = (group.get("memberNicknames") as? Map<*, *>).orEmpty()
                 renderMemberChips(user.uid, memberUids, memberNicknames)
+                val groupCreatedAt = group.getTimestamp("createdAt")
+                if (!group.metadata.isFromCache && groupCreatedAt != null &&
+                    sharedPostcardsGroupCreatedAt != groupCreatedAt
+                ) {
+                    listenToSharedPostcards(groupCreatedAt)
+                }
 
                 if (memberNicknames[user.uid].let { it !is String || it.isBlank() } &&
                     !nicknameBackfillTried
@@ -141,6 +167,68 @@ class GroupRoomActivity : AppCompatActivity() {
                     backfillMyNickname(user.uid)
                 }
             }
+    }
+
+    /** 그룹 전체 전송만 이 공유 목록에 표시합니다. 개인 전송은 개인·수신자만 확인합니다. */
+    private fun listenToSharedPostcards(groupCreatedAt: Timestamp) {
+        sharedPostcardsListener?.remove()
+        if (sharedPostcardsGroupCreatedAt != null && sharedPostcardsGroupCreatedAt != groupCreatedAt) {
+            renderSharedPostcards(emptyList())
+        }
+        sharedPostcardsGroupCreatedAt = groupCreatedAt
+        sharedPostcardsListener = db.collection(SentPostcard.COLLECTION)
+            .whereEqualTo(SentPostcard.FIELD_GROUP_ID, inviteCode)
+            .whereEqualTo(SentPostcard.FIELD_TARGET_TYPE, TargetType.GROUP.name)
+            .whereGreaterThanOrEqualTo(SentPostcard.FIELD_SENT_AT, groupCreatedAt)
+            .orderBy(SentPostcard.FIELD_SENT_AT, Query.Direction.DESCENDING)
+            .addSnapshotListener { snapshot, error ->
+                if (!isActivityStarted || isFinishing || isDestroyed) return@addSnapshotListener
+                if (error != null) {
+                    renderSharedPostcards(emptyList())
+                    showMessage("함께 받은 엽서를 불러오지 못했습니다. Firestore 규칙을 확인해 주세요.")
+                    return@addSnapshotListener
+                }
+
+                val postcards = snapshot?.documents.orEmpty()
+                    .mapNotNull(SentPostcard::fromSnapshot)
+                renderSharedPostcards(postcards)
+            }
+    }
+
+    private fun renderSharedPostcards(postcards: List<SentPostcard>) {
+        val hasPostcards = postcards.isNotEmpty()
+        binding.groupRoomEmptyPostcardState.visibility = if (hasPostcards) View.GONE else View.VISIBLE
+        binding.groupRoomPostcardList.visibility = if (hasPostcards) View.VISIBLE else View.GONE
+        binding.groupRoomPostcardList.removeAllViews()
+
+        postcards.forEach { postcard ->
+            val item = layoutInflater.inflate(
+                R.layout.item_postcard,
+                binding.groupRoomPostcardList,
+                false,
+            )
+            item.findViewById<TextView>(R.id.itemPlaceName).text = postcard.placeName
+            item.findViewById<ImageView>(R.id.postcardThumbnail).setImageResource(
+                PostcardImages.forPlace(postcard.placeId) ?: R.drawable.postcard_placeholder
+            )
+            item.findViewById<TextView>(R.id.itemSubText).text = getString(
+                R.string.postcard_item_sub,
+                postcard.senderNickname,
+                postcard.groupName,
+            )
+            item.findViewById<TextView>(R.id.itemDateText).text = formatPostcardDate(postcard.sentAt)
+            item.setOnClickListener {
+                val detailActivity = if (postcard.senderUid == auth.currentUser?.uid) {
+                    SentPostcardDetailActivity::class.java
+                } else {
+                    ReceivedPostcardDetailActivity::class.java
+                }
+                startActivity(
+                    Intent(this, detailActivity).putExtra(EXTRA_TRANSFER_ID, postcard.id)
+                )
+            }
+            binding.groupRoomPostcardList.addView(item)
+        }
     }
 
     private fun backfillMyNickname(uid: String) {
