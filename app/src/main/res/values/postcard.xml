@@ -8,6 +8,7 @@
     <string name="postcard_image_description">엽서 이미지</string>
     <string name="postcard_item_sub">%1$s · %2$s</string>
     <string name="postcard_label_group">그룹</string>
+    <string name="postcard_chat_visibility_notice">채팅에 첨부하는 엽서와 메시지는 이 그룹 채팅 구성원 모두에게 표시됩니다.</string>
     <string name="postcard_label_message">메시지</string>
     <string name="postcard_message_empty">(메시지 없음)</string>
     <string name="postcard_count_format">%1$d장</string>

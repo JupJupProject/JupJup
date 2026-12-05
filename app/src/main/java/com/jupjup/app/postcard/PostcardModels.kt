@@ -35,4 +35,5 @@ data class SendRequest(
     val targetType: TargetType,
     val message: String,
     val designId: String = PostcardDesign.DEFAULT.id,
+    val showInChat: Boolean = false,
 )

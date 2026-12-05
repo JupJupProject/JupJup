@@ -18,6 +18,8 @@ import androidx.core.view.WindowInsetsCompat
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.MetadataChanges
 import com.jupjup.app.databinding.ActivityGroupRoomBinding
 import com.jupjup.app.postcard.OwnedPostcardRepository
 import com.jupjup.app.postcard.SendPostcardActivity
@@ -29,6 +31,7 @@ class GroupRoomActivity : AppCompatActivity() {
     private var groupName = "그룹"
     private var inviteCode = ""
     private var nicknameBackfillTried = false
+    private var groupListener: ListenerRegistration? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -78,29 +81,48 @@ class GroupRoomActivity : AppCompatActivity() {
             finish()
         }
         binding.bottomNav.navGroupButton.setOnClickListener { finish() }
-
-        loadGroup()
     }
 
     override fun onStart() {
         super.onStart()
         com.jupjup.app.postcard.IncomingPostcardNotifier.start(this)
+        if (isFinishing || inviteCode.isBlank() || auth.currentUser == null) return
+        listenToGroup()
     }
-    private fun loadGroup() {
+
+    override fun onStop() {
+        groupListener?.remove()
+        groupListener = null
+        super.onStop()
+    }
+
+    private fun listenToGroup() {
         val user = auth.currentUser ?: return
-        db.collection(GROUPS_COLLECTION).document(inviteCode).get()
-            .addOnSuccessListener { group ->
+        groupListener?.remove()
+        groupListener = db.collection(GROUPS_COLLECTION).document(inviteCode)
+            .addSnapshotListener(MetadataChanges.INCLUDE) { group, error ->
+                if (isFinishing || isDestroyed) return@addSnapshotListener
+                if (error != null) {
+                    showFirestoreError(error)
+                    if (error.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+                        finish()
+                    }
+                    return@addSnapshotListener
+                }
+                if (group == null) return@addSnapshotListener
                 if (!group.exists()) {
+                    if (group.metadata.isFromCache) return@addSnapshotListener
                     showMessage("그룹을 찾을 수 없습니다.")
                     finish()
-                    return@addOnSuccessListener
+                    return@addSnapshotListener
                 }
                 val memberUids = (group.get("memberUids") as? List<*>)
                     ?.filterIsInstance<String>().orEmpty()
                 if (user.uid !in memberUids) {
-                    showMessage("이 그룹의 구성원만 방을 볼 수 있습니다.")
+                    if (group.metadata.isFromCache) return@addSnapshotListener
+                    showMessage("그룹 구성원에서 나가 그룹방을 닫습니다.")
                     finish()
-                    return@addOnSuccessListener
+                    return@addSnapshotListener
                 }
 
                 groupName = group.getString("name") ?: "그룹"
@@ -119,7 +141,6 @@ class GroupRoomActivity : AppCompatActivity() {
                     backfillMyNickname(user.uid)
                 }
             }
-            .addOnFailureListener { error -> showFirestoreError(error) }
     }
 
     private fun backfillMyNickname(uid: String) {
@@ -129,7 +150,6 @@ class GroupRoomActivity : AppCompatActivity() {
                     ?: return@addOnSuccessListener
                 db.collection(GROUPS_COLLECTION).document(inviteCode)
                     .update("memberNicknames.$uid", nickname)
-                    .addOnSuccessListener { if (!isDestroyed) loadGroup() }
             }
             .addOnFailureListener { }
     }

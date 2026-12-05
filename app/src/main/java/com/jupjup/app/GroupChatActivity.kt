@@ -1,12 +1,15 @@
 package com.jupjup.app
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -17,6 +20,15 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import com.jupjup.app.databinding.ActivityGroupChatBinding
+import com.jupjup.app.postcard.EXTRA_TRANSFER_ID
+import com.jupjup.app.postcard.OwnedPostcardRepository
+import com.jupjup.app.postcard.PostcardContent
+import com.jupjup.app.postcard.PostcardDesign
+import com.jupjup.app.postcard.PostcardRenderer
+import com.jupjup.app.postcard.ReceivedPostcardDetailActivity
+import com.jupjup.app.postcard.SendPostcardActivity
+import com.jupjup.app.postcard.SentPostcardDetailActivity
+import com.jupjup.app.postcard.TargetType
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -58,9 +70,7 @@ class GroupChatActivity : AppCompatActivity() {
         currentUid = user.uid
 
         binding.groupChatBackButton.setOnClickListener { finish() }
-        binding.groupChatAttachmentButton.setOnClickListener {
-            showMessage("첨부 기능은 아직 연결되지 않았어요.")
-        }
+        binding.groupChatAttachmentButton.setOnClickListener { pickPostcardToSend() }
         binding.groupChatSendButton.setOnClickListener { sendMessage() }
     }
 
@@ -162,6 +172,38 @@ class GroupChatActivity : AppCompatActivity() {
             }
     }
 
+    private fun pickPostcardToSend() {
+        binding.groupChatAttachmentButton.isEnabled = false
+        OwnedPostcardRepository.loadOwnedPostcards()
+            .addOnSuccessListener { postcards ->
+                if (isFinishing || isDestroyed) return@addOnSuccessListener
+                binding.groupChatAttachmentButton.isEnabled = true
+                if (postcards.isEmpty()) {
+                    showMessage("보낼 엽서가 없어요. 지도에서 엽서를 먼저 주워 주세요.")
+                    return@addOnSuccessListener
+                }
+
+                val labels = postcards.map { "${it.placeName} (보유 ${it.count}장)" }.toTypedArray()
+                AlertDialog.Builder(this)
+                    .setTitle("보낼 엽서 선택")
+                    .setItems(labels) { _, which ->
+                        val postcard = postcards[which]
+                        startActivity(
+                            SendPostcardActivity.intent(this, postcard.placeId)
+                                .putExtra(SendPostcardActivity.EXTRA_GROUP_ID, groupCode)
+                                .putExtra(SendPostcardActivity.EXTRA_SHOW_IN_CHAT, true)
+                        )
+                    }
+                    .setNegativeButton("취소", null)
+                    .show()
+            }
+            .addOnFailureListener {
+                if (isFinishing || isDestroyed) return@addOnFailureListener
+                binding.groupChatAttachmentButton.isEnabled = true
+                showMessage("보유 엽서를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.")
+            }
+    }
+
     private fun renderMessages(messages: List<DocumentSnapshot>) {
         val messageList = binding.groupChatMessageList
         while (messageList.childCount > 1) {
@@ -180,9 +222,15 @@ class GroupChatActivity : AppCompatActivity() {
                 }
             }
 
-            val text = message.getString(FIELD_TEXT)?.takeIf { it.isNotBlank() } ?: return@forEach
             val senderUid = message.getString(FIELD_SENDER_UID).orEmpty()
-            addMessageRow(senderUid, text, sentAt)
+            when (message.getString(FIELD_MESSAGE_TYPE) ?: MESSAGE_TYPE_TEXT) {
+                MESSAGE_TYPE_TEXT -> {
+                    val text = message.getString(FIELD_TEXT)?.takeIf { it.isNotBlank() }
+                        ?: return@forEach
+                    addMessageRow(senderUid, text, sentAt)
+                }
+                MESSAGE_TYPE_POSTCARD -> addPostcardMessageRow(message, senderUid, sentAt)
+            }
         }
         scrollToLatestMessage()
     }
@@ -207,6 +255,88 @@ class GroupChatActivity : AppCompatActivity() {
 
     private fun addMessageRow(senderUid: String, text: String, sentAt: Date?) {
         val isMine = senderUid == currentUid
+        val bubble = TextView(this).apply {
+            this.text = text
+            maxWidth = dp(if (isMine) 240 else 250)
+            setTextAppearance(R.style.TextAppearance_JupJup_Body)
+            setPadding(
+                resources.getDimensionPixelSize(R.dimen.bubble_padding_horizontal),
+                resources.getDimensionPixelSize(R.dimen.bubble_padding_vertical),
+                resources.getDimensionPixelSize(R.dimen.bubble_padding_horizontal),
+                resources.getDimensionPixelSize(R.dimen.bubble_padding_vertical)
+            )
+            setBackgroundResource(
+                if (isMine) R.drawable.bg_chat_bubble_outgoing else R.drawable.bg_chat_bubble
+            )
+        }
+        addMessageContentRow(senderUid, sentAt, bubble)
+    }
+
+    private fun addPostcardMessageRow(message: DocumentSnapshot, senderUid: String, sentAt: Date?) {
+        val transferId = message.getString(FIELD_POSTCARD_TRANSFER_ID) ?: return
+        val placeId = message.getString(FIELD_POSTCARD_PLACE_ID) ?: return
+        val targetType = TargetType.entries.firstOrNull {
+            it.name == message.getString(FIELD_POSTCARD_TARGET_TYPE)
+        } ?: return
+        val receiverUids = (message.get("receiverUids") as? List<*>)
+            ?.filterIsInstance<String>().orEmpty()
+        val receiverNicknames = (message.get("receiverNicknames") as? List<*>)
+            ?.filterIsInstance<String>().orEmpty()
+        val senderNickname = message.getString(FIELD_SENDER_NICKNAME)
+            ?.takeIf { it.isNotBlank() }
+            ?: memberNicknames[senderUid]
+            ?: "알 수 없는 사용자"
+        val placeName = message.getString(FIELD_POSTCARD_PLACE_NAME).orEmpty()
+        val groupName = message.getString(FIELD_POSTCARD_GROUP_NAME).orEmpty()
+        val postcard = FrameLayout(this)
+        val cardWidth = dp(236)
+        PostcardRenderer.show(
+            postcard,
+            PostcardDesign.of(message.getString(FIELD_POSTCARD_DESIGN_ID)),
+            PostcardContent(
+                placeId = placeId,
+                placeName = placeName,
+                message = message.getString(FIELD_TEXT).orEmpty(),
+                date = sentAt,
+                to = if (targetType == TargetType.GROUP) {
+                    groupName
+                } else {
+                    receiverNicknames.firstOrNull().orEmpty()
+                },
+                from = senderNickname,
+            ),
+            emptyMessage = getString(R.string.postcard_message_empty),
+        )
+
+        if (senderUid == currentUid || currentUid in receiverUids) {
+            postcard.setOnClickListener {
+                val detailActivity = if (senderUid == currentUid) {
+                    SentPostcardDetailActivity::class.java
+                } else {
+                    ReceivedPostcardDetailActivity::class.java
+                }
+                startActivity(
+                    Intent(this, detailActivity).putExtra(EXTRA_TRANSFER_ID, transferId)
+                )
+            }
+        }
+        addMessageContentRow(
+            senderUid = senderUid,
+            sentAt = sentAt,
+            bubble = postcard,
+            senderNickname = senderNickname,
+            bubbleLayoutParams = LinearLayout.LayoutParams(cardWidth, cardWidth * 2 / 3),
+        )
+    }
+
+    private fun addMessageContentRow(
+        senderUid: String,
+        sentAt: Date?,
+        bubble: View,
+        senderNickname: String? = null,
+        bubbleLayoutParams: LinearLayout.LayoutParams? = null,
+    ) {
+        val isMine = senderUid == currentUid
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = if (isMine) Gravity.END else Gravity.START
@@ -218,7 +348,7 @@ class GroupChatActivity : AppCompatActivity() {
             bottomMargin = dp(12)
         }
 
-        val nickname = memberNicknames[senderUid] ?: "알 수 없는 사용자"
+        val nickname = senderNickname ?: memberNicknames[senderUid] ?: "알 수 없는 사용자"
         if (!isMine) {
             val avatar = TextView(this).apply {
                 this.text = nickname.firstOrNull()?.toString() ?: "?"
@@ -251,20 +381,6 @@ class GroupChatActivity : AppCompatActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.BOTTOM
         }
-        val bubble = TextView(this).apply {
-            this.text = text
-            maxWidth = dp(if (isMine) 240 else 250)
-            setTextAppearance(R.style.TextAppearance_JupJup_Body)
-            setPadding(
-                resources.getDimensionPixelSize(R.dimen.bubble_padding_horizontal),
-                resources.getDimensionPixelSize(R.dimen.bubble_padding_vertical),
-                resources.getDimensionPixelSize(R.dimen.bubble_padding_horizontal),
-                resources.getDimensionPixelSize(R.dimen.bubble_padding_vertical)
-            )
-            setBackgroundResource(
-                if (isMine) R.drawable.bg_chat_bubble_outgoing else R.drawable.bg_chat_bubble
-            )
-        }
         val time = TextView(this).apply {
             this.text = sentAt?.let {
                 SimpleDateFormat(TIME_FORMAT, Locale.KOREA).format(it)
@@ -278,9 +394,9 @@ class GroupChatActivity : AppCompatActivity() {
         )
         if (isMine) {
             line.addView(time, timeParams.apply { marginEnd = dp(6) })
-            line.addView(bubble)
+            if (bubbleLayoutParams == null) line.addView(bubble) else line.addView(bubble, bubbleLayoutParams)
         } else {
-            line.addView(bubble)
+            if (bubbleLayoutParams == null) line.addView(bubble) else line.addView(bubble, bubbleLayoutParams)
             line.addView(time, timeParams.apply { marginStart = dp(6) })
         }
         content.addView(line)
@@ -312,8 +428,18 @@ class GroupChatActivity : AppCompatActivity() {
         private const val GROUPS_COLLECTION = "groups"
         private const val MESSAGES_COLLECTION = "messages"
         private const val FIELD_SENDER_UID = "senderUid"
+        private const val FIELD_SENDER_NICKNAME = "senderNickname"
         private const val FIELD_TEXT = "text"
         private const val FIELD_SENT_AT = "sentAt"
+        private const val FIELD_MESSAGE_TYPE = "messageType"
+        private const val MESSAGE_TYPE_TEXT = "TEXT"
+        private const val MESSAGE_TYPE_POSTCARD = "POSTCARD"
+        private const val FIELD_POSTCARD_TRANSFER_ID = "postcardTransferId"
+        private const val FIELD_POSTCARD_PLACE_ID = "placeId"
+        private const val FIELD_POSTCARD_PLACE_NAME = "placeName"
+        private const val FIELD_POSTCARD_GROUP_NAME = "groupName"
+        private const val FIELD_POSTCARD_DESIGN_ID = "designId"
+        private const val FIELD_POSTCARD_TARGET_TYPE = "targetType"
         private const val MAX_MESSAGE_LENGTH = 500
         private const val DATE_FORMAT = "yyyy년 M월 d일"
         private const val TIME_FORMAT = "a h:mm"

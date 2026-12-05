@@ -296,11 +296,12 @@ service cloud.firestore {
               && request.auth.uid in groupData().memberUids;
         }
 
-        // 메시지 필드, 발신자, 본문 길이, 서버 시각을 검증합니다.
-        function isValidMessage() {
+        // 일반 텍스트 메시지 필드, 발신자, 본문 길이, 서버 시각을 검증합니다.
+        function isValidTextMessage() {
           let data = request.resource.data;
-          return data.keys().hasOnly(['senderUid', 'text', 'sentAt'])
+          return data.keys().hasOnly(['senderUid', 'text', 'sentAt', 'messageType'])
               && data.keys().hasAll(['senderUid', 'text', 'sentAt'])
+              && data.get('messageType', 'TEXT') == 'TEXT'
               && data.senderUid == request.auth.uid
               && data.text is string
               && data.text.size() > 0
@@ -308,10 +309,53 @@ service cloud.firestore {
               && data.sentAt == request.time;
         }
 
+        // 엽서 메시지는 같은 ID의 전송 기록이 함께 생성되고 필드 내용이 일치해야 합니다.
+        function isValidPostcardMessage(messageId) {
+          let data = request.resource.data;
+          let group = groupData();
+          let transferPath = /databases/$(database)/documents/postcardTransfers/$(messageId);
+          return data.keys().hasOnly([
+                   'senderUid', 'senderNickname', 'text', 'sentAt', 'messageType',
+                   'postcardTransferId', 'groupName', 'placeId', 'placeName',
+                   'designId', 'targetType', 'receiverUids', 'receiverNicknames'
+                 ])
+              && data.keys().hasAll([
+                   'senderUid', 'senderNickname', 'text', 'sentAt', 'messageType',
+                   'postcardTransferId', 'groupName', 'placeId', 'placeName',
+                   'designId', 'targetType', 'receiverUids', 'receiverNicknames'
+                 ])
+              && data.messageType == 'POSTCARD'
+              && data.postcardTransferId == messageId
+              && data.senderUid == request.auth.uid
+              && data.text is string
+              && data.text.size() <= 50
+              && data.sentAt == request.time
+              && data.groupName is string
+              && data.groupName == group.name
+              && data.placeId is string
+              && data.placeName is string
+              && data.placeName.size() > 0
+              && existsAfter(transferPath)
+              && !exists(transferPath)
+              && getAfter(transferPath).data.senderUid == data.senderUid
+              && getAfter(transferPath).data.senderNickname == data.senderNickname
+              && getAfter(transferPath).data.message == data.text
+              && getAfter(transferPath).data.groupId == inviteCode
+              && getAfter(transferPath).data.groupName == data.groupName
+              && getAfter(transferPath).data.placeId == data.placeId
+              && getAfter(transferPath).data.placeName == data.placeName
+              && getAfter(transferPath).data.designId == data.designId
+              && getAfter(transferPath).data.targetType == data.targetType
+              && getAfter(transferPath).data.receiverUids == data.receiverUids
+              && getAfter(transferPath).data.receiverNicknames == data.receiverNicknames
+              && getAfter(transferPath).data.sentAt == request.time;
+        }
+
         // 그룹 구성원에게만 메시지 단건 조회와 목록 읽기를 허용합니다.
         allow get, list: if isGroupMember();
-        // 그룹 구성원은 본인 UID로 1~500자 메시지만 보낼 수 있습니다.
-        allow create: if isGroupMember() && isValidMessage();
+        // 그룹 구성원은 텍스트 메시지 또는 전송 기록과 연결된 엽서 메시지를 보낼 수 있습니다.
+        allow create: if isGroupMember()
+                     && (isValidTextMessage() || isValidPostcardMessage(messageId));
         // 저장된 메시지는 수정하거나 삭제할 수 없습니다.
         allow update, delete: if false;
       }
@@ -339,7 +383,8 @@ service cloud.firestore {
                  'senderUid', 'senderNickname', 'receiverUids', 'receiverNicknames',
                  'groupId', 'groupName', 'placeId', 'placeName', 'message', 'targetType', 'sentAt'
                ])
-            && data.get('designId', 'classic') in ['classic', 'scrap', 'airmail', 'fieldmap', 'christmas']
+            && data.get('designId', 'ticket')
+               in ['ticket', 'poster', 'classic', 'scrap', 'airmail', 'fieldmap', 'christmas']
             && data.senderUid == request.auth.uid
             && data.senderNickname
                == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.nickname
