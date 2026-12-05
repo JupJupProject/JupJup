@@ -20,6 +20,7 @@ object FirestorePostcardRepository : PostcardRepository {
     private const val USERS = "users"
     private const val INVENTORY = "inventory"
     private const val GROUPS = "groups"
+    private const val MESSAGES = "messages"
 
     private val auth get() = FirebaseAuth.getInstance()
     private val db get() = FirebaseFirestore.getInstance()
@@ -100,6 +101,11 @@ object FirestorePostcardRepository : PostcardRepository {
         val userRef = db.collection(USERS).document(uid)
         val groupRef = db.collection(GROUPS).document(request.group.id)
         val transferRef = db.collection(SentPostcard.COLLECTION).document()
+        val chatMessageRef = if (request.showInChat) {
+            groupRef.collection(MESSAGES).document(transferRef.id)
+        } else {
+            null
+        }
 
         db.runTransaction { transaction ->
             // 트랜잭션 규칙: 읽기를 전부 끝낸 뒤에 쓰기
@@ -145,6 +151,7 @@ object FirestorePostcardRepository : PostcardRepository {
             // lastCollectedAt은 건드리지 않는다 (A의 하루 1회 획득 판정에 쓰임)
             transaction.update(inventoryRef, "quantity", (owned - receivers.size).toLong())
             transaction.set(transferRef, transfer.toFirestoreMap())
+            chatMessageRef?.let { transaction.set(it, transfer.toChatMessageMap()) }
             transfer.copy(sentAt = Date())
         }
             .addOnSuccessListener { onResult(Result.success(it)) }
@@ -161,6 +168,23 @@ object FirestorePostcardRepository : PostcardRepository {
         }
         return PostcardGroup(id, name, members)
     }
+
+    /** 채팅 메시지 ID를 전송 기록 ID와 같게 해 메시지와 엽서 상세를 안전하게 연결한다. */
+    private fun SentPostcard.toChatMessageMap(): Map<String, Any> = mapOf(
+        "senderUid" to senderUid,
+        "senderNickname" to senderNickname,
+        "text" to message,
+        "sentAt" to com.google.firebase.firestore.FieldValue.serverTimestamp(),
+        "messageType" to "POSTCARD",
+        "postcardTransferId" to id,
+        "groupName" to groupName,
+        "placeId" to placeId,
+        "placeName" to placeName,
+        "designId" to designId,
+        "targetType" to targetType.name,
+        "receiverUids" to receiverUids,
+        "receiverNicknames" to receiverNicknames,
+    )
 
     /** 최신순. 방금 보내서 서버 시각이 아직 없는 기록(sentAt == null)은 맨 위 */
     private fun List<DocumentSnapshot>.toTransfers(): List<SentPostcard> =

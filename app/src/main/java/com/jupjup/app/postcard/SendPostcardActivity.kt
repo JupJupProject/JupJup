@@ -61,6 +61,8 @@ class SendPostcardActivity : AppCompatActivity() {
         binding = ActivitySendPostcardBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setupPostcardScreen()
+        binding.sendChatVisibilityNotice.isVisible =
+            intent.getBooleanExtra(EXTRA_SHOW_IN_CHAT, false)
 
         placeNameText = findViewById(R.id.sendPlaceName)
         ownedCountText = findViewById(R.id.sendOwnedCount)
@@ -236,7 +238,8 @@ class SendPostcardActivity : AppCompatActivity() {
             receivers = receivers,
             targetType = selectedTargetType(),
             message = message,
-            designId = selectedDesign.id
+            designId = selectedDesign.id,
+            showInChat = intent.getBooleanExtra(EXTRA_SHOW_IN_CHAT, false),
         )
         repository.send(request) { result ->
             if (isDestroyed) return@send
@@ -277,6 +280,8 @@ class SendPostcardActivity : AppCompatActivity() {
 
         /** 그룹 방에서 넘겨줄 그룹 ID(초대 코드). 전송 화면에서 이 그룹을 미리 선택 */
         const val EXTRA_GROUP_ID = "groupId"
+        /** 채팅 첨부로 연 경우, 전송 기록을 그룹 채팅에도 원자적으로 남긴다. */
+        const val EXTRA_SHOW_IN_CHAT = "showInChat"
         fun intent(context: Context, placeId: String): Intent =
             Intent(context, SendPostcardActivity::class.java).putExtra(EXTRA_PLACE_ID, placeId)
     }
