@@ -1,6 +1,7 @@
 package com.jupjup.app.postcard
 
 import androidx.annotation.DrawableRes
+import com.jupjup.app.Places
 import com.jupjup.app.R
 
 object PostcardImages{
@@ -16,6 +17,13 @@ object PostcardImages{
         "gungdong_park" -> R.drawable.postcard_gungdong_park
         "pobangteo_market" -> R.drawable.postcard_pobangteo_market
         "mju_campus" -> R.drawable.postcard_mju_campus
-        else -> null
+        else -> groupPlaceArt(placeId)
+    }
+
+    /** 그룹 장소는 사진 대신 등록할 때 고른 그림(꽃·고양이·강아지). 아직 불러오지 않은 장소면 null */
+    @DrawableRes
+    private fun groupPlaceArt(placeId: String): Int? {
+        val place = Places.find(placeId)?.takeIf { it.groupId != null } ?: return null
+        return PostcardArt.of(place.artId, place.id).drawable
     }
 }

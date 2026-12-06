@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    그룹 장소 엽서 그림: 고양이 (살구색 배경)
+    3:2 엽서 사진 칸에 centerCrop으로 들어가고, 지도 핀은 가운데 정사각형만 잘라 쓴다.
+    그래서 그림은 가운데(x 100~200)에 모아 둔다. 그룹 장소 그림 목록은 postcard/PostcardArt.kt
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="300dp"
+    android:height="200dp"
+    android:viewportWidth="300"
+    android:viewportHeight="200">
+    <path
+        android:fillColor="#FFE9D6"
+        android:pathData="M0,0 H300 V200 H0 Z" />
+    <path
+        android:fillColor="#FFDAD3"
+        android:pathData="M66,52 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 Z" />
+    <path
+        android:fillColor="#FFDAD3"
+        android:pathData="M81,40 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z" />
+    <path
+        android:fillColor="#FFDAD3"
+        android:pathData="M222,48 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 Z" />
+    <path
+        android:fillColor="#FFDAD3"
+        android:pathData="M237,60 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z" />
+    <path
+        android:fillColor="#F3D9C6"
+        android:pathData="M0,162 Q150,132 300,162 L300,200 L0,200 Z" />
+    <path
+        android:strokeColor="#F2A65A"
+        android:strokeWidth="12"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M176,160 Q216,164 206,120" />
+    <path
+        android:strokeColor="#D9863F"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M210,134 L201,136" />
+    <path
+        android:fillColor="#F2A65A"
+        android:pathData="M112,146 a38,32 0 1,0 76,0 a38,32 0 1,0 -76,0 Z" />
+    <path
+        android:fillColor="#FFF4E6"
+        android:pathData="M130,152 a20,19 0 1,0 40,0 a20,19 0 1,0 -40,0 Z" />
+    <path
+        android:fillColor="#F2A65A"
+        android:pathData="M118,80 L116,48 L144,66 Z" />
+    <path
+        android:fillColor="#F2A65A"
+        android:pathData="M182,80 L184,48 L156,66 Z" />
+    <path
+        android:fillColor="#FFB3A7"
+        android:pathData="M123,72 L122,56 L137,66 Z" />
+    <path
+        android:fillColor="#FFB3A7"
+        android:pathData="M177,72 L178,56 L163,66 Z" />
+    <path
+        android:fillColor="#F2A65A"
+        android:pathData="M113,93 a37,31 0 1,0 74,0 a37,31 0 1,0 -74,0 Z" />
+    <path
+        android:strokeColor="#D9863F"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M150,63 L150,72 M141,65 L143,72 M159,65 L157,72" />
+    <path
+        android:fillColor="#2B1714"
+        android:pathData="M131.5,93 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M136,91.5 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0 Z" />
+    <path
+        android:fillColor="#2B1714"
+        android:pathData="M159.5,93 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M164,91.5 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0 Z" />
+    <path
+        android:fillColor="#FFB3A7"
+        android:fillAlpha="0.8"
+        android:pathData="M122.5,104 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0 Z" />
+    <path
+        android:fillColor="#FFB3A7"
+        android:fillAlpha="0.8"
+        android:pathData="M166.5,104 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0 Z" />
+    <path
+        android:fillColor="#E5737A"
+        android:pathData="M146,101 L154,101 L150,105.5 Z" />
+    <path
+        android:strokeColor="#2B1714"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M150,105.5 Q146,111 141,108 M150,105.5 Q154,111 159,108" />
+    <path
+        android:strokeColor="#2B1714"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M119,98 L103,95 M119,104 L103,106 M181,98 L197,95 M181,104 L197,106" />
+    <path
+        android:fillColor="#FFF4E6"
+        android:pathData="M127,174 a10,7 0 1,0 20,0 a10,7 0 1,0 -20,0 Z" />
+    <path
+        android:fillColor="#FFF4E6"
+        android:pathData="M153,174 a10,7 0 1,0 20,0 a10,7 0 1,0 -20,0 Z" />
+</vector>

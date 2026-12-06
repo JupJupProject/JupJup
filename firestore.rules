@@ -332,11 +332,13 @@ service cloud.firestore {
 
         allow create: if isGroupMember()
                       && request.resource.data.keys().hasOnly([
-                           'name', 'latitude', 'longitude', 'designId', 'createdBy', 'createdAt'
+                           'name', 'latitude', 'longitude', 'designId', 'art', 'createdBy', 'createdAt'
                          ])
                       && request.resource.data.keys().hasAll([
                            'name', 'latitude', 'longitude', 'designId', 'createdBy', 'createdAt'
                          ])
+                      // 엽서·지도 핀 그림 (PostcardArt). 예전 앱 버전은 보내지 않으므로 선택 필드
+                      && request.resource.data.get('art', 'flower') in ['flower', 'cat', 'dog']
                       && request.resource.data.name is string
                       && request.resource.data.name.size() > 0
                       && request.resource.data.name.size() <= 20

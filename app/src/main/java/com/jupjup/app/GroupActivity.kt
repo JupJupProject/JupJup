@@ -221,13 +221,13 @@ class GroupActivity : AppCompatActivity() {
 
         groups.forEach { group ->
             val item = layoutInflater.inflate(R.layout.item_group, binding.groupListContainer, false)
-            item.findViewById<TextView>(R.id.groupAvatarTextView).text =
-                group.name.firstOrNull()?.toString() ?: "✉"
-            // 아바타 톤은 순서대로 돌려 쓴다(DESIGN.md "4. 색" 아바타)
-            item.findViewById<TextView>(R.id.groupAvatarTextView).backgroundTintList =
-                androidx.core.content.ContextCompat.getColorStateList(
-                    this, AVATAR_TONES[binding.groupListContainer.childCount % AVATAR_TONES.size]
-                )
+            val avatar = item.findViewById<TextView>(R.id.groupAvatarTextView)
+            avatar.text = group.name.firstOrNull()?.toString() ?: "✉"
+            // 그룹 색: 그룹 ID로 고정. 지도에서 이 그룹 장소 핀 테두리도 같은 색(GroupColors)
+            val tone = GroupColors.of(group.id)
+            avatar.backgroundTintList =
+                androidx.core.content.ContextCompat.getColorStateList(this, tone.container)
+            avatar.setTextColor(androidx.core.content.ContextCompat.getColor(this, tone.strong))
             item.findViewById<TextView>(R.id.groupNameTextView).text = group.name
             item.findViewById<TextView>(R.id.groupMemberCountTextView).text =
                 "멤버 ${group.memberCount}/${MAX_GROUP_MEMBERS}명"
@@ -305,9 +305,6 @@ class GroupActivity : AppCompatActivity() {
     }
 
     companion object {
-        private val AVATAR_TONES = intArrayOf(
-            R.color.avatar_mint, R.color.avatar_sky, R.color.avatar_butter, R.color.avatar_sand
-        )
         const val GROUPS_COLLECTION = "groups"
         const val USERS_COLLECTION = "users"
         const val MAX_GROUP_MEMBERS = 4
