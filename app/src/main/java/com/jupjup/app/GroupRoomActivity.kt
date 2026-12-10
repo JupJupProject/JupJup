@@ -3,9 +3,9 @@ package com.jupjup.app
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
@@ -17,13 +17,12 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.Timestamp
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.MetadataChanges
-import com.google.firebase.firestore.Query
 import com.jupjup.app.databinding.ActivityGroupRoomBinding
 import com.jupjup.app.postcard.EXTRA_TRANSFER_ID
 import com.jupjup.app.postcard.OwnedPostcardRepository
@@ -47,6 +46,7 @@ class GroupRoomActivity : AppCompatActivity() {
     private var sharedPostcardsGroupCreatedAt: Timestamp? = null
     private var isActivityStarted = false
 
+    private var cachedOwnedPostcards: List<com.jupjup.app.postcard.OwnedPostcard>? = null
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -54,7 +54,6 @@ class GroupRoomActivity : AppCompatActivity() {
         setContentView(binding.root)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            // 아래 여백은 하단 내비가 제스처 영역까지 채운다(BottomNav.applyBottomInset)
             view.setPadding(bars.left, bars.top, bars.right, 0)
             insets
         }
@@ -83,11 +82,14 @@ class GroupRoomActivity : AppCompatActivity() {
         }
         binding.groupRoomMenuButton.setOnClickListener { showGroupInfo() }
         binding.groupRoomSendPostcardButton.setOnClickListener { pickPostcardToSend() }
-        // 그룹 목록에서 들어온 화면이라 그룹 탭이 선택된 채로 둔다(알약 펴짐 효과 없이)
+
         BottomNav.applyBottomInset(binding.bottomNav.root)
         BottomNav.select(binding.bottomNav.root, BottomNav.Tab.GROUP, animate = false)
         binding.bottomNav.navMapButton.setOnClickListener {
-            startActivity(Intent(this, MainActivity::class.java))
+            val intent = Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
+            startActivity(intent)
             finish()
         }
         binding.bottomNav.navAlbumButton.setOnClickListener {
@@ -103,6 +105,10 @@ class GroupRoomActivity : AppCompatActivity() {
         com.jupjup.app.postcard.IncomingPostcardNotifier.start(this)
         if (isFinishing || inviteCode.isBlank() || auth.currentUser == null) return
         listenToGroup()
+
+        OwnedPostcardRepository.loadOwnedPostcards().addOnSuccessListener {
+            if (!isDestroyed) cachedOwnedPostcards = it
+        }
     }
 
     override fun onStop() {
@@ -112,7 +118,6 @@ class GroupRoomActivity : AppCompatActivity() {
         sharedPostcardsListener?.remove()
         sharedPostcardsListener = null
         sharedPostcardsGroupCreatedAt = null
-        renderSharedPostcards(emptyList())
         super.onStop()
     }
 
@@ -153,10 +158,10 @@ class GroupRoomActivity : AppCompatActivity() {
                 binding.groupRoomInviteCodeTextView.text = inviteCode
                 val memberNicknames = (group.get("memberNicknames") as? Map<*, *>).orEmpty()
                 renderMemberChips(user.uid, memberUids, memberNicknames)
+
                 val groupCreatedAt = group.getTimestamp("createdAt")
-                if (!group.metadata.isFromCache && groupCreatedAt != null &&
-                    sharedPostcardsGroupCreatedAt != groupCreatedAt
-                ) {
+                // 캐시 여부와 무관하게 createdAt이 확보되는 즉시 리스너 등록
+                if (groupCreatedAt != null && sharedPostcardsGroupCreatedAt != groupCreatedAt) {
                     listenToSharedPostcards(groupCreatedAt)
                 }
 
@@ -169,28 +174,28 @@ class GroupRoomActivity : AppCompatActivity() {
             }
     }
 
-    /** 그룹 전체 전송만 이 공유 목록에 표시합니다. 개인 전송은 개인·수신자만 확인합니다. */
+    /** Firestore 보안 규칙(canReadGroupSharedTransfer)과 100% 일치하는 조건으로 그룹 전체 엽서 구독 */
     private fun listenToSharedPostcards(groupCreatedAt: Timestamp) {
         sharedPostcardsListener?.remove()
-        if (sharedPostcardsGroupCreatedAt != null && sharedPostcardsGroupCreatedAt != groupCreatedAt) {
-            renderSharedPostcards(emptyList())
-        }
         sharedPostcardsGroupCreatedAt = groupCreatedAt
         sharedPostcardsListener = db.collection(SentPostcard.COLLECTION)
             .whereEqualTo(SentPostcard.FIELD_GROUP_ID, inviteCode)
             .whereEqualTo(SentPostcard.FIELD_TARGET_TYPE, TargetType.GROUP.name)
-            .addSnapshotListener { snapshot, error ->
+            .addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
                 if (!isActivityStarted || isFinishing || isDestroyed) return@addSnapshotListener
                 if (error != null) {
-                    renderSharedPostcards(emptyList())
-                    showMessage("함께 받은 엽서를 불러오지 못했습니다: ${error.code}")
+                    Log.e("GroupRoomActivity", "함께 받은 엽서 조회 오류: ${error.code}", error)
                     return@addSnapshotListener
                 }
 
                 val postcards = snapshot?.documents.orEmpty()
                     .mapNotNull(SentPostcard::fromSnapshot)
-                    .filter { it.sentAt != null && it.sentAt >= groupCreatedAt.toDate() }
-                    .sortedByDescending { it.sentAt }
+                    .filter { postcard ->
+                        val sentDate = postcard.sentAt
+                        sentDate == null || sentDate.time >= groupCreatedAt.toDate().time
+                    }
+                    .sortedByDescending { it.sentAt?.time ?: Long.MAX_VALUE }
+
                 renderSharedPostcards(postcards)
             }
     }
@@ -261,51 +266,63 @@ class GroupRoomActivity : AppCompatActivity() {
         }
     }
 
-    /** 보낼 엽서를 고른 뒤 전송 화면으로 이동. 전송 화면에서는 이 그룹이 미리 선택된다. */
     private fun pickPostcardToSend() {
+        val cached = cachedOwnedPostcards
+        if (cached != null) {
+            showSendPostcardDialog(cached)
+            // 뒤에서 최신 보유 수량 갱신
+            OwnedPostcardRepository.loadOwnedPostcards().addOnSuccessListener {
+                if (!isDestroyed) cachedOwnedPostcards = it
+            }
+            return
+        }
+
         binding.groupRoomSendPostcardButton.isEnabled = false
         OwnedPostcardRepository.loadOwnedPostcards()
             .addOnSuccessListener { postcards ->
                 if (isFinishing || isDestroyed) return@addOnSuccessListener
                 binding.groupRoomSendPostcardButton.isEnabled = true
-
-                // 공용 장소(groupId == null) 또는 현재 이 그룹(inviteCode)의 장소 엽서만 필터링
-                val sendable = postcards.filter { postcard ->
-                    val placeGroupId = Places.find(postcard.placeId)?.groupId
-                    placeGroupId == null || placeGroupId == inviteCode
-                }
-
-                if (sendable.isEmpty()) {
-                    showMessage("이 그룹에 보낼 수 있는 엽서가 없어요. 지도에서 엽서를 먼저 주워 주세요.")
-                    return@addOnSuccessListener
-                }
-
-                val labels = sendable.map { postcard ->
-                    val isGroupPlace = Places.find(postcard.placeId)?.groupId != null
-                    if (isGroupPlace) {
-                        "${postcard.placeName} [$groupName] (보유 ${postcard.count}장)"
-                    } else {
-                        "${postcard.placeName} (보유 ${postcard.count}장)"
-                    }
-                }.toTypedArray()
-
-                AlertDialog.Builder(this)
-                    .setTitle("보낼 엽서 선택")
-                    .setItems(labels) { _, which ->
-                        val postcard = sendable[which]
-                        startActivity(
-                            SendPostcardActivity.intent(this, postcard.placeId)
-                                .putExtra(SendPostcardActivity.EXTRA_GROUP_ID, inviteCode)
-                        )
-                    }
-                    .setNegativeButton("취소", null)
-                    .show()
+                cachedOwnedPostcards = postcards
+                showSendPostcardDialog(postcards)
             }
             .addOnFailureListener {
                 if (isFinishing || isDestroyed) return@addOnFailureListener
                 binding.groupRoomSendPostcardButton.isEnabled = true
                 showMessage("보유 엽서를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.")
             }
+    }
+
+    private fun showSendPostcardDialog(postcards: List<com.jupjup.app.postcard.OwnedPostcard>) {
+        val sendable = postcards.filter { postcard ->
+            val placeGroupId = Places.find(postcard.placeId)?.groupId
+            placeGroupId == null || placeGroupId == inviteCode
+        }
+
+        if (sendable.isEmpty()) {
+            showMessage("이 그룹에 보낼 수 있는 엽서가 없어요. 지도에서 엽서를 먼저 주워 주세요.")
+            return
+        }
+
+        val labels = sendable.map { postcard ->
+            val isGroupPlace = Places.find(postcard.placeId)?.groupId != null
+            if (isGroupPlace) {
+                "${postcard.placeName} [$groupName] (보유 ${postcard.count}장)"
+            } else {
+                "${postcard.placeName} (보유 ${postcard.count}장)"
+            }
+        }.toTypedArray()
+
+        AlertDialog.Builder(this)
+            .setTitle("보낼 엽서 선택")
+            .setItems(labels) { _, which ->
+                val postcard = sendable[which]
+                startActivity(
+                    SendPostcardActivity.intent(this, postcard.placeId)
+                        .putExtra(SendPostcardActivity.EXTRA_GROUP_ID, inviteCode)
+                )
+            }
+            .setNegativeButton("취소", null)
+            .show()
     }
 
     private fun addMemberChip(avatarLabel: String, name: String) {

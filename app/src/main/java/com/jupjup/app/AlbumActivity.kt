@@ -9,25 +9,35 @@ import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.tabs.TabLayout
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Source
 import com.jupjup.app.databinding.ActivityAlbumBinding
 import com.jupjup.app.databinding.TabAlbumAcquiredBinding
 import com.jupjup.app.postcard.OwnedPostcardRepository
 import com.jupjup.app.postcard.PostcardAlbumTabs
 import com.jupjup.app.postcard.PostcardRepository
 
-
 class AlbumActivity : AppCompatActivity() {
     private lateinit var binding: ActivityAlbumBinding
+    private var collectedCount: Int? = null
+    private var sentCount: Int? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         binding = ActivityAlbumBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
         val acquiredBinding = TabAlbumAcquiredBinding.bind(binding.albumPages.getChildAt(0))
-        PostcardAlbumTabs.attach(this, acquiredBinding) // 받은·보낸 엽서 탭 (B)
+        PostcardAlbumTabs.attach(this, acquiredBinding)
         BottomNav.select(binding.bottomNav.root, BottomNav.Tab.ALBUM)
-        binding.bottomNav.navMapButton.setOnClickListener{ finish()}
+        binding.bottomNav.navMapButton.setOnClickListener {
+            val intent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+            startActivity(intent)
+            finish()
+        }
+
         binding.bottomNav.navGroupButton.setOnClickListener {
             startActivity(Intent(this, GroupActivity::class.java))
             finish()
@@ -43,24 +53,18 @@ class AlbumActivity : AppCompatActivity() {
         }
 
         binding.albumTabs.addOnTabSelectedListener(
-            object : TabLayout.OnTabSelectedListener{
-                override fun onTabSelected(tab: TabLayout.Tab){
+            object : TabLayout.OnTabSelectedListener {
+                override fun onTabSelected(tab: TabLayout.Tab) {
                     binding.albumPages.displayedChild = tab.position
                 }
-
-                override fun onTabUnselected(tab: TabLayout.Tab) {
-
-                }
-
-                override fun onTabReselected(tab: TabLayout.Tab) {
-
-                }
+                override fun onTabUnselected(tab: TabLayout.Tab) {}
+                override fun onTabReselected(tab: TabLayout.Tab) {}
             }
         )
-    }
 
-    private var collectedCount: Int? = null
-    private var sentCount: Int? = null
+        // 화면 생성 즉시 캐시에서 먼저 0.01초 만에 채워 넣기
+        loadProfileFast()
+    }
 
     override fun onStart() {
         super.onStart()
@@ -71,13 +75,25 @@ class AlbumActivity : AppCompatActivity() {
         super.onResume()
         updateStats()
         loadCollectedCount()
-        loadProfile()
+        loadProfileFast()
     }
 
-    /** 프로필 줄: 닉네임·아바타 글자 + 보낸 엽서 수 (모은 엽서 수는 loadCollectedCount에서) */
-    private fun loadProfile() {
+    private fun loadProfileFast() {
         val user = FirebaseAuth.getInstance().currentUser ?: return
-        FirebaseFirestore.getInstance().collection("users").document(user.uid).get()
+        val userRef = FirebaseFirestore.getInstance().collection("users").document(user.uid)
+
+        // 1) 로컬 캐시로 닉네임 즉시 표시
+        userRef.get(Source.CACHE).addOnSuccessListener(this) { profile ->
+            val nickname = profile.getString("nickname")?.trim()
+            if (!nickname.isNullOrBlank()) {
+                binding.albumNickname.text = nickname
+                binding.albumAvatar.text = nickname.first().toString()
+                updateProfileDescription()
+            }
+        }
+
+        // 2) 서버 최신 닉네임 동기화
+        userRef.get(Source.SERVER)
             .addOnSuccessListener(this) { profile ->
                 val nickname = profile.getString("nickname")?.trim()
                 binding.albumNickname.text = nickname ?: "닉네임 정보 없음"
@@ -85,8 +101,11 @@ class AlbumActivity : AppCompatActivity() {
                 updateProfileDescription()
             }
             .addOnFailureListener(this) {
-                binding.albumNickname.text = "정보를 불러오지 못했어요"
+                if (binding.albumNickname.text == "불러오는 중...") {
+                    binding.albumNickname.text = "정보를 불러오지 못했어요"
+                }
             }
+
         PostcardRepository.instance.loadSent { result ->
             if (isDestroyed) return@loadSent
             result.onSuccess {
@@ -108,7 +127,6 @@ class AlbumActivity : AppCompatActivity() {
             "${binding.albumNickname.text}, ${binding.albumStats.text}"
     }
 
-    /** 모은 엽서 장수(장소별 보유 수량 합). 프로필 줄에 쓴다. */
     private fun loadCollectedCount() {
         OwnedPostcardRepository.loadOwnedPostcards()
             .addOnSuccessListener(this) { owned ->
