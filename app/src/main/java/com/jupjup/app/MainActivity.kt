@@ -56,6 +56,7 @@ class MainActivity : AppCompatActivity() {
     private var selectedPlace: PostcardPlace? = null
     private var currentPosition: LatLng? = null
     private val groupPlacesListeners = mutableListOf<com.google.firebase.firestore.ListenerRegistration>()
+    private var inventoryListener: com.google.firebase.firestore.ListenerRegistration? = null
     private companion object {
         const val LOCATION_PERMISSION_REQUEST_CODE = 1000
     }
@@ -178,13 +179,18 @@ class MainActivity : AppCompatActivity() {
      */
     private fun loadCollectedPlaces() {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
-        FirebaseFirestore.getInstance()
+        if (inventoryListener != null) return
+
+        inventoryListener = FirebaseFirestore.getInstance()
             .collection("users").document(uid)
             .collection("inventory")
-            .get()
-            .addOnSuccessListener(this) { snaps ->
+            .addSnapshotListener { snaps, error ->
+                if (error != null || snaps == null) return@addSnapshotListener
                 lastCollectedByPlace = snaps.documents.mapNotNull { doc ->
-                    doc.getTimestamp("lastCollectedAt")?.toDate()?.let { doc.id to it }
+                    // 방금 주워서 serverTimestamp 확정 전(null)인 경우 현재 시각(Date())으로 즉시 처리
+                    val collectedDate = doc.getTimestamp("lastCollectedAt")?.toDate()
+                        ?: if (doc.metadata.hasPendingWrites()) Date() else null
+                    collectedDate?.let { doc.id to it }
                 }.toMap()
                 selectedPlaceId?.let { updatePlaceLimitText(it) }
                 markers.forEach { (id, marker) -> marker.icon = markerIcon(id) }
@@ -198,10 +204,9 @@ class MainActivity : AppCompatActivity() {
     private fun updatePlaceLimitText(placeId: String) {
         val last = lastCollectedByPlace[placeId]
         binding.placeLimitText.text = when {
-            last == null -> "같은 장소의 엽서는 하루에 한 장"
+            last == null -> "지금 주울 수 있는 엽서예요!"
             koreanDay(last) == koreanDay(Date()) ->
                 "오늘 이미 주운 엽서예요. 내일 또 주울 수 있어요."
-            // 하루 한 장 = 같은 장소에서 날마다 한 장. 마지막으로 주운 날을 보여줘서 "오늘 또"가 규칙 안이라는 걸 읽히게 한다
             else -> "${lastDayFormat.format(last)}에 주웠어요 · 오늘도 주울 수 있어요"
         }
     }
@@ -366,8 +371,8 @@ class MainActivity : AppCompatActivity() {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
         FirebaseFirestore.getInstance().collection("groups")
             .whereArrayContains("memberUids", uid)
-            .get()
-            .addOnSuccessListener(this) { snaps ->
+            .addSnapshotListener { snaps, error ->
+                if (error != null || snaps == null) return@addSnapshotListener
                 val groups = snaps.documents.map { doc ->
                     doc.id to (doc.getString("name") ?: "이름 없는 그룹")
                 }
@@ -504,17 +509,18 @@ class MainActivity : AppCompatActivity() {
                     "createdAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()
                 )
 
-                FirebaseFirestore.getInstance()
+                val newPlaceRef = FirebaseFirestore.getInstance()
                     .collection("groups").document(targetInviteCode)
                     .collection("places")
-                    .add(placeData)
-                    .addOnSuccessListener {
-                        JupToast.makeText(
-                            this,
-                            "'$targetGroupName'에 '$placeName' 장소가 등록되었어요!",
-                            android.widget.Toast.LENGTH_SHORT
-                        ).show()
-                    }
+                    .document()
+
+                JupToast.makeText(
+                    this,
+                    "'$targetGroupName'에 '$placeName' 장소가 등록되었어요!",
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+
+                newPlaceRef.set(placeData)
                     .addOnFailureListener { e ->
                         JupToast.makeText(this, "등록 실패: ${e.message}", android.widget.Toast.LENGTH_SHORT).show()
                     }
@@ -600,6 +606,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        inventoryListener?.remove()
+        inventoryListener = null
         groupPlacesListeners.forEach { it.remove() }
         groupPlacesListeners.clear()
         super.onDestroy()

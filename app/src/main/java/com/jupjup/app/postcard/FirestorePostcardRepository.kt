@@ -24,6 +24,11 @@ object FirestorePostcardRepository : PostcardRepository {
 
     private val auth get() = FirebaseAuth.getInstance()
     private val db get() = FirebaseFirestore.getInstance()
+    private val transferCache = java.util.concurrent.ConcurrentHashMap<String, SentPostcard>()
+
+    fun cacheTransfer(transfer: SentPostcard) {
+        transferCache[transfer.id] = transfer
+    }
 
     override val currentUid: String
         get() = auth.currentUser?.uid.orEmpty()
@@ -36,9 +41,13 @@ object FirestorePostcardRepository : PostcardRepository {
 
     override fun loadReceived(onResult: (Result<List<SentPostcard>>) -> Unit) {
         val uid = requireUid { onResult(Result.failure(it)) } ?: return
-        db.collection(SentPostcard.COLLECTION)
+        val query = db.collection(SentPostcard.COLLECTION)
             .whereArrayContains(SentPostcard.FIELD_RECEIVER_UIDS, uid)
-            .get()
+        query.get(com.google.firebase.firestore.Source.CACHE)
+            .addOnSuccessListener { cached ->
+                if (!cached.isEmpty) onResult(Result.success(cached.documents.toTransfers()))
+            }
+        query.get()
             .addOnSuccessListener { result ->
                 onResult(Result.success(result.documents.toTransfers()))
             }
@@ -47,9 +56,13 @@ object FirestorePostcardRepository : PostcardRepository {
 
     override fun loadSent(onResult: (Result<List<SentPostcard>>) -> Unit) {
         val uid = requireUid { onResult(Result.failure(it)) } ?: return
-        db.collection(SentPostcard.COLLECTION)
+        val query = db.collection(SentPostcard.COLLECTION)
             .whereEqualTo(SentPostcard.FIELD_SENDER_UID, uid)
-            .get()
+        query.get(com.google.firebase.firestore.Source.CACHE)
+            .addOnSuccessListener { cached ->
+                if (!cached.isEmpty) onResult(Result.success(cached.documents.toTransfers()))
+            }
+        query.get()
             .addOnSuccessListener { result ->
                 onResult(Result.success(result.documents.toTransfers()))
             }
@@ -57,9 +70,25 @@ object FirestorePostcardRepository : PostcardRepository {
     }
 
     override fun loadTransfer(id: String, onResult: (Result<SentPostcard?>) -> Unit) {
-        db.collection(SentPostcard.COLLECTION).document(id).get()
+        transferCache[id]?.let { cachedInMemory ->
+            onResult(Result.success(cachedInMemory))
+        }
+
+        val docRef = db.collection(SentPostcard.COLLECTION).document(id)
+        docRef.get(com.google.firebase.firestore.Source.CACHE)
+            .addOnSuccessListener { cached ->
+                if (cached.exists()) {
+                    SentPostcard.fromSnapshot(cached)?.let {
+                        transferCache[id] = it
+                        onResult(Result.success(it))
+                    }
+                }
+            }
+        docRef.get()
             .addOnSuccessListener { document ->
-                onResult(Result.success(if (document.exists()) SentPostcard.fromSnapshot(document) else null))
+                val latest = if (document.exists()) SentPostcard.fromSnapshot(document) else null
+                if (latest != null) transferCache[id] = latest
+                onResult(Result.success(latest))
             }
             .addOnFailureListener { onResult(Result.failure(it)) }
     }
@@ -154,7 +183,10 @@ object FirestorePostcardRepository : PostcardRepository {
             chatMessageRef?.let { transaction.set(it, transfer.toChatMessageMap()) }
             transfer.copy(sentAt = Date())
         }
-            .addOnSuccessListener { onResult(Result.success(it)) }
+            .addOnSuccessListener {
+                transferCache[it.id] = it
+                onResult(Result.success(it))
+            }
             .addOnFailureListener { onResult(Result.failure(it)) }
     }
 

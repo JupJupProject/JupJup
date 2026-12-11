@@ -1,12 +1,12 @@
 package com.jupjup.app.postcard
 
-import com.jupjup.app.JupToast
 import android.content.Context
 import android.widget.Toast
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentChange
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
+import com.jupjup.app.JupToast
 
 object IncomingPostcardNotifier {
 
@@ -16,7 +16,11 @@ object IncomingPostcardNotifier {
     private val notifiedIds = mutableSetOf<String>()
 
     fun start(context: Context) {
-        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+        if (uid == null) {
+            stop()
+            return
+        }
         if (registration != null && listeningUid == uid) return
 
         stop()
@@ -30,10 +34,12 @@ object IncomingPostcardNotifier {
             .addSnapshotListener { snapshots, error ->
                 if (error != null || snapshots == null) return@addSnapshotListener
 
-                // 첫 로딩 시에는 기존에 이미 받았던 엽서 목록을 기록만 하고 알림은 띄우지 않는다.
+                // 첫 로딩 시 기존 엽서 기록(캐시만 내려온 경우 서버 스냅샷까지 대기)
                 if (isInitialLoad) {
-                    isInitialLoad = false
                     snapshots.documents.forEach { notifiedIds.add(it.id) }
+                    if (!snapshots.metadata.isFromCache) {
+                        isInitialLoad = false
+                    }
                     return@addSnapshotListener
                 }
 
@@ -42,6 +48,8 @@ object IncomingPostcardNotifier {
                         val doc = change.document
                         if (notifiedIds.add(doc.id)) {
                             val postcard = SentPostcard.fromSnapshot(doc) ?: continue
+                            // 내가 나에게 보낸 기록은 알림 제외
+                            if (postcard.senderUid == uid) continue
                             showPostcardToast(appContext, postcard)
                         }
                     }
@@ -54,6 +62,7 @@ object IncomingPostcardNotifier {
         registration = null
         listeningUid = null
         isInitialLoad = true
+        notifiedIds.clear()
     }
 
     private fun showPostcardToast(context: Context, postcard: SentPostcard) {

@@ -18,7 +18,7 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
-import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.MetadataChanges
 import com.jupjup.app.databinding.ActivityGroupChatBinding
 import com.jupjup.app.postcard.EXTRA_TRANSFER_ID
 import com.jupjup.app.postcard.OwnedPostcardRepository
@@ -41,7 +41,9 @@ class GroupChatActivity : AppCompatActivity() {
     private var groupName = ""
     private var currentUid = ""
     private var memberNicknames: Map<String, String> = emptyMap()
+    private var groupListener: ListenerRegistration? = null
     private var messageListener: ListenerRegistration? = null
+    private var isListeningMessages = false
     private var isActivityStarted = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,7 +53,6 @@ class GroupChatActivity : AppCompatActivity() {
         setContentView(binding.root)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            // 키보드가 올라오면 입력줄이 키보드 위로 올라오도록 IME 높이도 반영
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
             view.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
             insets
@@ -85,19 +86,27 @@ class GroupChatActivity : AppCompatActivity() {
 
     override fun onStop() {
         isActivityStarted = false
+        groupListener?.remove()
+        groupListener = null
         messageListener?.remove()
         messageListener = null
+        isListeningMessages = false
         super.onStop()
     }
 
     private fun loadGroupAndListen() {
-        db.collection(GROUPS_COLLECTION).document(groupCode).get()
-            .addOnSuccessListener { group ->
-                if (!isActivityStarted || isFinishing || isDestroyed) return@addOnSuccessListener
-                if (!group.exists()) {
+        groupListener?.remove()
+        groupListener = db.collection(GROUPS_COLLECTION).document(groupCode)
+            .addSnapshotListener { group, error ->
+                if (!isActivityStarted || isFinishing || isDestroyed) return@addSnapshotListener
+                if (error != null) {
+                    showMessage("그룹 정보를 불러오지 못했습니다. Firestore 규칙을 확인해 주세요.")
+                    return@addSnapshotListener
+                }
+                if (group == null || !group.exists()) {
                     showMessage("그룹을 찾을 수 없습니다.")
                     finish()
-                    return@addOnSuccessListener
+                    return@addSnapshotListener
                 }
 
                 val memberUids = (group.get("memberUids") as? List<*>)
@@ -105,7 +114,13 @@ class GroupChatActivity : AppCompatActivity() {
                 if (currentUid !in memberUids) {
                     showMessage("이 그룹의 구성원만 채팅을 볼 수 있습니다.")
                     finish()
-                    return@addOnSuccessListener
+                    return@addSnapshotListener
+                }
+
+                group.getString("name")?.takeIf { it.isNotBlank() }?.let { latestName ->
+                    groupName = latestName
+                    binding.groupChatTitle.text = latestName
+                    binding.groupChatGroupAvatar.text = latestName.firstOrNull()?.toString() ?: "✉"
                 }
 
                 memberNicknames = (group.get("memberNicknames") as? Map<*, *>)
@@ -120,27 +135,30 @@ class GroupChatActivity : AppCompatActivity() {
                         }
                     }
                     .toMap()
-                listenForMessages()
-            }
-            .addOnFailureListener {
-                if (!isActivityStarted || isDestroyed) return@addOnFailureListener
-                showMessage("그룹 정보를 불러오지 못했습니다. Firestore 규칙을 확인해 주세요.")
+
+                if (!isListeningMessages) {
+                    isListeningMessages = true
+                    listenForMessages()
+                }
             }
     }
 
     private fun listenForMessages() {
         messageListener?.remove()
+        // 보안 규칙(hasOnly)을 지키면서 서버 타임스탬프 지연 없이 즉시 띄우기 위해 클라이언트에서 정렬
         messageListener = db.collection(GROUPS_COLLECTION)
             .document(groupCode)
             .collection(MESSAGES_COLLECTION)
-            .orderBy(FIELD_SENT_AT, Query.Direction.ASCENDING)
-            .addSnapshotListener { snapshot, error ->
+            .addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
                 if (!isActivityStarted || isDestroyed) return@addSnapshotListener
                 if (error != null) {
                     showMessage("메시지를 불러오지 못했습니다. Firestore 규칙을 확인해 주세요.")
                     return@addSnapshotListener
                 }
-                renderMessages(snapshot?.documents.orEmpty())
+                val sortedDocs = snapshot?.documents.orEmpty().sortedBy { doc ->
+                    doc.getTimestamp(FIELD_SENT_AT)?.toDate()?.time ?: Long.MAX_VALUE
+                }
+                renderMessages(sortedDocs)
             }
     }
 
@@ -153,20 +171,25 @@ class GroupChatActivity : AppCompatActivity() {
         }
 
         binding.groupChatSendButton.isEnabled = false
+        // Firestore 보안 규칙의 keys().hasOnly(['senderUid', 'text', 'sentAt', 'messageType']) 준수
         val message = hashMapOf<String, Any>(
             FIELD_SENDER_UID to currentUid,
             FIELD_TEXT to text,
             FIELD_SENT_AT to FieldValue.serverTimestamp()
         )
+        binding.groupChatMessageInput.text?.clear()
+
         db.collection(GROUPS_COLLECTION)
             .document(groupCode)
             .collection(MESSAGES_COLLECTION)
             .add(message)
             .addOnSuccessListener {
-                binding.groupChatMessageInput.text?.clear()
                 scrollToLatestMessage()
             }
             .addOnFailureListener {
+                if (!isDestroyed && binding.groupChatMessageInput.text.isNullOrBlank()) {
+                    binding.groupChatMessageInput.setText(text)
+                }
                 showMessage("메시지를 보내지 못했습니다. 네트워크와 Firestore 규칙을 확인해 주세요.")
             }
             .addOnCompleteListener {
@@ -181,7 +204,6 @@ class GroupChatActivity : AppCompatActivity() {
                 if (isFinishing || isDestroyed) return@addOnSuccessListener
                 binding.groupChatAttachmentButton.isEnabled = true
 
-                // 공용 장소(groupId == null) 또는 현재 이 그룹(groupCode)의 장소 엽서만 필터링
                 val sendable = postcards.filter { postcard ->
                     val placeGroupId = Places.find(postcard.placeId)?.groupId
                     placeGroupId == null || placeGroupId == groupCode
@@ -222,22 +244,31 @@ class GroupChatActivity : AppCompatActivity() {
             }
     }
 
+    private val renderedMessageIds = mutableSetOf<String>()
+    private var lastRenderedDate: String? = null
+
     private fun renderMessages(messages: List<DocumentSnapshot>) {
-        val messageList = binding.groupChatMessageList
-        while (messageList.childCount > 1) {
-            messageList.removeViewAt(1)
+        binding.groupChatEmptyState.visibility = if (messages.isEmpty()) View.VISIBLE else View.GONE
+
+        if (messages.isEmpty()) {
+            while (binding.groupChatMessageList.childCount > 1) {
+                binding.groupChatMessageList.removeViewAt(1)
+            }
+            renderedMessageIds.clear()
+            lastRenderedDate = null
+            return
         }
 
-        binding.groupChatEmptyState.visibility = if (messages.isEmpty()) View.VISIBLE else View.GONE
-        var previousDay: String? = null
+        var hasNewItem = false
         messages.forEach { message ->
-            val sentAt = message.getTimestamp(FIELD_SENT_AT)?.toDate()
-            if (sentAt != null) {
-                val day = SimpleDateFormat(DATE_FORMAT, Locale.KOREA).format(sentAt)
-                if (day != previousDay) {
-                    addDateDivider(day)
-                    previousDay = day
-                }
+            if (!renderedMessageIds.add(message.id)) return@forEach
+
+            hasNewItem = true
+            val sentAt = message.getTimestamp(FIELD_SENT_AT)?.toDate() ?: Date()
+            val day = SimpleDateFormat(DATE_FORMAT, Locale.KOREA).format(sentAt)
+            if (day != lastRenderedDate) {
+                addDateDivider(day)
+                lastRenderedDate = day
             }
 
             val senderUid = message.getString(FIELD_SENDER_UID).orEmpty()
@@ -250,7 +281,7 @@ class GroupChatActivity : AppCompatActivity() {
                 MESSAGE_TYPE_POSTCARD -> addPostcardMessageRow(message, senderUid, sentAt)
             }
         }
-        scrollToLatestMessage()
+        if (hasNewItem) scrollToLatestMessage()
     }
 
     private fun addDateDivider(day: String) {
@@ -327,6 +358,23 @@ class GroupChatActivity : AppCompatActivity() {
         )
 
         if (senderUid == currentUid || currentUid in receiverUids) {
+            com.jupjup.app.postcard.FirestorePostcardRepository.cacheTransfer(
+                com.jupjup.app.postcard.SentPostcard(
+                    id = transferId,
+                    senderUid = senderUid,
+                    senderNickname = senderNickname,
+                    receiverUids = receiverUids,
+                    receiverNicknames = receiverNicknames,
+                    groupId = groupCode,
+                    groupName = groupName,
+                    placeId = placeId,
+                    placeName = placeName,
+                    message = message.getString(FIELD_TEXT).orEmpty(),
+                    designId = message.getString(FIELD_POSTCARD_DESIGN_ID) ?: PostcardDesign.DEFAULT.id,
+                    targetType = targetType,
+                    sentAt = sentAt,
+                )
+            )
             postcard.setOnClickListener {
                 val detailActivity = if (senderUid == currentUid) {
                     SentPostcardDetailActivity::class.java
@@ -394,7 +442,6 @@ class GroupChatActivity : AppCompatActivity() {
             content.addView(sender)
         }
 
-        // 말풍선 옆에 보낸 시각(내 것은 왼쪽, 받은 것은 오른쪽)
         val line = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.BOTTOM
@@ -422,7 +469,6 @@ class GroupChatActivity : AppCompatActivity() {
         binding.groupChatMessageList.addView(row, rowParams)
     }
 
-    /** 보낸 사람마다 같은 아바타 톤. 복숭아는 '내 것'이라 쓰지 않는다. */
     private fun avatarTone(uid: String): Int {
         val tones = intArrayOf(R.color.avatar_mint, R.color.avatar_sky, R.color.avatar_butter, R.color.avatar_sand)
         return tones[Math.floorMod(uid.hashCode(), tones.size)]
